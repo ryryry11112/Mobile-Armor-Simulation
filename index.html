@@ -5039,6 +5039,93 @@ const mnCP=menuHTML;menuHTML=function(){const h=mnCP.apply(this,arguments);try{c
 try{(document.head||document.body).insertAdjacentHTML('beforeend',`<style>.cmpb{display:flex;align-items:center;gap:12px;padding:12px 14px;border-radius:14px;border:2px solid #fbbf24;background:linear-gradient(100deg,#78350f99,#0b1630 70%);box-shadow:0 0 18px #fbbf2444}.cmpb>i{font-style:normal;font-size:30px}.cmpb>span{flex:1;min-width:0}.cmpb b{display:block;font-size:15px;color:#fde68a}.cmpb small{color:#e2e8f0;font-size:12px;line-height:1.45}.cmpb button{flex:none}</style>`)}catch(e){}
 
 
+/* ===== 랭크 · 기록 시스템: 시즌 티어 · Elo 레이팅 · 리더보드 · 기록실 · 전투 일지 · 시즌 보상 ===== */
+const TIERS=[[0,'브론즈','🥉','#c2773a'],[1050,'실버','🥈','#cbd5e1'],[1150,'골드','🥇','#fbbf24'],[1250,'플래티넘','💠','#2dd4bf'],[1350,'다이아','💎','#60a5fa'],[1450,'마스터','👑','#c084fc'],[1550,'그랜드마스터','🌟','#fb7185']];
+const SRW=[300,800,1500,2500,4000,6000,9000];
+function tierOf(r){let i=0;for(let k=0;k<TIERS.length;k++)if((+r||0)>=TIERS[k][0])i=k;return i}
+function tierTag(r,g){if(g!=null&&g<5)return `<span class="tier" style="--tc:#94a3b8">🔰 배치 ${g}/5</span>`;const t=TIERS[tierOf(r)];return `<span class="tier" style="--tc:${t[3]}">${t[2]} ${t[1]}</span>`}
+function myRk(sk){GS();SAVE.rk=SAVE.rk||{};return SAVE.rk[sk||seasonK()]||null}
+const prevSK=()=>{const d=new Date(Date.now()+9*36e5);d.setUTCDate(1);d.setUTCMonth(d.getUTCMonth()-1);return d.getUTCFullYear()+'-'+String(d.getUTCMonth()+1).padStart(2,'0')};
+/* 레이팅 교환: 방에 내 레이팅을 남겨 상대가 Elo 계산에 씀 */
+const entRK=enter;enter=function(code,ref,host,co){const r=entRK.apply(this,arguments);try{if(!co&&ref&&UID){const m=myRk();ref.update(host?{hr:m?m.r:1000,hg:m?m.w+m.l:0}:{gr:m?m.r:1000,gg:m?m.w+m.l:0}).catch(()=>{})}}catch(e){}return r};
+pvpRecord=function(w){try{if(!ON||ON.co||ON.recd)return;ON.recd=1;GS();const rd=ON.rd||{},op=(ON.host?rd.gn:rd.hn)||'상대';SAVE.rec=SAVE.rec||{};const rr=SAVE.rec[op]||(SAVE.rec[op]={w:0,l:0});w?rr.w++:rr.l++;
+ const sk=seasonK();SAVE.rk=SAVE.rk||{};const m=SAVE.rk[sk]||(SAVE.rk[sk]={w:0,l:0,r:1000});const ro=+(ON.host?rd.gr:rd.hr)||1000,g=m.w+m.l,K=g<5?48:32,ex=1/(1+Math.pow(10,(ro-m.r)/400));let d=Math.round(K*((w?1:0)-ex));if(w&&d<5)d=5;if(!w&&d>-5)d=-5;
+ const r0=m.r,t0=tierOf(r0);m.r=Math.max(0,m.r+d);w?m.w++:m.l++;m.st=w?Math.max(1,(m.st|0)+1):Math.min(-1,(m.st|0)-1);m.bs=Math.max(m.bs|0,m.st>0?m.st:0);m.pk=Math.max(m.pk||1000,m.r);ON.rkd=d;try{const h=(SAVE.mh||[])[0];if(h&&h.d==null&&h.lb=='1:1 대전'&&Date.now()-h.t<60000)h.d=d}catch(e){}
+ store();log('🏅 시즌 '+sk+' 레이팅 '+r0+' → '+m.r+' ('+(d>0?'+':'')+d+') · '+m.w+'승 '+m.l+'패 · '+op+' 님 상대 전적 '+rr.w+'승 '+rr.l+'패');
+ const t1=tierOf(m.r);if(m.w+m.l>=5&&(t1!=t0||m.w+m.l==5)){try{tip((t1>t0||m.w+m.l==5?'🎉 승급! ':'⬇ 강등 · ')+TIERS[t1][2]+' '+TIERS[t1][1])}catch(e){}}
+ if(DBX&&UID)DBX.doc('pvp/'+sk+'_'+UID).set({s:sk,ti:SAVE.set.title||'',n:nick(),w:m.w,l:m.l,r:m.r,pk:m.pk,bs:m.bs|0,t:Date.now()}).catch(()=>{})}catch(e){console.error(e)}};
+/* 전투 일지 · 통산 기록 */
+function mdLabel(){try{if(ON)return ON.co?['🤝','협동']:['⚔','1:1 대전'];if(S.r4)return S.tb?['⚔','2:2 팀전']:['🛡','4인 레이드'];if(S.gm=='giant')return ['🗿','거대 레이드'];if(CS)return ['📖','캠페인'];if(WB)return ['🏆','주간 보스'];if(CH)return ['🎯','도전'];if(typeof WSV!='undefined'&&WSV)return ['🗺','전역'];return ['🎮','싱글']}catch(e){return ['🎮','전투']}}
+const tmfRK=tmFlush;tmFlush=function(){const first=!!(S&&S.over&&!S.tmw);tmfRK.apply(this,arguments);if(!first)return;try{GS();const w=S.over=='승리!',us=myU().filter(u=>U[u.k]&&!U[u.k].weak&&!u.drn),kl=us.reduce((a,u)=>a+(u.kc|0),0),dd=us.reduce((a,u)=>a+(u.dd|0),0),[ic,lb]=mdLabel(),on=!!(ON||S.r4);
+ const c=SAVE.car||(SAVE.car={});c.n=(c.n|0)+1;if(w)c.w=(c.w|0)+1;c.kl=(c.kl|0)+kl;c.dd=(c.dd|0)+dd;c.mxd=Math.max(c.mxd|0,dd);c.mxk=Math.max(c.mxk|0,kl);c.st=w?(c.st|0)+1:0;c.bst=Math.max(c.bst|0,c.st);if(on){c.on=(c.on|0)+1;if(w)c.onw=(c.onw|0)+1}
+ if(w&&(lb=='협동'||lb.includes('레이드')))c.rd=(c.rd|0)+1;if(w&&lb=='캠페인')c.cp=(c.cp|0)+1;
+ const op=ON&&!ON.co&&ON.rd?((ON.host?ON.rd.gn:ON.rd.hn)||''):'';SAVE.mh=[{t:Date.now(),ic,lb,w:w?1:0,op:String(op).slice(0,16),d:ON&&ON.rkd!=null?ON.rkd:null,u:us.map(u=>u.k).slice(0,4),kl,dd,r:S.turn|0}].concat(SAVE.mh||[]).slice(0,30);store();try{socPush()}catch(e){}}catch(e){console.error(e)}};
+/* 저장 합치기: 통산 기록은 큰 값, 일지는 합집합, 시즌 기록은 경기 수 많은 쪽 */
+const mgRK=mergeSave;mergeSave=function(v){mgRK.apply(this,arguments);try{if(!v)return;const a=SAVE.car||{},b=v.car||{};const o=Object.assign({},a);for(const k in b)o[k]=Math.max(+o[k]||0,+b[k]||0);o.st=a.st|0;SAVE.car=o;
+ const seen=new Set(),L=[];for(const x of [...(SAVE.mh||[]),...(v.mh||[])])if(x&&!seen.has(x.t)){seen.add(x.t);L.push(x)}SAVE.mh=L.sort((x,y)=>y.t-x.t).slice(0,30);SAVE.srw=Object.assign({},v.srw||{},SAVE.srw||{})}catch(e){}};
+/* 프로필에 랭크·통산 기록 실어 보내기 (리더보드용) */
+const ssRK=socSnap;socSnap=function(){const o=ssRK.apply(this,arguments);try{const m=myRk(),c=SAVE.car||{};o.rk=m?{r:m.r,g:m.w+m.l,pk:m.pk||m.r,s:seasonK()}:null;o.car={n:c.n|0,w:c.w|0,kl:c.kl|0,mxd:c.mxd|0,bst:c.bst|0,on:c.on|0,rd:c.rd|0}}catch(e){}return o};
+/* 시즌 보상: 지난 시즌 최고 티어에 따라 한 번 */
+function seasonReward(){try{GS();const ps=prevSK();SAVE.srw=SAVE.srw||{};if(SAVE.srw[ps])return;const m=(SAVE.rk||{})[ps];if(!m||m.w+m.l<5)return;const ti=tierOf(m.pk||m.r),g=SRW[ti];SAVE.srw[ps]=1;SAVE.pts=(+SAVE.pts||0)+g;if(!SAVE.set.title)SAVE.set.title=ps+' '+TIERS[ti][1];store();setTimeout(()=>{try{tip('🏅 시즌 '+ps+' 보상: '+TIERS[ti][2]+' '+TIERS[ti][1]+' · 💠'+g)}catch(e){}},1200)}catch(e){}}
+(function srWait(n){if(UID||(n|0)>=15){seasonReward();return}setTimeout(()=>srWait((n|0)+1),1000)})();
+/* 리더보드 */
+const LBD={tab:'pvp',pvp:null,prev:null,wk:null,t:0,busy:0};
+async function lbLoad(force){if(!DBX||LBD.busy||(!force&&Date.now()-LBD.t<30000))return;LBD.busy=1;try{const sk=seasonK(),ps=prevSK(),f=d=>Object.assign({id:d.id},d.data());
+ const [a,b,c]=await Promise.all([DBX.collection('pvp').where('s','==',sk).get().catch(()=>null),DBX.collection('pvp').where('s','==',ps).get().catch(()=>null),DBX.collection('wk').where('w','==',wkNo()).get().catch(()=>null)]);
+ LBD.pvp=a?(a.docs||[]).map(f).filter(x=>x.s==sk).sort((x,y)=>(+y.r||0)-(+x.r||0)):[];LBD.prev=b?(b.docs||[]).map(f).filter(x=>x.s==ps).sort((x,y)=>(+y.pk||+y.r||0)-(+x.pk||+x.r||0)).slice(0,3):[];LBD.wk=c?(c.docs||[]).map(f).filter(x=>x.w==wkNo()).sort((x,y)=>(+y.s||0)-(+x.s||0)):[];LBD.t=Date.now()}catch(e){}LBD.busy=0;if(mode=='rank')draw()}
+function lbRow(i,me,name,sub,val,tag){return `<div class="lbr ${me?'me':''} ${i<3?'top'+(i+1):''}"><b class="lbn">${i<3?['🥇','🥈','🥉'][i]:i+1}</b><span class="lbm"><b>${fEsc(String(name||'?'))}${me?' (나)':''}</b><small>${sub}</small></span>${tag||''}<b class="lbv">${val}</b></div>`}
+function rankScreen(){const T=$('top'),O=$('bot');$('board').hidden=1;T.innerHTML=hud2('🏆 랭킹');GS();lbLoad();const sk=seasonK(),tabs=[['pvp','🏅 시즌 레이팅'],['wk','🏆 주간 보스'],['win','⚔ 통산 승리'],['col','🤖 수집'],['raid','🛡 협동·레이드'],['hof','🏛 명예의 전당']];
+ let body='';const P=(typeof SOC!='undefined'&&SOC.prof)||{},plist=Object.keys(P).filter(id=>P[id]&&P[id].nick).map(id=>Object.assign({id},P[id]));
+ if(!DBX)body='<div class="box"><small>온라인 서버에 연결되면 랭킹을 볼 수 있어요</small></div>';
+ else if(LBD.tab=='pvp'){const L=LBD.pvp;body=L==null?'<div class="box"><small>불러오는 중…</small></div>':L.length?L.slice(0,50).map((x,i)=>lbRow(i,x.id==sk+'_'+UID,x.n,`${+x.w||0}승 ${+x.l||0}패${x.ti?' · '+fEsc(String(x.ti)):''}${(+x.bs||0)>=3?' · 🔥최고 '+(+x.bs)+'연승':''}`,(+x.r||0),tierTag(+x.r,(+x.w||0)+(+x.l||0)))).join(''):'<div class="box"><small>이번 시즌 대전 기록이 아직 없어요. 첫 1:1 대전을 해 보세요!</small></div>'}
+ else if(LBD.tab=='wk'){const L=LBD.wk;body=L==null?'<div class="box"><small>불러오는 중…</small></div>':L.length?L.slice(0,50).map((x,i)=>lbRow(i,x.id==wkNo()+'_'+UID,x.n,'이번 주 최고 점수',(+x.s||0))).join(''):'<div class="box"><small>이번 주 주간 보스 기록이 아직 없어요</small></div>'}
+ else if(LBD.tab=='win'){const L=plist.filter(p=>p.car).sort((a,b)=>(+b.car.w||0)-(+a.car.w||0));body=L.length?L.slice(0,50).map((p,i)=>lbRow(i,p.id==UID,p.nick,`${+p.car.n||0}전 · 격파 ${+p.car.kl||0} · 최고 ${+p.car.bst||0}연승`,(+p.car.w||0)+'승')).join(''):'<div class="box"><small>아직 기록을 올린 플레이어가 없어요</small></div>'}
+ else if(LBD.tab=='col'){const L=plist.slice().sort((a,b)=>(+b.own||0)-(+a.own||0)||(+b.ex||0)-(+a.ex||0));body=L.length?L.slice(0,50).map((p,i)=>lbRow(i,p.id==UID,p.nick,`EX ${+p.ex||0}종`,(+p.own||0)+'기')).join(''):'<div class="box"><small>아직 기록을 올린 플레이어가 없어요</small></div>'}
+ else if(LBD.tab=='raid'){const L=plist.filter(p=>p.car).sort((a,b)=>(+b.car.rd||0)-(+a.car.rd||0));body=L.length?L.slice(0,50).map((p,i)=>lbRow(i,p.id==UID,p.nick,`온라인 ${+p.car.on||0}전 · 1전 최대 피해 ${+p.car.mxd||0}`,(+p.car.rd||0)+'회')).join(''):'<div class="box"><small>아직 기록이 없어요</small></div>'}
+ else if(LBD.tab=='hof'){const L=LBD.prev||[];body=`<div class="box"><b>🏛 지난 시즌 ${prevSK()} TOP 3</b>`+(L.length?L.map((x,i)=>lbRow(i,x.id==prevSK()+'_'+UID,x.n,`${+x.w||0}승 ${+x.l||0}패`,(+x.pk||+x.r||0),tierTag(+x.pk||+x.r))).join(''):'<br><small>지난 시즌 기록이 없어요</small>')+`</div><div class="box"><b>🎁 시즌 보상 (최고 티어 기준 · 5판 이상)</b><div class="srw">${TIERS.map((t,i)=>`<span style="--tc:${t[3]}">${t[2]} ${t[1]} <b>💠${SRW[i]}</b></span>`).join('')}</div><small>새 시즌이 시작되고 처음 접속할 때 지난 시즌 보상을 받아요 · 칭호도 함께</small></div>`}
+ const m=myRk();O.innerHTML=`<div class="box rkme">${m?tierTag(m.r,m.w+m.l):tierTag(1000,0)}<span><b>시즌 ${sk} · 내 레이팅 ${m?m.r:1000}</b><small>${m?`${m.w}승 ${m.l}패 · 최고 ${m.pk||m.r} · 최고 ${m.bs|0}연승`:'아직 기록 없음 · 1:1 대전에서 시작돼요'} · 상대 레이팅에 따라 오르내려요</small></span><button onclick="LBD.t=0;lbLoad(1)">🔄</button></div>
+ <div class="lbt">${tabs.map(([k,n])=>`<button class="${LBD.tab==k?'on':''}" onclick="LBD.tab='${k}';draw()">${n}</button>`).join('')}</div><div class="lbl">${body}</div><div class="row"><button onclick="go('rbook')">📒 내 기록실</button></div>`}
+/* 기록실 */
+function rbookScreen(){const T=$('top'),O=$('bot');$('board').hidden=1;T.innerHTML=hud2('📒 기록실');GS();const sk=seasonK(),m=myRk(),c=SAVE.car||{},ti=m?tierOf(m.r):0,nx=TIERS[ti+1];
+ const g=(i,t,v)=>`<div><i>${i}</i><b>${v}</b><small>${t}</small></div>`,wr=c.n?Math.round((c.w|0)/c.n*100):0;
+ const ur=Object.entries(SAVE.urec||{}).filter(([k])=>U[k]).sort((a,b)=>(b[1].n|0)-(a[1].n|0)).slice(0,5);
+ const mh=(SAVE.mh||[]).slice(0,15).map(x=>{const d=new Date(+x.t||0);return `<div class="mhr ${x.w?'w':'l'}"><i>${fEsc(String(x.ic||'🎮'))}</i><span><b>${x.w?'승리':'패배'} · ${fEsc(String(x.lb||''))}${x.op?' vs '+fEsc(String(x.op)):''}</b><small>${d.getMonth()+1}/${d.getDate()} ${String(d.getHours()).padStart(2,'0')}:${String(d.getMinutes()).padStart(2,'0')} · ${(+x.r||0)+1}라운드 · 격파 ${+x.kl||0} · 피해 ${+x.dd||0}</small></span><span class="mhu">${(x.u||[]).filter(k=>U[k]).map(k=>`<i>${face(k)}</i>`).join('')}</span>${x.d!=null?`<b class="mhd ${x.d>=0?'p':'n'}">${x.d>=0?'+':''}${+x.d}</b>`:''}</div>`}).join('');
+ O.innerHTML=`<div class="box rkcard" style="--tc:${m&&m.w+m.l>=5?TIERS[ti][3]:'#94a3b8'}"><div class="rkemb">${m&&m.w+m.l>=5?TIERS[ti][2]:'🔰'}</div><div class="rkinf"><small>시즌 ${sk}</small><b>${m&&m.w+m.l>=5?TIERS[ti][1]:'배치 중 '+(m?m.w+m.l:0)+'/5'}</b><span>레이팅 <b>${m?m.r:1000}</b> · ${m?m.w:0}승 ${m?m.l:0}패 · 최고 ${m?(m.pk||m.r):1000}</span>
+ ${nx?`<div class="rkbar"><s style="width:${Math.max(0,Math.min(100,Math.round(((m?m.r:1000)-TIERS[ti][0])/(nx[0]-TIERS[ti][0])*100)))}%"></s></div><small>${nx[2]} ${nx[1]}까지 ${Math.max(0,nx[0]-(m?m.r:1000))}점</small>`:'<small>최고 티어예요!</small>'}</div></div>
+ <div class="box"><b>📊 통산 기록</b><div class="cgrid">${g('🎮','총 전투',c.n|0)}${g('🏆','승리 · 승률',(c.w|0)+' · '+wr+'%')}${g('💥','총 격파',c.kl|0)}${g('🔥','최고 연승',c.bst|0)}${g('⚡','1전 최대 피해',c.mxd|0)}${g('🎯','1전 최다 격파',c.mxk|0)}${g('🌐','온라인 전투',(c.on|0)+' ('+(c.onw|0)+'승)')}${g('🛡','협동·레이드 클리어',c.rd|0)}</div></div>
+ <div class="box"><b>🤖 가장 많이 출격한 기체</b>${ur.length?`<div class="urt">${ur.map(([k,r],i)=>`<div><i>${face(k)}</i><b>${i+1}. ${fEsc(U[k].n)}</b><small>${r.n|0}회 · 승리 ${r.w|0} · 격파 ${r.kl|0}</small></div>`).join('')}</div><div class="row"><button onclick="go('rec')">📊 기체별 전투 기록 전체</button></div>`:'<br><small>아직 출격 기록이 없어요</small>'}</div>
+ <div class="box"><b>📜 최근 전투 일지</b>${mh||'<br><small>이번 업데이트 이후 전투부터 기록돼요</small>'}</div>
+ <div class="row"><button class="pri" onclick="go('rank')">🏆 랭킹 보기</button></div>`}
+const drawRK=draw;draw=function(){if(mode=='rank'||mode=='rbook'){try{bgm('m')}catch(e){}try{document.body.classList.remove('lob','lobn')}catch(e){}const r=mode=='rank'?rankScreen():rbookScreen();try{bkAdd()}catch(e){}return r}return drawRK.apply(this,arguments)};
+/* 로비 연결 */
+const mnRK=menuHTML;menuHTML=function(){let h=mnRK.apply(this,arguments);try{const m=myRk(),t=m?tierTag(m.r,m.w+m.l):tierTag(1000,0);
+ h=h.replace('<span>🤖 보유 ',`<span class="rkchip" onclick="go('rank')">${t} ${m?m.r:1000}</span><span>🤖 보유 `);
+ h=h.replace(`<div class="lbg">${''}`,'<div class="lbg">');
+ if(h.includes('lobby t-on'))h=h.replace('<div class="lbg">',`<div class="lbg"><button class="lt wide" style="--c:#fbbf24;--ca:${ca('#fbbf24',.55)};--cb:${ca('#fbbf24',.2)}" onclick="go('rank')"><i>🏆</i><span><b>랭킹</b><small>시즌 레이팅 · 주간 보스 · 통산 승리 · 수집 · 명예의 전당</small></span><u>›</u></button>`);
+ if(h.includes('lobby t-co'))h=h.replace('<div class="lbg">',`<div class="lbg"><button class="lt wide" style="--c:#38bdf8;--ca:${ca('#38bdf8',.55)};--cb:${ca('#38bdf8',.2)}" onclick="go('rbook')"><i>📒</i><span><b>기록실</b><small>시즌 티어 · 통산 기록 · 전투 일지 · 주력 기체</small></span><u>›</u></button>`)}catch(e){}return h};
+try{const frcRK=frCard;frCard=function(id,i,fr){let h=frcRK.apply(this,arguments);try{const p=(SOC.prof||{})[id]||{};if(p.rk&&p.rk.s==seasonK())h=h.replace('<span class="frc-n"><b>',`<span class="frc-n">${tierTag(+p.rk.r,+p.rk.g)} <b>`)}catch(e){}return h}}catch(e){}
+try{GLOS.push(['🏆 랭크·기록',[['시즌 티어','1:1 대전 레이팅으로 정해져요: 브론즈 · 실버 1050 · 골드 1150 · 플래티넘 1250 · 다이아 1350 · 마스터 1450 · 그랜드마스터 1550. 처음 5판은 배치 경기'],['레이팅 변화','상대 레이팅이 높을수록 이기면 많이 오르고, 낮은 상대에게 지면 많이 내려가요 (Elo 방식)'],['시즌 보상','매달 새 시즌. 지난 시즌 최고 티어에 따라 💠와 칭호를 받아요'],['기록실','통산 전투·승률·최고 연승·최대 피해와 최근 전투 일지를 볼 수 있어요']]])}catch(e){}
+try{(document.head||document.body).insertAdjacentHTML('beforeend',`<style id="rkcss">
+.tier{display:inline-flex;align-items:center;gap:3px;padding:2px 8px;border-radius:999px;font-size:11.5px;font-weight:800;color:var(--tc);border:1.5px solid var(--tc);background:color-mix(in srgb,var(--tc) 14%,#0b1630);white-space:nowrap}
+.rkchip{cursor:pointer;display:inline-flex;align-items:center;gap:4px}
+.rkme{display:flex;align-items:center;gap:10px}.rkme>span:not(.tier){flex:1;min-width:0}.rkme small{display:block;color:#94a3b8;font-size:12px}
+.lbt{display:flex;gap:6px;overflow-x:auto;padding:2px 0 6px}.lbt button{flex:none;padding:7px 12px;font-size:12.5px;border-radius:999px}.lbt button.on{background:linear-gradient(180deg,#fde68a,#f59e0b);color:#111;border-color:#fbbf24;font-weight:800}
+.lbl{display:flex;flex-direction:column;gap:6px}
+.lbr{display:flex;align-items:center;gap:10px;padding:9px 12px;border-radius:12px;border:1.5px solid #2c4f86;background:linear-gradient(90deg,#14284d,#0a1630)}
+.lbr.me{border-color:#f472b6;box-shadow:0 0 12px -4px #f472b6}.lbr.top1{border-color:#fbbf24;background:linear-gradient(90deg,#78350f88,#0a1630)}.lbr.top2{border-color:#cbd5e1}.lbr.top3{border-color:#c2773a}
+.lbn{width:30px;text-align:center;font-size:16px}.lbm{flex:1;min-width:0}.lbm b{display:block;font-size:14px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.lbm small{color:#94a3b8;font-size:11.5px}.lbv{font-size:16px;color:#fde68a;font-variant-numeric:tabular-nums}
+.srw{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0}.srw span{font-size:12px;padding:4px 9px;border-radius:10px;border:1.5px solid var(--tc);color:var(--tc)}.srw b{color:#fde68a}
+.rkcard{display:flex;gap:14px;align-items:center;border-color:var(--tc)!important;background:linear-gradient(120deg,color-mix(in srgb,var(--tc) 22%,#0b1630),#0b1630 70%)!important}
+.rkemb{font-size:56px;width:84px;height:84px;display:grid;place-items:center;border-radius:20px;background:#0006;border:2px solid var(--tc);box-shadow:0 0 20px -6px var(--tc)}
+.rkinf{flex:1;min-width:0;display:flex;flex-direction:column;gap:3px}.rkinf>b{font-size:22px;color:var(--tc)}.rkinf small{color:#94a3b8}
+.rkbar{height:8px;border-radius:9px;background:#ffffff14;overflow:hidden;margin-top:4px}.rkbar s{display:block;height:100%;background:var(--tc);text-decoration:none}
+.cgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:8px;margin-top:8px}.cgrid>div{padding:10px;border-radius:12px;background:#ffffff0a;border:1px solid #ffffff1a;text-align:center}.cgrid i{font-style:normal;font-size:20px;display:block}.cgrid b{display:block;font-size:18px;color:#fde68a}.cgrid small{color:#94a3b8;font-size:11.5px}
+.urt{display:flex;flex-direction:column;gap:6px;margin-top:8px}.urt>div{display:grid;grid-template-columns:40px 1fr;column-gap:10px;align-items:center}.urt i{grid-row:span 2;width:40px;height:40px}.urt i svg,.urt i img{width:100%;height:100%;object-fit:contain}.urt small{color:#94a3b8;font-size:11.5px}
+.mhr{display:flex;align-items:center;gap:8px;padding:8px 0;border-top:1px solid #ffffff14}.mhr>i{font-style:normal;font-size:20px}.mhr>span:nth-child(2){flex:1;min-width:0}.mhr b{font-size:13px}.mhr.w b{color:#86efac}.mhr.l b{color:#fca5a5}.mhr small{display:block;color:#94a3b8;font-size:11.5px}
+.mhu{display:flex;gap:2px}.mhu i{width:26px;height:26px}.mhu svg,.mhu img{width:100%;height:100%;object-fit:contain}.mhd{font-size:14px}.mhd.p{color:#4ade80!important}.mhd.n{color:#f87171!important}
+</style>`)}catch(e){}
+
+
 /* ===== Firebase 판 전용 화면 보강 ===== */
 const prtFB=protScreen;protScreen=function(){prtFB.apply(this,arguments);try{const O=$('bot'),u=FB.auth&&FB.auth.currentUser;
  const st=!FB.ok?`⚠ 서버에 연결되지 않았어요${FB.err?' — '+fEsc(FB.err):''}`:u&&!u.isAnonymous?`✅ 구글 계정 연결됨 (${fEsc(u.email||'')}) — 어느 기기에서든 같은 기록이에요`:'🔒 지금은 이 브라우저 전용 계정이에요 — 구글 계정을 연결하면 다른 기기에서도 이어서 할 수 있어요';
