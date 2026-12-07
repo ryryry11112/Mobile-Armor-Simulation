@@ -4682,52 +4682,45 @@ n3s11|조비 건담|sd|oth|mel|SSR|hs:대검/r:궁|um:조비 일도양단
 n3s12|마초 블루 데스티니|sd|oth|mel|SSR|sp:창/ft:EXAM 격투|um:EXAM 금마 돌격
 n3s13|강유 건담 F91|sd|oth|spd|SSR|hs:쌍검/bm:질량 잔상 궁|us:강유 잔상 사격`);
 var NEWK3=new Set(['n3a0','n3a1','n3a2','n3a3','n3k0','n3k1','n3k2','n3k3','n3k4','n3k5','n3k6','n3s0','n3s1','n3s2','n3s3','n3s4','n3s5','n3s6','n3s7','n3s8','n3s9','n3s10','n3s11','n3s12','n3s13'].filter(k=>U[k]));
-/* --- 오리지널 개수기: 원래 있는 기체를 바탕으로 새로 만든 바리에이션 --- */
-const ORVB={};
-function orv(id,base,name,r,ar,o){const b=idByName(base);if(!b||U[id])return;const d=JSON.parse(JSON.stringify(U[b]));d.n=name;o=o||{};
- if(o.ult)d.ult[0]=o.ult;if(o.w)o.w.forEach(x=>{const w=d.w[0].slice();w[0]=x[1];w[7]=x[0];w[1]=x[2];w[2]=x[3];w[3]=x[4];w[4]=x[5]||0;w[8]=x[6]||null;w[9]=null;d.w.push(w)});if(o.drop)d.w=d.w.filter((w,i)=>!o.drop.includes(i));
- const cid='vc_'+id;C[cid]=Object.assign({},C[U[b].card]);d.card=cid;U[id]=d;RAR[id]=r;SER[id]='orv';FAC[id]=FAC[b];if(MK[b])MK[id]=Object.assign({},MK[b],{ar:ar||MK[b].ar});try{if(ADP[b])ADP[id]=ADP[b]}catch(e){}
- if(ARM[b])ARM[id]=Object.assign({},ARM[b]);if(BRES[U[b].n]&&!BRES[name])BRES[name]=BRES[U[b].n];
- Object.defineProperty(IMG,id,{get:()=>SHIMG[id]||IMG[b]||SHIMG[b]||undefined,set:v=>{SHIMG[id]=v},enumerable:false,configurable:true});
- PIL.forEach(p=>{if(p.u.includes(U[b].n))p.u.push(name)});ORVB[id]=b;
- const m=RM[r]||1,mb=RM[RAR[b]]||1,f=Math.max(1,m/mb);d.hp=Math.round(d.hp*f*(o.hp||1));d.def+=(o.def||0);d.eva=(d.eva||0)+(o.eva||0);d.hit=(d.hit||0)+(o.hit||0);d.mov+=(o.mov||0);if(o.pw)d.w.forEach(w=>w[3]=Math.round(w[3]*o.pw));d.ult[4]=Math.round(d.ult[4]*(o.pw||1))}
-orv('ov0','짐','짐 (강습 개수형)','N','mel',{hp:1.05,w:[['hs','히트 랜스',1,1,8]],ult:'강습 랜스 돌격'});
-orv('ov1','자쿠 II','자쿠 II (정찰 강화형)','N','spd',{eva:1,mov:1,ult:'정찰 기습 사격'});
-orv('ov2','그레이즈','그레이즈 (중장갑 개수형)','R','hvy',{hp:1.15,def:1,ult:'중장갑 돌파'});
-orv('ov3','진크스','진크스 (저격 개수형)','R','snp',{hit:1,w:[['sn','GN 롱 라이플',3,7,12]],ult:'GN 장거리 저격'});
-orv('ov4','리오','리오 (고기동 개수형)','R','spd',{eva:1,mov:1,ult:'리오 고속 일격'});
-orv('ov5','건캐논','건캐논 (포격 특화 개수형)','SR','hvy',{def:1,w:[['hw','장거리 곡사포',3,7,13]],ult:'일제 곡사 포격'});
-orv('ov6','구프','구프 (이도류 개수형)','SR','mel',{w:[['hs','히트 소드 (2호)',1,1,12]],ult:'히트 소드 이도류'});
-orv('ov7','제간','제간 (원격 병기 시험형)','SR','bal',{w:[['fn','인컴 유닛',2,5,9]],ult:'인컴 시험 일제 공격'});
-orv('ov8','스트라이크 건담','스트라이크 건담 (트리플 팩 개수형)','SR','bal',{w:[['cn','아그니 개량형',3,6,14]],ult:'트리플 팩 풀 버스트'});
-orv('ov9','겔구그','겔구그 (빔 나기나타 결전형)','SR','mel',{eva:1,ult:'나기나타 회전 난무'});
-orv('ov10','건담 바르바토스','건담 바르바토스 (중격투 개수형)','SSR','mel',{hp:1.05,pw:1.08,ult:'초대형 메이스 내리치기'});
-orv('ov11','건담 엑시아','건담 엑시아 (GN 블레이드 개수형)','SSR','mel',{pw:1.08,w:[['hb','GN 대형 블레이드',1,1,16]],ult:'GN 블레이드 7연참'});
-orv('ov12','사자비','사자비 (판넬 증설형)','SSR','hvy',{w:[['fn','증설 판넬',3,7,11]],ult:'판넬 증설 일제 사격'});
-orv('ov13','프리덤 건담','프리덤 건담 (고출력 개수형)','SSR','spd',{pw:1.06,ult:'고출력 풀 버스트'});
-orv('ov14','ν 건담','ν 건담 (사이코 프레임 전면 개수형)','UR','bal',{pw:1.08,hit:1,ult:'사이코 프레임 공진 일제 공격'});
-orv('ov15','윙 건담 제로','윙 건담 제로 (트윈 버스터 개수형)','UR','snp',{pw:1.08,ult:'트윈 버스터 롤링 사격'});
-orv('ov16','건담 에어리얼','건담 에어리얼 (퍼멧 증폭형)','SSR','bal',{w:[['fn','증폭 건 비트',2,6,11]],ult:'퍼멧 증폭 비트 난무'});
-try{mkEX('ovx','RX-78-2 건담 (최종 결전 개수형)','RX-78-2 건담','라스트 슈팅 개량형',['최종 결전 사양',{atk:2,hit:1,ult:5}]);if(U.ovx){SER.ovx='orv';ORVB.ovx=idByName('RX-78-2 건담')}}catch(e){console.error(e)}
-['ov0','ov1','ov2','ov3','ov4','ov5','ov6','ov7','ov8','ov9','ov10','ov11','ov12','ov13','ov14','ov15','ov16'].forEach(k=>{if(U[k])NEWK3.add(k)});
+/* --- 오리지널 개수기: 원래 있는 기체를 바탕으로 했지만 이름·성능·외형이 전혀 다른 이 게임만의 기체 --- */
+addU(`ov0|짐 헬하운드|orv|fed|mel|N|sp:히트 랜스/mg:머신건|um:헬하운드 랜스 차지
+ov1|자쿠 레이븐|orv|zeon|spd|N|mg:소음 머신건/th:크래커|us:레이븐 기습 사격
+ov2|그레이즈 타이런트|orv|oth|hvy|R|ax:대형 배틀 액스/ct:실드 캐논|um:타이런트 대분쇄
+ov3|진크스 사일런트|orv|oth|snp|R|sn:GN 사일런트 라이플/hs:GN 대거|un:무음 저격
+ov4|리오 스팅거|orv|oth|spd|R|ms:스팅 미사일/vl:발칸|ua:스팅거 미사일 난사
+ov5|캐논 베헤모스|orv|fed|hvy|SR|hw:240mm 곡사포/ct:어깨 캐논/gt:개틀링|ub:베헤모스 전탄 포격
+ov6|구프 트윈문|orv|zeon|mel|SR|hs:히트 소드 쌍월/cl:히트 로드|um:쌍월 십자 베기
+ov7|제간 오라클|orv|fed|sup|SR|fn:오라클 인컴/r:빔 라이플|uh:오라클 전술 링크
+ov8|스트라이크 헬리오스|orv|oth|spd|SR|bm:헬리오스 빔 캐논/bs:빔 사벨/th:빔 부메랑|us:태양광 집속 사격
+ov9|겔구그 발키리아|orv|zeon|mel|SR|sp:빔 나기나타/r:빔 라이플|um:발키리아 난무
+ov10|바르바토스 펜리르|orv|oth|mel|SSR|cl:펜리르 클로/ax:초대형 메이스/pk:테일 블레이드|um:늑대왕의 포효
+ov11|엑시아 아스트랄|orv|oth|spd|SSR|hb:아스트랄 블레이드/r:GN 빔 피스톨|um:아스트랄 트랜잠 연참
+ov12|사자비 노바|orv|zeon|hvy|SSR|fn:노바 판넬/mc:확산 메가 입자포|uf:노바 판넬 올레인지
+ov13|프리덤 셀레스티얼|orv|oth|snp|SSR|ss:셀레스티얼 레일 캐논/bm:고출력 빔 라이플|ub:천공 일제 포격
+ov14|ν 건담 에테르|orv|fed|bal|UR|fn:에테르 핀 판넬/r:빔 라이플/bs:빔 사벨|uf:에테르 필드 전개
+ov15|윙 제로 아포칼립스|orv|oth|hvy|UR|mc:아포칼립스 버스터 라이플/ms:윙 미사일/bs:빔 사벨|ub:종말의 롤링 버스터
+ov16|에어리얼 미라주|orv|oth|spd|SSR|fn:미라주 비트/r:빔 라이플|uf:신기루 비트 난무
+ovx|건담 프로메테우스|orv|fed|bal|UR|bm:프로메테우스 라이플/hb:불꽃 대검/fn:플레임 비트|um:불을 훔친 자의 일격`);
+['ov0','ov1','ov2','ov3','ov4','ov5','ov6','ov7','ov8','ov9','ov10','ov11','ov12','ov13','ov14','ov15','ov16','ovx'].forEach(k=>{if(U[k])NEWK3.add(k)});
 /* 스탯 보정: 같은 등급·계열 기존 기체 평균 이상 */
 (()=>{try{const NW=k=>NEWK3.has(k)||(typeof NEWK!='undefined'&&NEWK.has(k))||(typeof NEWK2!='undefined'&&NEWK2.has(k));const g={};Object.keys(U).forEach(k=>{if(NW(k)||k[0]=='_'||!MK[k]||!U[k]||U[k].weak||RAR[k]=='EX')return;const key=RAR[k]+'|'+MK[k].ar,d=U[k],a=g[key]||(g[key]={n:0,hp:0,def:0,pw:0,ul:0});a.n++;a.hp+=d.hp;a.def+=d.def;a.pw+=Math.max(...d.w.map(w=>w[3]));a.ul+=d.ult[4]});
  NEWK3.forEach(k=>{const d=U[k];if(!d||!MK[k])return;const a=g[RAR[k]+'|'+MK[k].ar]||g[RAR[k]+'|bal'];if(!a||a.n<2)return;d.hp=Math.max(d.hp,Math.round(a.hp/a.n));d.def=Math.max(d.def,Math.round(a.def/a.n));const mx=Math.max(...d.w.map(w=>w[3])),f=a.pw/a.n/mx;if(f>1)d.w.forEach(w=>w[3]=Math.round(w[3]*f));d.ult[4]=Math.max(d.ult[4],Math.round(a.ul/a.n))})}catch(e){console.error(e)}})();
+(()=>{const d=U.ovx;if(!d)return;RAR.ovx='EX';d.hp=Math.round(d.hp*1.3);d.def+=1;d.hit=(d.hit||0)+1;d.eva=(d.eva||0)+1;d.w.forEach(w=>w[3]+=3);d.ult[4]+=6})();
 Object.assign(UPAS,{
  '딕센':['A-새틀라이트',{rng:2,hit:1}],'쿠바르':['최종 병기의 위압',{atk:1,cut:1,rg:2}],
  '초선 큐베레이':['경국지색',{fn:2,eva:1}],'조비 건담':['위의 후계자',{mel:2,atk:1}],'마초 블루 데스티니':['금마초의 EXAM',{mel:2,low:2}],'강유 건담 F91':['질량 잔상',{eva:2,hit:1}],
- '건담 바르바토스 (중격투 개수형)':['아뢰야식 개수',{mel:2,low:2}],'건담 엑시아 (GN 블레이드 개수형)':['GN 블레이드 숙련',{mel:2,crit:.7}],'사자비 (판넬 증설형)':['판넬 증설',{fn:2,atk:1}],
- '프리덤 건담 (고출력 개수형)':['고출력 핵엔진',{atk:1,eva:1,hit:1}],'ν 건담 (사이코 프레임 전면 개수형)':['전면 사이코 프레임',{fn:2,eva:1,ult:3}],'윙 건담 제로 (트윈 버스터 개수형)':['제로 시스템 개',{hit:1,bm:2,ult:3}],
- '건담 에어리얼 (퍼멧 증폭형)':['퍼멧 증폭',{fn:2,hit:1}]});
+ '바르바토스 펜리르':['늑대왕',{mel:2,low:2}],'엑시아 아스트랄':['아스트랄 트랜잠',{mel:2,eva:1}],'사자비 노바':['노바 사이코뮤',{fn:2,atk:1}],
+ '프리덤 셀레스티얼':['천공의 사수',{rng:2,hit:1}],'ν 건담 에테르':['에테르 사이코 필드',{fn:2,eva:1,ult:3}],'윙 제로 아포칼립스':['종말 시스템',{bm:2,cut:1,ult:3}],
+ '에어리얼 미라주':['신기루 비트',{fn:1,eva:2}],'건담 프로메테우스':['불을 훔친 자',{atk:2,hit:1,ult:5}]});
 /* --- 방어기재 보강: 실드 · 빔 저항 (새로 추가된 기체 전체 점검) --- */
-(()=>{try{const SH=['볼자논','마히로','그리모아','몽테로','엘프 블룩','제노아스','도트레스','제니스','클라우다','리그 시크','조로아트','쟈벨린','공손찬 이지에이트','정보 짐 커스텀','태사자 돔','딕센','블로디아','밴디트','이겔','조비 건담','유비 건담','손권 건담','조조 건담','건담 Mk-V','제타 플러스','V 대시 건담','건담 AGE-2 다크 하운드','G-아르케인'];
+(()=>{try{const SH=['볼자논','마히로','그리모아','몽테로','엘프 블룩','제노아스','도트레스','제니스','클라우다','리그 시크','조로아트','쟈벨린','공손찬 이지에이트','정보 짐 커스텀','태사자 돔','딕센','블로디아','밴디트','이겔','조비 건담','유비 건담','손권 건담','조조 건담','건담 Mk-V','제타 플러스','V 대시 건담','건담 AGE-2 다크 하운드','G-아르케인','짐 헬하운드','그레이즈 타이런트','제간 오라클'];
  SH.forEach(n=>{const k=NAMEK[n]||idByName(n);if(k&&U[k])ARM[k]=Object.assign({},ARM[k]||{},{s:1})});
  const AT=BRES['에반게리온 초호기']||['AT 필드',.3];
  const B={'에반게리온 3호기':AT,'에반게리온 0호기 (개)':AT,'에반게리온 Mark.06':AT,'에반게리온 Mark.09':AT,'에반게리온 8호기':AT,'에반게리온 13호기':AT,
   '리그 시크':['빔 실드',.25],'조로아트':['빔 실드',.25],'쟈벨린':['빔 실드',.25],'콘티오':['빔 실드',.25],'V 대시 건담':['빔 실드',.25],
   '빈센트':['블레이즈 루미나스',.3],'모드레드':['블레이즈 루미나스',.3],'트리스탄':['블레이즈 루미나스',.3],'홍련 성천팔극식':['휘파 염절 방어',.25],
   'YF-29 듀란달':['핀 포인트 배리어',.2],'VF-27 루시퍼':['핀 포인트 배리어',.2],'VF-22 슈투름포겔 II':['핀 포인트 배리어',.15],
-  '딕센':['새틀라이트 배리어',.25],'건담 X 마왕':['리플렉터',.3],'스타 위닝 건담':['빔 실드',.2],'강유 건담 F91':['빔 실드',.25],'초선 큐베레이':['판넬 배리어',.2]};
+  '딕센':['새틀라이트 배리어',.25],'건담 X 마왕':['리플렉터',.3],'스타 위닝 건담':['빔 실드',.2],'강유 건담 F91':['빔 실드',.25],'초선 큐베레이':['판넬 배리어',.2],'ν 건담 에테르':['에테르 필드',.3],'윙 제로 아포칼립스':['윙 실드',.2]};
  for(const n in B)if(!BRES[n]&&(NAMEK[n]||idByName(n)))BRES[n]=B[n];try{for(const k in PXC)delete PXC[k]}catch(e){}}catch(e){console.error(e)}})();
 
 
