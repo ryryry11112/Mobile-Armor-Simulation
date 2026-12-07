@@ -1373,7 +1373,7 @@ QS.push(['d4','[일일] 전투 3회 승리',()=>SAVE.dw,3,220,1],['d5','[일일]
 /* ----- 이미지 관리 (편집 권한자 전용 · 모든 기체 이름 확인) ----- */
 var admQ='',admOnly=0,SK=0,GW=8,GH=8;
 function admFill(){const q=(admQ||'').trim().toLowerCase(),has=k=>!!(IMG[k]||SHIMG[k]),ks=Object.keys(U),all=ks.filter(k=>!q||(U[k].n+' '+RAR[k]+' '+(SERN[SER[k]]||'')).toLowerCase().includes(q)).filter(k=>!admOnly||!has(k)).sort(rankSort);
-$('adml').innerHTML=`<div class="sh">${all.length}기 표시 · 이미지 등록 ${ks.filter(has).length}/${ks.length}</div><div class="pick">${all.map(k=>ucard2(k,{adm:1,up:1,info:1})).join('')}</div>`}
+$('adml').innerHTML=`<div class="sh">${all.length}기 표시 · 이미지 등록 ${ks.filter(has).length}/${ks.length}</div>${admGrid(all)}`}
 function scr3(){const T=$('top'),O=$('bot');if(mode=='adm'&&!ASX)mode='menu';
 if(mode=='adm'){$('board').hidden=1;T.innerHTML=`<div class="hud"><b>🛠 이미지 관리</b><span class="pips">💠 ${SAVE.pts}${tkHud()}</span></div>`;
 O.innerHTML=(msg?`<div class="box">${msg}</div>`:'')+`<div class="box"><small>모든 기체의 이름이 보여요. 이미지를 등록하면 접속한 모두에게 같은 이미지가 보여요.</small><input id="aq" placeholder="기체 검색 (전체 기체)" value="${admQ.replace(/"/g,'')}" oninput="admQ=this.value;admFill()" style="width:100%;margin-top:6px;padding:8px;border-radius:6px;border:1px solid var(--line);background:#0a1630;color:var(--fg)"><label style="display:block;margin-top:6px;font-size:13px"><input type="checkbox" ${admOnly?'checked':''} onchange="admOnly=this.checked?1:0;admFill()"> 이미지 없는 기체만 보기</label></div><div id="adml"></div>`;admFill()}
@@ -2729,7 +2729,7 @@ function gBox(){const cur=SAVE.set.gi|0;return `<div class="box"><b>🗿 거대 
 const HIDK=()=>Object.getOwnPropertyNames(U).filter(k=>/^__m_|^__g[bp]_/.test(k)&&U[k]);
 const admFill1=admFill;admFill=function(){admFill1();try{const q=(admQ||'').trim().toLowerCase(),has=k=>!!(IMG[k]||SHIMG[k]),L=HIDK().filter(k=>!q||U[k].n.toLowerCase().includes(q)||'보스 부하 거대'.includes(q)).filter(k=>!admOnly||!SHIMG[k]);
  const grp=[['🗿 거대 보스 (몸체 이미지는 크게 표시돼요)',L.filter(k=>k.startsWith('__gb_'))],['🎯 거대 보스 약점 부위',L.filter(k=>k.startsWith('__gp_'))],['👾 보스 소환 부하',L.filter(k=>k.startsWith('__m_'))]];
- $('adml').innerHTML+=grp.filter(g=>g[1].length).map(([t,a])=>`<div class="sh" style="margin-top:12px">${t} · ${a.length}개</div><div class="pick">${a.map(k=>ucard2(k,{adm:1,up:1,info:0})).join('')}</div>`).join('')}catch(e){console.error(e)}};
+ $('adml').innerHTML+=grp.filter(g=>g[1].length).map(([t,a])=>`<div class="sh" style="margin-top:12px">${t} · ${a.length}개</div>${admGrid(a)}`).join('')}catch(e){console.error(e)}};
 
 /* ===== 사운드 2.0: 건담·슈로대풍 합성 BGM과 효과음 ===== */
 function syn(f,t,d,o){const a=AC;if(!a)return;o=o||{};const n=a.currentTime+Math.max(0,t),g=a.createGain(),fl=a.createBiquadFilter(),v=o.v||.2,at=o.at||.01,dst=o.dst||sg;fl.type='lowpass';fl.frequency.setValueAtTime(o.lp||4000,n);if(o.lp2)fl.frequency.exponentialRampToValueAtTime(o.lp2,n+Math.min(d,o.lpt||d));fl.Q.value=o.q||.7;
@@ -5458,6 +5458,25 @@ try{(document.head||document.body).insertAdjacentHTML('beforeend',`<style id="op
 .opaxu{opacity:.25}
 .opbx .opc{margin-top:8px}.opbx .opch{display:flex;align-items:baseline;gap:6px;flex-wrap:wrap}.opbx .opch small{color:#94a3b8}
 .opbx .opd{margin-top:10px;padding:8px 10px;border-radius:10px;background:#ffffff0d;border:1px solid #f9731655}.opbx .opd ul{margin:6px 0 0 16px;padding:0;font-size:12.5px;line-height:1.5;color:#cbd5e1}
+</style>`)}catch(e){}
+
+/* ===== 이미지 관리: 작은 아이콘 격자 (한 줄에 여러 기체) ===== */
+function admGrid(L){try{const v=SAVE.set.aimv||10;if(v=='list')return `<div class="pick">${L.map(k=>ucard2(k,{adm:1,up:1,info:1})).join('')}</div>`;
+ const has=k=>!!(IMG[k]||SHIMG[k]);
+ return `<div class="aig" style="--ac:${v}">`+L.map(k=>{const d=U[k],r=RAR[k]||'',h=has(k),n=String(d.n||k).replace(/^[👹★]\s*/,'');
+  return `<div class="aiw ${h?'ok':''}" style="--rc:${RCOL[r]||'#64748b'}"><label title="${fEsc(n)} · ${r}${h?' · 이미지 있음 (눌러서 바꾸기)':' · 눌러서 이미지 등록'}"><span class="aif">${face(k)}</span><b>${fEsc(n)}</b><input type="file" accept="image/*" hidden onchange="setImg('${k}',this.files[0])"></label>${h?`<button class="aix" onclick="setImg('${k}')" title="이미지 지우기">✕</button><i class="aik">✓</i>`:''}</div>`}).join('')+'</div>'}catch(e){console.error(e);return ''}}
+function admView(v){GS();SAVE.set.aimv=v;store();admFill()}
+const admFillG=admFill;admFill=function(){admFillG.apply(this,arguments);try{const b=$('adml');if(!b||b.querySelector('.aivb'))return;const v=SAVE.set.aimv||10;
+ b.insertAdjacentHTML('afterbegin',`<div class="aivb"><small>한 줄에</small>${[8,10,12].map(n=>`<button class="${v==n?'pri':''}" onclick="admView(${n})">${n}개</button>`).join('')}<button class="${v=='list'?'pri':''}" onclick="admView('list')">자세히</button><small>· 아이콘을 누르면 바로 등록 · ✓ 등록됨</small></div>`)}catch(e){}};
+try{(document.head||document.body).insertAdjacentHTML('beforeend',`<style id="aicss">
+.aivb{display:flex;align-items:center;gap:6px;flex-wrap:wrap;margin:4px 0 8px}.aivb button{padding:4px 10px;font-size:12px}.aivb small{color:#94a3b8}
+.aig{display:grid;grid-template-columns:repeat(var(--ac,10),minmax(0,1fr));gap:4px;margin:4px 0 10px}
+.aiw{position:relative;min-width:0}.aiw label{display:flex;flex-direction:column;align-items:center;gap:2px;padding:3px 2px 2px;border-radius:8px;border:1.5px solid color-mix(in srgb,var(--rc) 55%,transparent);background:#0b1630;cursor:pointer;min-width:0}
+.aiw label:hover{border-color:var(--rc);background:#13244a}.aiw.ok label{background:linear-gradient(180deg,#0f2a1c,#0b1630)}
+.aif{width:100%;aspect-ratio:1;display:flex;align-items:center;justify-content:center;overflow:hidden;border-radius:6px}.aif img,.aif svg,.aif>*{width:100%;height:100%;object-fit:contain}
+.aiw b{display:block;width:100%;font:600 9px/1.2 system-ui;text-align:center;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;color:#cbd5e1}
+.aix{position:absolute;top:-4px;right:-4px;width:18px;height:18px;padding:0;border-radius:50%;font-size:10px;line-height:16px;opacity:.85;z-index:2}
+.aik{position:absolute;top:2px;left:3px;font:900 10px/1 system-ui;color:#22c55e;font-style:normal;text-shadow:0 0 3px #000;pointer-events:none}
 </style>`)}catch(e){}
 
 
