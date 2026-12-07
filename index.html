@@ -4743,8 +4743,8 @@ const mnLB=mnTB;menuHTML=function(){const h=mnLB.apply(this,arguments);try{GS();
    <div class="lb-qk">${dex?`<button onclick="${dex.oc}" style="--c:#3b82f6"><i>🤖</i>보관함</button>`:''}${quest?`<button onclick="${quest.oc}" style="--c:#facc15"><i>📜</i>미션${rwN?`<em class="lbbd">${rwN}</em>`:''}</button>`:''}${base?`<button onclick="${base.oc}" style="--c:#2dd4bf"><i>🏗</i>기지</button>`:''}<button onclick="go('soc')" style="--c:#f472b6"><i>👥</i>친구${socN()?`<em class="lbbd">${socN()}</em>`:''}</button>${co?`<button onclick="${co.oc}" style="--c:#22c55e"><i>🤝</i>협동</button>`:''}${pv?`<button onclick="${pv.oc}" style="--c:#06b6d4"><i>⚔</i>대전</button>`:''}</div>
    ${lbMsn()}
   </div></div>`,
-  gr:hd('🔧','성장','기체를 강화하고 새 전력을 확보하세요','#2dd4bf')+`<div class="lbg">${lt(base,'#2dd4bf',{t:'기지',s:'격납고 · 연구소 · 훈련장 · 작전실 · 기념관',cls:'wide'})}${lt(crew,'#f59e0b')}${lt({oc:"go('dex')",ic:'🛠',t:'기체 강화',s:'개조 · 튜닝 · 부위 강화'},'#84cc16')}</div>`+lbInfo('gr'),
-  co:hd('📚','수집','보유 기체와 기록, 인연을 모아 보세요','#60a5fa')+`<div class="lbg">${lt(dex,'#3b82f6')}${lt(Object.assign({},shT,{s:'진열 중 '+shfGet().length+'/'+SHMAX}),'#f472b6',{t:'진열장'})}${lt(quest,'#facc15',{s:'일일 · 주간 미션 · 업적',bd:rwN||''})}${lt({oc:"go('rec')",ic:'📊',t:'전투 기록',s:'기체별 출격 · 피해 · 격파'},'#94a3b8')}${lt({oc:"go('bond')",ic:'💞',t:'파일럿 인연',s:Object.keys(SAVE.bond||{}).length+'쌍'},'#fb7185')}${lt({oc:"go('rp')",ic:'🎬',t:'리플레이',s:'최근 전투 다시 보기'},'#818cf8')}${lt({oc:"go('base')",ic:'🏛',t:'기념관',s:'도감 · 칭호 · 사운드룸'},'#d4a656',{cls:'wide'})}</div>`+lbInfo('co'),
+  gr:hd('🔧','성장','기체를 강화하고 새 전력을 확보하세요','#2dd4bf')+`<div class="lbg">${lt(base,'#2dd4bf',{t:'기지',s:'격납고 · 연구소 · 훈련장 · 작전실 · 기념관',cls:'wide'})}${lt(crew,'#f59e0b',{ic:'🧑‍✈️',cls:'wide'})}${lt({oc:"goSec('🏋')",ic:'🏋',t:'훈련장',s:'파일럿 레벨 · 특훈 · 스킬'},'#84cc16')}${lt({oc:"goSec('🔬')",ic:'🔬',t:'연구소',s:'전용 카드 개발 · 무장 튜닝'},'#a78bfa')}</div>`+lbInfo('gr'),
+  co:hd('📚','수집','보유 기체와 기록, 인연을 모아 보세요','#60a5fa')+`<div class="lbg">${lt(dex,'#3b82f6')}${lt(Object.assign({},shT,{s:'진열 중 '+shfGet().length+'/'+SHMAX}),'#f472b6',{t:'진열장'})}${lt(quest,'#facc15',{s:'일일 · 주간 미션 · 업적',bd:rwN||''})}${lt({oc:"go('rec')",ic:'📊',t:'전투 기록',s:'기체별 출격 · 피해 · 격파'},'#94a3b8')}${lt({oc:"go('bond')",ic:'💞',t:'파일럿 인연',s:Object.keys(SAVE.bond||{}).length+'쌍'},'#fb7185')}${lt({oc:"go('rp')",ic:'🎬',t:'리플레이',s:'최근 전투 다시 보기'},'#818cf8')}${lt({oc:"goSec('🏛')",ic:'🏛',t:'기념관',s:'도감 보상 · 칭호 · 사운드룸'},'#d4a656',{cls:'wide'})}</div>`+lbInfo('co'),
   on:hd('🌐','온라인','친구와 함께 협동하거나 대전하세요','#22d3ee')+`<div class="lbg">${lt({oc:"go('soc')",ic:'👥',t:'친구',s:'친구 코드 · 진열장 구경 · 협동/대전 초대'},'#f472b6',{cls:'wide',bd:socN()||''})}${lt(co,'#22c55e',{cls:'wide',s:'2인 AI전 · 4인 레이드(베타)'})}${lt(pv,'#06b6d4',{cls:'wide',s:'1:1 대전 · 2:2 팀전 · 드래프트'})}</div>`+lbInfo('on')+`<small class="mnote">링크만 있으면 누구나 함께할 수 있어요</small>`,
   et:hd('⚙','기타','진열장 · 용어 사전 · 설정','#94a3b8')+`<div class="lbg">${lt(shT,'#f472b6',{cls:'wide'})}${lt({oc:"go('prot')",ic:'💾',t:'진행도 보호',s:'저장 사본 · 기록 합치기'},'#34d399',{cls:'wide'})}${lt(gl,'#64748b')}${lt(st,'#94a3b8')}</div>`+lbInfo('et')};
  return `<div class="lobby t-${T}">`+(rj?`<div class="lb-al">${rj}</div>`:'')+(rw&&T!='co'?`<button class="lb-rw" onclick="${rw.oc}">📥 받을 수 있는 보상 <b>${rwN}</b>개 <u>받으러 가기 ›</u></button>`:'')+`<div class="lb-pan">${P[T]}</div>`+lbNavH(T,rwN)+`</div>`}catch(e){console.error(e);return h}};
@@ -4787,7 +4787,7 @@ body.lob #top{position:sticky;top:0;z-index:20;margin:-10px -10px 0;padding:8px 
 .hg-spot{position:absolute;left:50%;top:-10%;width:70%;height:95%;transform:translateX(-50%);background:radial-gradient(50% 60% at 50% 30%,var(--rca),transparent 70%);filter:blur(4px)}
 .hg-scan{position:absolute;left:0;right:0;height:2px;background:linear-gradient(90deg,transparent,#7dd3fcaa,transparent);top:0;animation:hgScan 4.5s linear infinite;opacity:.7}
 @keyframes hgScan{0%{top:6%}100%{top:94%}}
-.hg-hd{position:absolute;top:12px;left:40px;right:14px;display:flex;justify-content:space-between;gap:8px;z-index:2;font-size:11.5px}
+.hg-hd{position:absolute;top:12px;left:40px;right:14px;display:flex;justify-content:space-between;gap:8px;z-index:5;font-size:11.5px}
 .hg-tag{font-weight:800;letter-spacing:.14em;color:#7dd3fc}.hg-msg{color:#fde68a;font-weight:700;text-align:right;text-shadow:0 1px 4px #000}
 .hg-row{position:relative;z-index:2;display:flex;align-items:center;justify-content:space-between;gap:6px;padding:38px 8px 6px}
 .hg-u{position:relative;width:min(56%,220px);aspect-ratio:1;cursor:pointer}
@@ -5168,6 +5168,40 @@ body:not(.lob):not(.lobn) #chp{bottom:calc(72px + env(safe-area-inset-bottom,0px
 .chi{display:flex;gap:6px;padding:8px;border-top:1px solid #ffffff1a}.chi input{flex:1;min-width:0}
 .chm{display:block;color:#94a3b8;font-size:12px;padding:6px 10px}
 </style>`)}catch(e){}
+
+
+/* ===== 기지 섹션 바로가기 ===== */
+function goSec(ic){go('base');setTimeout(()=>{try{const b=[...document.querySelectorAll('#bot .box')].find(x=>{const t=x.querySelector('b');return t&&t.textContent.trim().startsWith(ic)});if(b){b.scrollIntoView({behavior:'smooth',block:'start'});b.classList.add('secfl');setTimeout(()=>b.classList.remove('secfl'),1600)}}catch(e){}},80)}
+/* ===== 파일럿 인연 스탯 보너스 (싱글·캠페인·도전·주간 보스·전역) ===== */
+const BDB=[null,{atk:1,hit:1},{atk:2,hit:1,def:1},{atk:3,hit:2,eva:1,def:2}];
+const BDT=['','위력 +1 · 명중 +1','위력 +2 · 명중 +1 · 방어 +1','위력 +3 · 명중 +2 · 회피 +1 · 방어 +2'];try{BBN[1]=BDT[1];BBN[2]=BDT[2];BBN[3]=BDT[3]}catch(e){}
+const ngB2=newGame;newGame=function(){const r=ngB2.apply(this,arguments);try{if(!ON&&S&&!S.r4){GS();const A=S.u.filter(u=>u.side==0),P=A.map(u=>[u,upid(u)]).filter(x=>x[1]);
+ P.forEach(([u,id])=>{let best=0;P.forEach(([v,id2])=>{if(v===u||id2==id)return;best=Math.max(best,bdLv((SAVE.bond||{})[bKey(id,id2)]||0))});if(!best)return;const b=BDB[best];
+  /* 기존 인연 보너스(명중+1, Lv2 위력+1, Lv3 회피+1)를 뺀 나머지를 더해 표의 값에 맞춤 */
+  u.ka=(u.ka||0)+b.atk-(best>=2?1:0);u.kh=(u.kh||0)+b.hit-1;u.kd=(u.kd||0)+(b.def||0);u.ke=(u.ke||0)+(b.eva||0)-(best>=3?1:0);u.bdl=best})}}catch(e){console.error(e)}return r};
+try{const stB=stList;stList=function(u){const L=stB.apply(this,arguments)||[];try{if(u&&u.bdl)L.push(['💞','인연 Lv'+u.bdl,BDT[u.bdl],'g'])}catch(e){}return L}}catch(e){}
+try{const bsB=bondScreen;bondScreen=function(){bsB.apply(this,arguments);try{$('bot').insertAdjacentHTML('afterbegin',`<div class="box"><b>💞 인연 보너스</b> <small>인연이 있는 두 파일럿이 함께 출격하면 (싱글·캠페인·도전·주간 보스·전역)</small><div class="bdbt">${[1,2,3].map(l=>`<div><b>${'💗'.repeat(l)}${'🤍'.repeat(3-l)} Lv${l}</b><small>${BDT[l]}</small></div>`).join('')}</div><small>함께 출격 3회 Lv1 · 8회 Lv2 · 15회 Lv3</small></div>`)}catch(e){}}}catch(e){}
+/* ===== 일일 도전: 매일 5개, 자정(한국 시간)에 교체 ===== */
+const dDay=()=>Math.floor((Date.now()+9*36e5)/864e5);
+function dRng(seed){let a=seed>>>0;return()=>{a=(a+0x6D2B79F5)>>>0;let t=a;t=Math.imul(t^t>>>15,t|1);t^=t+Math.imul(t^t>>>7,t|61);return((t^t>>>14)>>>0)/4294967296}}
+const DCR=(()=>{const L=[['N 등급만',k=>RAR[k]=='N'],['R 등급 이하만',k=>['N','R'].includes(RAR[k])],['SR 등급 이하만',k=>['N','R','SR'].includes(RAR[k])],['UR·EX 금지',k=>!['UR','EX'].includes(RAR[k])],['연방군 기체만',k=>FAC[k]=='fed'],['지온군 기체만',k=>FAC[k]=='zeon']];
+ Object.keys(ROLEA).forEach(r=>L.push([r+'형만',k=>U[k].role==r]));return L})();
+function dcSeries(rng){const g={};Object.keys(U).forEach(k=>{if(k[0]!='_'&&!U[k].weak&&SER[k])(g[SER[k]]=g[SER[k]]||[]).push(k)});const S2=Object.keys(g).filter(s=>g[s].length>=8).sort();const s=S2[Math.floor(rng()*S2.length)];return [(SERN[s]||s)+' 기체만',k=>SER[k]==s]}
+function dchToday(){const d=dDay();if(dchToday.c&&dchToday.c.d==d)return dchToday.c.L;const rng=dRng(d*2654435761),pick=a=>a[Math.floor(rng()*a.length)],GM=[['ann','섬멸전'],['surv','서바이벌'],['cap','거점 점령'],['boss','보스 레이드']];
+ const plan=[[1,1,0,'🌅'],[1,2,0,'☀'],[2,1,1,'🌤'],[2,2,1,'🌆'],[3,1,1,'🌙']],RULES=[['tl','⏱ 7턴 안에',7],['nc','🃏 카드 금지',1],['nu','★ 필살기 금지',1],['nl','🛡 아군 격파 없이',1],['hh','🩹 HP 70%로 시작',.7]],L=[];
+ plan.forEach(([dif,nr,nrule,ic],i)=>{let rs=[],tries=0;while(rs.length<nr&&tries++<40){const r=rng()<.3?dcSeries(rng):pick(DCR);if(rs.some(x=>x[0]==r[0]))continue;const t=[...rs,r];if(Object.keys(U).filter(k=>k[0]!='_'&&!U[k].weak&&t.every(x=>x[1](k))).length>=6)rs=t}
+  const cnt=rng()<.2?1:0,gm=pick(GM),ru=[];for(let j=0;j<nrule;j++){const x=pick(RULES);if(!ru.some(y=>y[0]==x[0]))ru.push(x)}
+  const c={id:'d'+d+'_'+i,daily:1,n:ic+' 오늘의 도전 '+(i+1),gm:gm[0],dif,ok:p=>p.length>0&&(!cnt||p.length==1)&&p.every(k=>rs.every(x=>x[1](k))),rw:Math.round((400+dif*350+rs.length*150+ru.length*200+cnt*250)/50)*50};
+  ru.forEach(([k,,v])=>c[k]=v);c.d=[...rs.map(x=>x[0]),cnt?'1기만 출격':'',...ru.map(x=>x[1])].filter(Boolean).join(' · ')+' · '+DIF[dif].n+' '+gm[1]+' 승리';L.push(c)});
+ dchToday.c={d,L};return L}
+const chDN=chDone;chDone=function(w){const c=S&&S.ch;const had=c&&SAVE.ch&&SAVE.ch[c.id];chDN.apply(this,arguments);try{if(w&&c&&c.daily&&!had&&SAVE.ch[c.id]){const L=dchToday(),d=dDay();SAVE.dchb=SAVE.dchb||{};if(L.every(x=>SAVE.ch[x.id])&&!SAVE.dchb[d]){SAVE.dchb[d]=1;SAVE.pts+=1000;SAVE.pf=(+SAVE.pf||0)+3;log('🎯 오늘의 도전 5개 모두 클리어! 💠+1000 · 🧩+3');try{tip('🎉 오늘의 도전 올클리어! 💠1000 · 🧩3')}catch(e){}}store()}}catch(e){}};
+const chSD=chScreen;chScreen=function(){chSD.apply(this,arguments);try{GS();const L=dchToday(),d=dDay(),dn=L.filter(c=>SAVE.ch[c.id]).length,left=Math.max(0,Math.ceil(((d+1)*864e5-9*36e5-Date.now())/36e5)),col=['#38bdf8','#22c55e','#f97316','#ef4444'];
+ const box=`<div class="box dch"><b>📅 오늘의 도전</b> <small>${dn}/5 클리어 · ${left}시간 후 새 도전 · 5개 모두 클리어 시 💠1000 + 🧩3${(SAVE.dchb||{})[d]?' ✅ 받음':''}</small><div class="cpl">`+L.map(c=>`<button class="gcard ${SAVE.ch[c.id]?'own':''}" style="--c:${SAVE.ch[c.id]?'#22c55e':col[c.dif]}" onclick="CH=dchToday().find(x=>x.id=='${c.id}');WB=null;CS=null;picks=[];go('pick')">${SAVE.ch[c.id]?'✅':'🎯'} ${c.n}<small>${fEsc(c.d)}</small><small>💠${c.rw} + 부품</small></button>`).join('')+`</div></div>`;
+ const O=$('bot'),r=O.querySelector('.row');if(r)r.insertAdjacentHTML('afterend',box);else O.insertAdjacentHTML('afterbegin',box)}catch(e){console.error(e)}};
+/* 홈 도전 배너에 오늘의 도전 진행도 */
+const mnDC=menuHTML;menuHTML=function(){let h=mnDC.apply(this,arguments);try{const L=dchToday(),n=L.filter(c=>(SAVE.ch||{})[c.id]).length;h=h.replace(/(<b>도전 모드<\/b><small>)[^<]*/,`$1📅 오늘의 도전 ${n}/5`)}catch(e){}return h};
+try{GLOS.push(['📅 일일 도전',[['오늘의 도전','매일 자정(한국 시간)에 새 도전 5개가 열려요. 모두 같은 도전이라 친구와 비교할 수 있어요'],['올클리어 보상','5개를 모두 깨면 💠1000 + 🧩3']]])}catch(e){}
+try{(document.head||document.body).insertAdjacentHTML('beforeend',`<style>.secfl{animation:secfl 1.6s ease}@keyframes secfl{0%,40%{box-shadow:0 0 0 3px #fbbf24,0 0 24px #fbbf24}100%{box-shadow:none}}.bdbt{display:grid;gap:6px;margin:8px 0}.bdbt>div{padding:8px 10px;border-radius:10px;background:#f472b614;border:1px solid #f472b644}.bdbt small{display:block;color:#cbd5e1}.dch{border-color:#fbbf24aa!important;background:linear-gradient(120deg,#78350f55,#0b1630 70%)!important}</style>`)}catch(e){}
 
 
 /* ===== Firebase 판 전용 화면 보강 ===== */
