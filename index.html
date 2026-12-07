@@ -4379,13 +4379,13 @@ function pc(u){return !!u&&(PVE()?u.side==0:true)}
 const cano=u=>FL?[GW-1-u.x,GH-1-u.y]:[u.x,u.y];
 function cmpU(a,b,ref){const da=ref?dist(a,ref):0,db=ref?dist(b,ref):0;if(da!=db)return da-db;if(a.k!=b.k)return a.k<b.k?-1:1;if(a.hp!=b.hp)return a.hp-b.hp;const A=cano(a),B=cano(b);return (A[1]*GW+A[0])-(B[1]*GW+B[0])}
 const AOE={line:['cn','mc','ss'],blast:['bz','ms','gr','hw','ct'],spread:['mg','gt','sg'],multi:['fn','bt'],sweep:['hb','ax','sp']};
-const AON={line:'💥직선 관통(뒤 2칸)',blast:'💥폭발(주변 1칸)',spread:'💥탄막(옆 2기)',multi:'💥멀티 록온(2기 더)',sweep:'💥휩쓸기(내 옆 2기)'};
+const AON={line:'💥직선 관통(뒤 2칸)',blast:'💥폭발(주변 1칸)',spread:'💥탄막(옆 2기)',multi:'💥멀티 록온(1기 더)',sweep:'💥휩쓸기(내 옆 2기)'};
 const aoeOf=w=>{const c=w&&w[7];for(const k in AOE)if(AOE[k].includes(c))return k;return null};
 function aoeTargets(u,w,t){const k=aoeOf(w);if(!k)return [];const E=foes(u).filter(e=>e!==t&&e.hp>0);let L=[];
  if(k=='line'){const dx=t.x-u.x,dy=t.y-u.y,st=Math.abs(dx)>=Math.abs(dy)?[Math.sign(dx),0]:[0,Math.sign(dy)];if(!st[0]&&!st[1])return [];for(let i=1;i<=2;i++){const e=at(t.x+st[0]*i,t.y+st[1]*i);if(e&&E.includes(e))L.push(e)}}
  else if(k=='blast')L=E.filter(e=>dist(e,t)==1).sort((a,b)=>cmpU(a,b,t));
  else if(k=='spread')L=E.filter(e=>dist(e,t)==1&&dist(u,e)<=w[2]).sort((a,b)=>cmpU(a,b,u)).slice(0,2);
- else if(k=='multi')L=E.filter(e=>{const d=dist(u,e);return d>=w[1]&&d<=w[2]}).sort((a,b)=>cmpU(a,b,u)).slice(0,2);
+ else if(k=='multi')L=E.filter(e=>{const d=dist(u,e);return d>=w[1]&&d<=w[2]}).sort((a,b)=>cmpU(a,b,u)).slice(0,1);
  else if(k=='sweep')L=E.filter(e=>dist(e,u)==1).sort((a,b)=>cmpU(a,b,u)).slice(0,2);return L}
 const wTagsFP=wTags;wTags=function(u,x,i){let h=wTagsFP(u,x,i);try{const k=aoeOf(x);if(k)h+=' · '+AON[k]+' 50%'}catch(e){}return h};
 /* 피해 배율: 원호·연계·경계·연속 공격·정지 사격·돌격 */
@@ -4394,10 +4394,10 @@ const RDMfp=RDM;RDM=function(u,w,t,d){let x=RDMfp(u,w,t,d);try{if(FX.att&&FX.att
 const hitMO=hit;hit=function(t,a){const h0=t?t.hp:0;hitMO(t,a);try{if(t&&a>0&&t.hp<h0&&t.hp>0&&!t.drn&&PVE()&&pc(t))t.mor=Math.min(150,(t.mor||100)+4)}catch(e){}};
 /* 드론(판넬 비트) 정의 */
 (()=>{try{addU('__drn|판넬 비트|msv|oth|spd|N|fn:판넬 사격|us:판넬 사격');hideU('__drn');const d=U.__drn;d.hp=4;d.def=0;d.eva=3;d.mov=0;d.weak=1;d.drn=1;const fw=d.w[0];fw[0]='판넬 비트 사격';fw[1]=1;fw[2]=3;fw[3]=3;d.w=[fw];if(MK.__drn)MK.__drn.sn='비트'}catch(e){console.error(e)}})();
-function droneDeploy(u,t){if(!pc(u)||u.drn)return;const idx=S.u.indexOf(u);if(idx<0)return;if(S.u.filter(x=>x.drn&&x.hp>0&&x.dow===idx).length>=2)return;if(S.u.filter(x=>x.drn&&x.hp>0&&x.side==u.side).length>=6)return;
+function droneDeploy(u,t){if(!pc(u)||u.drn)return;const idx=S.u.indexOf(u);if(idx<0)return;if(S.u.filter(x=>x.drn&&x.hp>0&&x.dow===idx).length>=1)return;if(S.u.filter(x=>x.drn&&x.hp>0&&x.side==u.side).length>=6)return;
  const C=[[1,0],[-1,0],[0,1],[0,-1]].map(([dx,dy])=>({x:u.x+dx,y:u.y+dy})).filter(p=>p.x>=0&&p.y>=0&&p.x<GW&&p.y<GH&&ter(p.x,p.y)!='#'&&ter(p.x,p.y)!='x'&&!at(p.x,p.y));if(!C.length)return;
  C.sort((a,b)=>{const da=dist(a,t),db=dist(b,t);if(da!=db)return da-db;const A=cano(a),B=cano(b);return (A[1]*GW+A[0])-(B[1]*GW+B[0])});const p=C[0],d=mkU('__drn',u.side,p.x,p.y);d.drn=1;d.dow=idx;d.life=2;d.acted=d.moved=1;if(u.own!=null)d.own=u.own;S.u.push(d);log('🛸 '+U[u.k].n+' 판넬 비트 전개 (2턴 동안 자동 사격)')}
-function droneFire(d){const o=S.u[d.dow];const E=foes(d).filter(e=>dist(d,e)<=3).sort((a,b)=>cmpU(a,b,d));if(E.length){const e=E[0];try{linkFx(d,e);boom(e)}catch(er){}hit(e,3);log('🛸 판넬 비트 사격 → '+U[e.k].n+' 3');if(e.hp<=0&&o)o.kc=(o.kc||0)+1}
+function droneFire(d){const o=S.u[d.dow];const E=foes(d).filter(e=>dist(d,e)<=3).sort((a,b)=>cmpU(a,b,d));if(E.length){const e=E[0];try{linkFx(d,e);boom(e)}catch(er){}hit(e,2);log('🛸 판넬 비트 사격 → '+U[e.k].n+' 2');if(e.hp<=0&&o)o.kc=(o.kc||0)+1}
  d.life=(d.life||1)-1;if(d.life<=0){d.hp=0;log('🛸 판넬 비트 회수')}}
 /* 페이즈 종료: 경계 태세 지정 · 드론 사격 · 턴 한정 표시 초기화 */
 function phaseEnd(us){try{if(FPOFF||!S||S.over)return;const pve=PVE();(us||[]).forEach(u=>{if(!u||u.hp<=0)return;if(u.drn){droneFire(u);return}if(pc(u)){u.ow=u.atkd?0:1;if(pve)u.mor=Math.min(150,(u.mor||100)+3)}u.atkd=0;u.reac=0;u.awkd=0;u.xat=0;u.spU=0;u.xpen=0});check()}catch(e){console.error(e)}}
@@ -4417,7 +4417,7 @@ const atkFP=attack;attack=async function(u,w,t){if(typeof R4!='undefined'&&R4&&R
  const PB0=S.busy;S.busy=1;try{
  if(u.moved&&!u.drn)await owCheck(u);if(u.hp<=0||t.hp<=0||S.over){draw();return}
  const pve=PVE(),me=pc(u),kc0=u.kc||0,h0=t.hp,dx0=u.dx;let aim=0,chg=0;if(pve&&me&&!u.drn){if(!MELC.includes(w[7])&&!u.moved){aim=1;u.dx=(u.dx||0)+1}else if(MELC.includes(w[7])&&u.moved)chg=1}
- const pa=FX.att;FX.att=u;FX.aim=aim;FX.chg=chg;try{await atkFP(u,w,t)}finally{FX.att=pa;FX.aim=0;FX.chg=0;if(aim)u.dx=dx0}
+ const pa=FX.att;FX.att=u;FX.aim=aim;FX.chg=chg;const aw1=u.awk1;try{await atkFP(u,w,t)}finally{FX.att=pa;FX.aim=0;FX.chg=0;if(aim)u.dx=dx0;if(aw1)u.awk1=0}
  try{const el=uel(u);if(el&&(aim||chg))fl(el,aim?'조준 사격':'돌격!','g')}catch(er){}
  try{u.atkd=1;u.ow=0;u.xpen=0;const dealt=Math.max(0,h0-Math.max(0,t.hp));let tot=dealt;
   if(dealt>0&&!S.over){const L=aoeTargets(u,w,t);const sd=Math.max(1,Math.floor(dealt*(pve&&!me?.35:.5)));L.forEach(e=>{if(e.hp<=0)return;const b=e.hp;hit(e,sd);const g=Math.max(0,b-Math.max(0,e.hp));tot+=g;u.dd=(u.dd||0)+g;if(e.hp<=0)u.kc=(u.kc||0)+1;try{boom(e);const el=uel(e);if(el)fl(el,'-'+sd)}catch(er){}});if(L.length){log('💥 광역 피해: '+L.map(e=>U[e.k].n).join(', ')+' 각 '+sd);check()}}
@@ -4427,7 +4427,7 @@ const atkFP=attack;attack=async function(u,w,t){if(typeof R4!='undefined'&&R4&&R
   if(!S.over&&t.hp>0)await support(u,t);
   if(!S.over&&pve&&me&&u.hp>0&&!u.drn){const kills=(u.kc||0)-kc0;
    if(kills>0&&!u.reac){u.reac=1;u.acted=0;u.moved=0;log('⚡ 격파 재행동! '+U[u.k].n+' 한 번 더 움직일 수 있어요');try{const e=uel(u);if(e)fl(e,'재행동!','g')}catch(er){}}
-   else if((u.mor||100)>=150&&!u.awkd){u.awkd=1;u.mor=110;u.acted=0;u.moved=0;u.buff=(u.buff||0)+2;log('🔥 각성! '+U[u.k].n+' 기력 MAX — 한 번 더 행동 · 이번 턴 위력 +2');try{const e=uel(u);if(e)fl(e,'각성!','c');sfx('perf')}catch(er){}}}
+   else if((u.mor||100)>=150&&!u.awkd){u.awkd=1;u.mor=110;u.awk1=1;log('🔥 각성! '+U[u.k].n+' 기력 MAX — 다음 공격 위력 +3');try{const e=uel(u);if(e)fl(e,'각성!','c');sfx('perf')}catch(er){}}}
  }catch(e){console.error(e)}check()}finally{S.busy=PB0}draw()};
 const ultFP=ult;ult=async function(u,t){if(typeof R4!='undefined'&&R4&&R4.st=='play'&&!R4.host)return ultFP(u,t);if(!S||!u)return ultFP(u,t);const PB0=S.busy;S.busy=1;try{if(u.moved&&!u.drn)await owCheck(u);if(u.hp<=0||S.over){draw();return}const dd=u.dd||0;await ultFP(u,t);try{u.atkd=1;u.ow=0;if(PVE()&&pc(u)){u.mor=Math.min(150,(u.mor||100)+10);const k=PK(u);S.cmg=S.cmg||{};S.cmg[k]=(S.cmg[k]||0)+Math.max(0,(u.dd||0)-dd)}}catch(e){}}finally{S.busy=PB0}draw()};
 const aiFP=ai;ai=async function(u){await aiFP(u);try{if(!FPOFF&&u&&u.hp>0&&u.moved&&!u.acted&&!u.gp&&S&&!S.over)await owCheck(u)}catch(e){console.error(e)}};
@@ -5212,6 +5212,13 @@ function skFix(id,pair){try{const f=pFlags(id);if(f.any)return pair;const out=pa
  out.forEach((i,j)=>{if(skRel(f,i))return;const e=Object.keys(SKP[i][1])[0];const cand=[...pref(e),...gen].map(x=>SKP.findIndex(s=>Object.keys(s[1])[0]==x)).filter(x=>x>=0&&skRel(f,x)&&x!==out[1-j]);if(cand.length)out[j]=cand[0]});return out}catch(e){return pair}}
 (()=>{try{PIL.forEach(p=>{const f=pFlags(p.id);if(f.any||!p.s)return;const s=Object.assign({},p.s),mv=(from,to)=>{if(s[from]&&f[from]===false){s[to]=(s[to]||0)+s[from];delete s[from]}};
  mv('fn',f.rng?'rng':'atk');mv('mel',f.rng?'rng':'atk');mv('rng',f.mel?'mel':'atk');p.s=s})}catch(e){console.error(e)}})();
+
+/* ===== 3차 밸런스: 무기 화력 대비 생존력 보강 · 판넬/비트 재편 · 각성 재행동 삭제 ===== */
+(()=>{try{Object.keys(U).forEach(k=>{const d=U[k];if(!d||d.drn||k.startsWith('__drn'))return;d.hp=Math.round(d.hp*1.15);d.def=(d.def||0)+1;d.eva=(d.eva||0)+1;
+ if(d.w)d.w.forEach(w=>{if(FNC.includes(w[7]))w[3]=Math.max(1,Math.round(w[3]*.88))})})}catch(e){console.error(e)}})();
+/* 각성: 다음 공격 위력 +3 (한 번) */
+const RDMaw=RDM;RDM=function(u,w,t,d){let x=RDMaw(u,w,t,d);try{if(u&&u.awk1)x+=3}catch(e){}return x};
+try{GLOS.push(['⚖ 3차 밸런스',[['생존력','모든 기체 HP +15% · 방어 +1 · 회피 +1'],['판넬·비트','판넬/비트 무장 위력 -12% · 멀티 록온 추가 대상 2기→1기 · 자동 사격 비트 기체당 1기, 사격 피해 3→2'],['각성','기력 150에서 각성하면 다음 공격 위력 +3 (한 번 더 행동은 삭제)']]])}catch(e){}
 
 
 /* ===== Firebase 판 전용 화면 보강 ===== */
