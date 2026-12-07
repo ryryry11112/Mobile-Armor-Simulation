@@ -338,12 +338,12 @@ var FB={ok:false,uid:null,user:null,err:''};
  const qs=s=>({docs:s.docs.map(ds),size:s.size,empty:s.empty,docChanges:()=>s.docChanges().map(c=>({type:c.type,doc:ds(c.doc),oldIndex:c.oldIndex,newIndex:c.newIndex}))});
  const D=r=>({id:r.id,get:async()=>ds(await r.get()),set:(v,o)=>o?r.set(enc(v),o):r.set(enc(v)),update:v=>r.update(enc(v)),delete:()=>r.delete(),onSnapshot:(cb,er)=>r.onSnapshot(s=>cb(ds(s)),er||(()=>{})),collection:c=>Q(r.collection(c))});
  const Q=q=>({doc:id=>D(id==null?q.doc():q.doc(String(id))),where:(a,b,c)=>Q(q.where(a,b,c)),orderBy:(a,b)=>Q(b?q.orderBy(a,b):q.orderBy(a)),limit:n=>Q(q.limit(n)),get:async()=>qs(await q.get()),onSnapshot:(cb,er)=>q.onSnapshot(s=>cb(qs(s)),er||(()=>{})),add:v=>q.add(enc(v))});
- let ready;FB.ready=new Promise(r=>ready=r);
+ let ready0,done=null;FB.ready=new Promise(r=>ready0=r);const ready=v=>{if(done!==null)return;done=!!v;ready0(v)};
  try{
   if(!window.firebase||!FIREBASE_CONFIG.projectId){FB.err=!window.firebase?'Firebase를 불러오지 못했어요 (인터넷 연결 확인)':'FIREBASE_CONFIG가 아직 비어 있어요';ready(false)}
   else{firebase.initializeApp(FIREBASE_CONFIG);const db=firebase.firestore();try{db.settings({ignoreUndefinedProperties:true,merge:true})}catch(e){}
    FB.db={doc:p=>D(db.doc(p)),collection:p=>Q(db.collection(p))};FB.auth=firebase.auth();
-   FB.auth.onAuthStateChanged(u=>{if(u){FB.user=u;FB.uid=u.uid;FB.ok=true;ready(true)}});
+   FB.auth.onAuthStateChanged(u=>{if(u){FB.user=u;FB.uid=u.uid;FB.ok=true;FB.err='';if(done===false){try{if(!sessionStorage.getItem('fbRl')){sessionStorage.setItem('fbRl','1');location.reload()}}catch(e){}}ready(true)}});
    setTimeout(()=>{if(!FB.auth.currentUser)FB.auth.signInAnonymously().catch(e=>{const c=(e&&e.code)||String(e);FB.errCode=c;FB.err=(c=='auth/admin-restricted-operation'||c=='auth/operation-not-allowed')?'익명 로그인이 꺼져 있어요 — Firebase 콘솔 → Authentication → 로그인 방법에서 「익명」을 사용 설정해 주세요':c=='auth/unauthorized-domain'?'이 주소가 Firebase에 등록되지 않았어요 — Authentication → 설정 → 승인된 도메인에 지금 주소를 추가해 주세요':'로그인 실패: '+c;ready(false)})},400);
    setTimeout(()=>ready(false),15000)}
  }catch(e){FB.err=String(e&&e.message||e);ready(false)}
@@ -713,7 +713,7 @@ if(mode=='pick'){$('board').hidden=1;const cs=picks.reduce((a,k)=>a+RC[RAR[k]],0
 T.innerHTML=hud(`출격 편성 · 코스트 ${cs}/${capFor(picks)} · ${picks.length}/${PN()}`);
 O.innerHTML=`<div class="box syn">${si?`⚡ <b>${si.c.n}</b> <span class="tier">${si.t[1]}</span> ${si.t[2]}`:`<b>⚡ 시너지</b> <small>같은 계열의 기체로만 편성하면 보너스! 범위가 좁을수록 강하고, 시너지 편성은 코스트 한도도 늘어나요 (최대 +2). 노란 테두리 = 지금 선택과 시너지가 이어지는 기체</small>`}<details ${synOpen?'open':''} ontoggle="synOpen=this.open"><summary>시너지 목록</summary>${synList()}</details></div>${preBar()}<div class="box">${fltBar('pkFill')}</div><div class="pick" id="pkl">${pkList()}</div>`+stkBar();return}
 if(mode=='mp'){$('board').hidden=1;T.innerHTML=hud('온라인 대전');
-if(!DBX){O.innerHTML=`<div class="box">온라인 서버에 아직 연결되지 않았어요.<br><small>잠시 뒤 다시 열어 보세요. 계속 안 되면 새로고침해 주세요.</small></div>`+back;return}
+if(!DBX){O.innerHTML=`<div class="box">온라인 서버에 아직 연결되지 않았어요.<br><small>${(typeof FB!='undefined'&&FB.err)?fEsc(FB.err):'연결 중이에요 — 몇 초 뒤 다시 눌러 보세요.'}</small><div class="row"><button class="pri" onclick="location.reload()">🔄 다시 연결</button></div></div>`+back;return}
 if(!ON){O.innerHTML=`<div class="box">${coSel?'2인 협동 (AI 상대)':'1:1 온라인 대전'}<br><small>한 명이 방을 만들고 코드를 알려 주면 다른 한 명이 입장해요.</small>${msg?`<br><b>${msg}</b>`:''}</div><div class="row"><button class="pri" onclick="mkRoom(coSel)">방 만들기</button></div><div class="row"><input id="rc" maxlength="5" placeholder="방 코드" style="flex:1;padding:8px;border-radius:8px;border:1px solid var(--line);background:var(--card);color:var(--fg);text-transform:uppercase"><button class="pri" onclick="joinRoom($('rc').value)">입장</button></div>`+back;return}
 O.innerHTML=`<div class="box">방 코드 <b style="font-size:26px;letter-spacing:.2em">${ON.code}</b><br><small>${ON.stat||'상대를 기다리는 중…'}</small></div><div class="row"><button onclick="go('menu')">나가기</button></div>`;return}
 return scr()}
