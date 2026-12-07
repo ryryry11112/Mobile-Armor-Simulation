@@ -5126,6 +5126,50 @@ try{(document.head||document.body).insertAdjacentHTML('beforeend',`<style id="rk
 </style>`)}catch(e){}
 
 
+/* ===== 실시간 접속자 · 로비 채팅 ===== */
+const CHT={open:0,pres:{},msgs:[],seen:+(localStorage.getItem('gt_chs')||0)||0,last:0,ready:0,tries:0,err:''};
+function chAct(){try{if(['play','ai','opp'].includes(mode))return ON?(ON.co?'🤝 협동 중':'⚔ 대전 중'):(S&&S.r4?'🛡 레이드 중':'🎮 싱글 전투');if(mode=='mp'||mode=='pick')return '🚪 방 대기';if(mode=='gacha')return '🎰 가챠';return '🏠 로비'}catch(e){return '🏠 로비'}}
+function chPres(){if(!DBX||!UID)return;try{const m=typeof myRk=='function'?myRk():null;DBX.doc('rooms/_pres/u/'+UID).set({n:String(nick()).slice(0,16),t:Date.now(),a:chAct(),r:m?m.r:1000,g:m?m.w+m.l:0,c:(typeof SOC!='undefined'&&SOC.code)||''}).catch(()=>{})}catch(e){}}
+function chInit(){if(CHT.ready)return;if(!DBX||!UID){if(++CHT.tries<60)setTimeout(chInit,2000);return}CHT.ready=1;chPres();
+ setInterval(()=>{try{if(document.visibilityState!='hidden')chPres()}catch(e){}},45000);
+ try{DBX.collection('rooms/_pres/u').onSnapshot(s=>{const P={};(s.docs||[]).forEach(d=>{const v=d.data();if(v&&typeof v=='object')P[d.id]=v});CHT.pres=P;chUI()},()=>{})}catch(e){}
+ try{let cq=DBX.collection('rooms/_chat/m');try{cq=cq.orderBy('t','desc');if(cq.limit)cq=cq.limit(60)}catch(e){}cq.onSnapshot(s=>{CHT.msgs=(s.docs||[]).map(d=>Object.assign({id:d.id},d.data())).filter(x=>x&&typeof x.m=='string').sort((a,b)=>(+a.t||0)-(+b.t||0)).slice(-60);chUI()},e=>{CHT.err='채팅을 불러오지 못했어요'})}catch(e){}}
+chInit();
+let chMT=null;const drawCH=draw;draw=function(){const r=drawCH.apply(this,arguments);try{clearTimeout(chMT);chMT=setTimeout(chPres,1500);chUI()}catch(e){}return r};
+function chOnline(){const now=Date.now();return Object.entries(CHT.pres).filter(([id,v])=>now-(+v.t||0)<120000).sort((a,b)=>(a[0]==UID?-1:b[0]==UID?1:String(a[1].n).localeCompare(String(b[1].n))))}
+function chUnread(){return CHT.msgs.filter(x=>(+x.t||0)>CHT.seen&&x.u!==UID).length}
+function chSend(){const i=$('chq');if(!i)return;const t=String(i.value||'').replace(/\s+/g,' ').trim().slice(0,120);if(!t)return;if(!DBX||!UID){tip('온라인 서버에 연결되면 채팅할 수 있어요');return}if(Date.now()-CHT.last<1500){tip('조금만 천천히 보내 주세요');return}CHT.last=Date.now();i.value='';
+ DBX.collection('rooms/_chat/m').doc(Date.now().toString(36)+'_'+String(UID).slice(0,8)+Math.random().toString(36).slice(2,5)).set({u:UID,n:String(nick()).slice(0,16),m:t,t:Date.now()}).catch(()=>tip('보내지 못했어요 — 편집 권한이 필요할 수 있어요'));setTimeout(()=>{try{$('chq').focus()}catch(e){}},0)}
+function chToggle(){CHT.open=!CHT.open;if(CHT.open){CHT.seen=Date.now();try{localStorage.setItem('gt_chs',String(CHT.seen))}catch(e){}}chUI(1);if(CHT.open)setTimeout(()=>{try{const L=$('chl');if(L)L.scrollTop=L.scrollHeight}catch(e){}},30)}
+function chView(id){try{if(typeof SOC!='undefined'&&SOC.prof&&SOC.prof[id]){SOC.view=id;SOC.sel=0;CHT.open=0;go('frv')}else tip('아직 진열장 정보가 없는 플레이어예요')}catch(e){}}
+function chUI(force){try{let b=$('chb');const hide=['play','ai','opp'].includes(mode);if(hide){if(b)b.remove();const p0=$('chp');if(p0)p0.remove();return}
+ const on=chOnline(),un=chUnread();if(!b){b=document.createElement('button');b.id='chb';b.onclick=chToggle;document.body.appendChild(b)}b.innerHTML=`💬<b>${on.length}</b>${un&&!CHT.open?`<em>${un}</em>`:''}`;b.title='접속자 · 채팅';
+ let p=$('chp');if(!CHT.open){if(p)p.remove();return}if(!p){p=document.createElement('div');p.id='chp';document.body.appendChild(p);force=1}
+ if(CHT.open){CHT.seen=Math.max(CHT.seen,...CHT.msgs.map(x=>+x.t||0));try{localStorage.setItem('gt_chs',String(CHT.seen))}catch(e){}}
+ const list=on.map(([id,v])=>`<button class="chu ${id==UID?'me':''}" onclick="chView('${String(id).replace(/[^A-Za-z0-9_\-]/g,'')}')"><i class="dot"></i><b>${fEsc(String(v.n||'?'))}${id==UID?' (나)':''}</b>${typeof tierTag=='function'?tierTag(+v.r||1000,+v.g||0):''}<small>${fEsc(String(v.a||''))}</small></button>`).join('')||'<small class="chm">지금 접속한 사람이 없어요</small>';
+ const msgs=CHT.msgs.map(x=>{const d=new Date(+x.t||0);return `<div class="chr ${x.u===UID?'me':''}"><b>${fEsc(String(x.n||'?'))}</b><span>${fEsc(String(x.m))}</span><small>${String(d.getHours()).padStart(2,'0')}:${String(d.getMinutes()).padStart(2,'0')}</small></div>`}).join('')||'<small class="chm">첫 메시지를 남겨 보세요 👋</small>';
+ const L=$('chl'),atBottom=!L||L.scrollHeight-L.scrollTop-L.clientHeight<40,val=($('chq')||{}).value||'',foc=document.activeElement&&document.activeElement.id=='chq';
+ if(force||!$('chl')){p.innerHTML=`<div class="chh"><b>🟢 접속 중 ${on.length}명</b><button onclick="chToggle()">✕</button></div><div class="chus" id="chus">${list}</div><div class="chl" id="chl">${msgs}</div>${CHT.err?`<small class="chm">${fEsc(CHT.err)}</small>`:''}<div class="chi"><input id="chq" maxlength="120" placeholder="메시지 (최대 120자)" onkeydown="if(event.key=='Enter'&&!event.isComposing){event.preventDefault();chSend()}"><button class="pri" onclick="chSend()">전송</button></div>`;const q=$('chq');if(q){q.value=val;if(foc)q.focus()}}
+ else{p.querySelector('.chh b').textContent='🟢 접속 중 '+on.length+'명';$('chus').innerHTML=list;$('chl').innerHTML=msgs}
+ const L2=$('chl');if(L2&&(atBottom||force))L2.scrollTop=L2.scrollHeight}catch(e){}}
+setInterval(()=>{try{chUI()}catch(e){}},30000);
+try{(document.head||document.body).insertAdjacentHTML('beforeend',`<style id="chcss">
+#chb{position:fixed;z-index:60;right:14px;bottom:calc(96px + env(safe-area-inset-bottom,0px));display:flex;align-items:center;gap:5px;padding:10px 14px;border-radius:999px;font-size:18px;border:2px solid #22c55e;background:linear-gradient(180deg,#0f2a1c,#0b1630);box-shadow:0 6px 18px #000a,0 0 12px #22c55e55}
+body:not(.lob):not(.lobn) #chb{bottom:calc(18px + env(safe-area-inset-bottom,0px))}
+#chb b{font-size:13px;color:#86efac}#chb em{position:absolute;top:-6px;right:-4px;min-width:20px;height:20px;border-radius:999px;background:#ef4444;color:#fff;font:800 11px/20px system-ui;font-style:normal;text-align:center;padding:0 5px}
+#chp{position:fixed;z-index:85;right:12px;bottom:calc(150px + env(safe-area-inset-bottom,0px));width:min(92vw,360px);height:min(64vh,520px);display:flex;flex-direction:column;border-radius:16px;border:2px solid #22c55e88;background:linear-gradient(180deg,#0d1b38f8,#060b18fa);box-shadow:0 16px 40px #000d;backdrop-filter:blur(8px);overflow:hidden}
+body:not(.lob):not(.lobn) #chp{bottom:calc(72px + env(safe-area-inset-bottom,0px))}
+.chh{display:flex;align-items:center;justify-content:space-between;padding:10px 12px;border-bottom:1px solid #ffffff1a}.chh button{padding:3px 10px}
+.chus{display:flex;gap:6px;overflow-x:auto;padding:8px 10px;border-bottom:1px solid #ffffff14;flex:none}
+.chu{flex:none;display:flex;flex-direction:column;align-items:flex-start;gap:2px;padding:6px 10px;border-radius:12px;font-size:12px;text-align:left}.chu b{font-size:13px}.chu small{color:#94a3b8;font-size:11px}.chu .dot{width:8px;height:8px;border-radius:50%;background:#22c55e;box-shadow:0 0 6px #22c55e}.chu.me{border-color:#f472b6}.chu .tier{font-size:10px;padding:1px 6px}
+.chl{flex:1;overflow-y:auto;padding:8px 10px;display:flex;flex-direction:column;gap:6px}
+.chr{max-width:85%;align-self:flex-start;padding:6px 10px;border-radius:12px 12px 12px 4px;background:#ffffff10;border:1px solid #ffffff1a;font-size:13px;line-height:1.4;word-break:break-word}.chr b{display:block;font-size:11.5px;color:#7dd3fc}.chr small{display:block;font-size:10px;color:#64748b;text-align:right}
+.chr.me{align-self:flex-end;border-radius:12px 12px 4px 12px;background:#22c55e22;border-color:#22c55e55}.chr.me b{color:#86efac}
+.chi{display:flex;gap:6px;padding:8px;border-top:1px solid #ffffff1a}.chi input{flex:1;min-width:0}
+.chm{display:block;color:#94a3b8;font-size:12px;padding:6px 10px}
+</style>`)}catch(e){}
+
+
 /* ===== Firebase 판 전용 화면 보강 ===== */
 const prtFB=protScreen;protScreen=function(){prtFB.apply(this,arguments);try{const O=$('bot'),u=FB.auth&&FB.auth.currentUser;
  const st=!FB.ok?`⚠ 서버에 연결되지 않았어요${FB.err?' — '+fEsc(FB.err):''}`:u&&!u.isAnonymous?`✅ 구글 계정 연결됨 (${fEsc(u.email||'')}) — 어느 기기에서든 같은 기록이에요`:'🔒 지금은 이 브라우저 전용 계정이에요 — 구글 계정을 연결하면 다른 기기에서도 이어서 할 수 있어요';
