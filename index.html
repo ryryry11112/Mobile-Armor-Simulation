@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="ko"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>건담 택틱스</title>
+<title>모빌슈츠 시뮬레이터</title>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
@@ -326,7 +326,7 @@ button:disabled{filter:grayscale(.4)}
 <div id="bot"></div><div id="cut" hidden></div><div id="bs" hidden></div><div id="ph" hidden></div><div id="tt" hidden></div><div id="gx" hidden></div>
 <script>
 
-/* ===== 건담 택틱스 — Firebase 연결 (GitHub Pages 등 외부 호스팅용) =====
+/* ===== 모빌슈츠 시뮬레이터 — Firebase 연결 (GitHub Pages 등 외부 호스팅용) =====
    서버 설정은 같은 폴더의 firebase-config.js 에 넣어요. 게임을 업데이트할 때는 index.html 만 바꾸면 돼요. */
 const FIREBASE_CONFIG = (window.FIREBASE_CONFIG)||(typeof firebaseConfig!=='undefined'?firebaseConfig:null)||{apiKey:'',projectId:''};
 /* ---- 아래는 수정하지 않아도 돼요 ---- */
@@ -344,7 +344,7 @@ var FB={ok:false,uid:null,user:null,err:''};
   else{firebase.initializeApp(FIREBASE_CONFIG);const db=firebase.firestore();try{db.settings({ignoreUndefinedProperties:true,merge:true})}catch(e){}
    FB.db={doc:p=>D(db.doc(p)),collection:p=>Q(db.collection(p))};FB.auth=firebase.auth();
    FB.auth.onAuthStateChanged(u=>{if(u){FB.user=u;FB.uid=u.uid;FB.ok=true;ready(true)}});
-   setTimeout(()=>{if(!FB.auth.currentUser)FB.auth.signInAnonymously().catch(e=>{FB.err='로그인 실패: '+(e&&e.code||e);ready(false)})},400);
+   setTimeout(()=>{if(!FB.auth.currentUser)FB.auth.signInAnonymously().catch(e=>{const c=(e&&e.code)||String(e);FB.errCode=c;FB.err=(c=='auth/admin-restricted-operation'||c=='auth/operation-not-allowed')?'익명 로그인이 꺼져 있어요 — Firebase 콘솔 → Authentication → 로그인 방법에서 「익명」을 사용 설정해 주세요':c=='auth/unauthorized-domain'?'이 주소가 Firebase에 등록되지 않았어요 — Authentication → 설정 → 승인된 도메인에 지금 주소를 추가해 주세요':'로그인 실패: '+c;ready(false)})},400);
    setTimeout(()=>ready(false),15000)}
  }catch(e){FB.err=String(e&&e.message||e);ready(false)}
  const U={id:async()=>FB.uid,me:async()=>({id:FB.uid,name:''}),isOwner:async()=>false,canEdit:async()=>false,can:async n=>FB.ok,profiles:async()=>({})};
@@ -506,7 +506,7 @@ function tp(k){const i=picks.indexOf(k);if(i>=0)picks.splice(i,1);else if(picks.
 const cb=(k,ex)=>`<button class="cd2 ${ex?'exc':''}" style="--c:${ccol(k)}" ${EN0()<C[k].cost||mode!='play'||S.over?'disabled':''} onclick="useCard('${k}')" title="${C[k].d}"><div class="ca">${ex&&sel?`<div class="cf2">${face(sel.k)}</div>`:''}<span>${cico(k)}</span></div><i class="cc">${C[k].cost}</i><b>${C[k].n}</b><small>${C[k].d}</small>${ex?'<em>전용</em>':''}</button>`;
 function draw(){const T=$('top'),B=$('board'),O=$('bot');const IG=mode=='play'||mode=='ai'||mode=='opp';want=mode=='play'?'b':IG?'e':'m';bgm(want);
 if(!IG)return scr3();if(sel&&(sel.side!=0||sel.hp<=0))sel=null;if(ins&&ins.hp<=0)ins=null;
-if(mode=='pick'){B.hidden=1;T.innerHTML=`<div class="hud"><b>GUNDAM TACTICS</b><span>출격 기체 ${picks.length}/3</span></div>`;
+if(mode=='pick'){B.hidden=1;T.innerHTML=`<div class="hud"><b>모빌슈츠 시뮬레이터</b><span>출격 기체 ${picks.length}/3</span></div>`;
 O.innerHTML='<div class="pick">'+Object.keys(U).map(k=>{const d=U[k];return `<div class="pw"><button class="pc ${picks.includes(k)?'on':''}" onclick="tp('${k}')">${face(k)}<b>${d.n}</b><small>${d.role}</small><small>HP ${d.hp} · 방어 ${d.def} · 이동 ${d.mov} · 회피 ${d.eva} · 명중 ${d.hit}</small><small>${d.w.map(w=>w[0]).join(' / ')}</small><small>★ ${C[d.card].n} · 필살 ${d.ult[0]}</small></button><div class="ir"><label class="lb">🖼 이미지 등록<input type="file" accept="image/*" hidden onchange="setImg('${k}',this.files[0])"></label><button onclick="setImg('${k}')">✕</button></div></div>`}).join('')+`</div><div class="row"><button class="pri" ${picks.length<3?'disabled':''} onclick="newGame()">전투 시작</button></div>`;return}
 B.hidden=0;const live=sel&&sel.hp>0,mv=live&&!sel.moved&&mode=='play'&&!S.busy?reach(sel):[],w=live?U[sel.k].w[wi]:null,wn=new Set(S.warn?[[0,0],[1,0],[-1,0],[0,1],[0,-1]].map(([a,b])=>(S.warn[0]+a)+','+(S.warn[1]+b)):[]);let g='';
 const RZ=rangeSet(live?sel:null),RZE=rangeSetE();$('grid').style.gridTemplateColumns=`repeat(${GW},1fr)`;$('board').style.setProperty('--gw',GW);$('board').dataset.env=S.env;for(let y=0;y<GH;y++)for(let x=0;x<GW;x++){const o=at(x,y),tt=ter(x,y);if(tt=='x'){g+='<div class="t v"></div>';continue}let c='t'+(tt=='#'?' w':tt!='.'?' t_'+tt:''),extra='';
@@ -538,7 +538,7 @@ function claim(key,rw){if(!SAVE.cl[key]){SAVE.cl[key]=1;SAVE.pts+=rw;store();dra
 const ucard=(k,o)=>{const d=U[k],r=RAR[k],own=SAVE.own.includes(k);return `<div class="pw"><button class="pc ${o.sel?'on':''}" style="${own?'':'opacity:.45'}" ${o.click?`onclick="${o.click}('${k}')"`:''}>${face(k)}<b>${d.n}</b><small style="color:${RCOL[r]}">${r} · 코스트 ${RC[r]}${own?'':' · 🔒 미보유'}</small><small>${d.role}${adpTag(k)} · HP ${d.hp} 방어 ${d.def} 이동 ${d.mov} 회피 ${d.eva} 명중 ${d.hit}</small><small>${d.w.map(w=>w[0]).join(' / ')}</small><small>★ ${C[d.card].n} · 필살 ${d.ult[0]}</small></button>${o.up?`<div class="ir"><label class="lb">🖼 이미지 등록<input type="file" accept="image/*" hidden onchange="setImg('${k}',this.files[0])"></label><button onclick="setImg('${k}')">✕</button></div>`:''}</div>`};
 function scr(){const T=$('top'),B=$('board'),O=$('bot');B.hidden=1;roll();
 const hud=t=>`<div class="hud"><b>${t}</b><span class="pips">💠 ${SAVE.pts}${tkHud()}</span></div>`,back='<div class="row"><button onclick="go(\'menu\')">← 메인으로</button></div>';
-if(mode=='menu'){T.innerHTML=hud('GUNDAM TACTICS');O.innerHTML=`<div class="box" style="text-align:center;padding:22px"><div style="font:900 28px sans-serif;letter-spacing:.12em;color:#38bdf8">GUNDAM<br>TACTICS</div><small>${msg||'출격 준비 완료'}</small></div><div class="mn"><button class="pri" onclick="CS=null;CH=null;WB=null;go('pick')">⚔ 싱글 (AI전)</button><button class="pri" onclick="go('camp')">📖 캠페인</button><button onclick="go('wk')">🏆 주간 보스</button><button onclick="go('chal')">🎯 도전 모드</button><button disabled>🌐 멀티 대전<small>준비 중</small></button><button disabled>🤝 협동<small>준비 중</small></button><button onclick="go('gacha')">🎰 가챠</button><button onclick="go('crew')">🧑‍✈️ 파일럿·부품</button><button onclick="go('dex')">🤖 기체 보관함</button><button onclick="go('quest')">📜 퀘스트·업적</button></div>`;return}
+if(mode=='menu'){T.innerHTML=hud('모빌슈츠 시뮬레이터');O.innerHTML=`<div class="box" style="text-align:center;padding:22px"><div style="font:900 28px sans-serif;letter-spacing:.12em;color:#38bdf8">모빌슈츠<br>시뮬레이터</div><small>${msg||'출격 준비 완료'}</small></div><div class="mn"><button class="pri" onclick="CS=null;CH=null;WB=null;go('pick')">⚔ 싱글 (AI전)</button><button class="pri" onclick="go('camp')">📖 캠페인</button><button onclick="go('wk')">🏆 주간 보스</button><button onclick="go('chal')">🎯 도전 모드</button><button disabled>🌐 멀티 대전<small>준비 중</small></button><button disabled>🤝 협동<small>준비 중</small></button><button onclick="go('gacha')">🎰 가챠</button><button onclick="go('crew')">🧑‍✈️ 파일럿·부품</button><button onclick="go('dex')">🤖 기체 보관함</button><button onclick="go('quest')">📜 퀘스트·업적</button></div>`;return}
 if(mode=='pick'){const cs=picks.reduce((a,k)=>a+RC[RAR[k]],0);T.innerHTML=hud(`출격 편성 · 코스트 ${cs}/${capFor(picks)} · ${picks.length}/${PN()}`);O.innerHTML=`<div class="pick">${SAVE.own.map(k=>ucard(k,{sel:picks.includes(k),click:'tp'})).join('')}</div><div class="row"><button class="pri" ${picks.length<PN()?'disabled':''} onclick="startBtn()">${ON?'준비 완료':'전투 시작'}</button><button onclick="go('menu')">← 메인으로</button></div>`;return}
 if(mode=='dex'){T.innerHTML=hud(`기체 보관함 ${SAVE.own.length}/${Object.keys(U).length}`);O.innerHTML=back+`<div class="pick">${Object.keys(U).map(k=>ucard(k,{up:1})).join('')}</div>`;return}
 if(mode=='gacha'){T.innerHTML=hud('가챠');O.innerHTML=`<div class="box">확률: SSR 3% · SR 19% · R 78%<br><small>천장 ${SAVE.pity}/${PTY}회 (SSR 확정) · 중복 시 💠 환급 (R ${RF.R} / SR ${RF.SR} / SSR ${RF.SSR}) · 10연은 SR 이상 1기 보장</small>${msg?`<br><b>${msg}</b>`:''}</div><div class="row"><button class="pri" onclick="pull(1)">1회 💠100</button><button class="pri" onclick="pull(10)">10연 💠900</button></div><div class="pick">${gres.map((g,i)=>`<div class="pc gc" style="animation-delay:${i*.12}s;border:2px solid ${RCOL[g.r]};box-shadow:0 0 14px ${RCOL[g.r]};border-radius:10px">${face(g.k)}<b>${U[g.k].n}</b><small style="color:${RCOL[g.r]}">${g.r}</small>${g.from?`<small style="color:#22d3ee">✨ ${U[g.from].n} → EX 진화!</small>`:''}<small>${g.nw?'NEW!':g.bu?'⭐ 돌파 ★'+g.bu+' · +'+Math.round(RF[g.r]/2)+'💠':'중복(돌파 MAX) +'+RF[g.r]+'💠'}</small></div>`).join('')}</div>`+back;return}
@@ -700,7 +700,7 @@ const tg=k=>{SAVE.set[k]=SAVE.set[k]?0:1;store();if(k=='bgmOn'){bgMode='';clearI
 function resetAll(){if(!rs){rs=1;return draw()}try{localStorage.removeItem('gt_save')}catch(e){}location.reload()}
 function scr2(){const T=$('top'),O=$('bot');
 const hud=t=>`<div class="hud"><b>${t}</b><span class="pips">💠 ${SAVE.pts}${tkHud()}</span></div>`,back='<div class="row"><button onclick="go(\'menu\')">← 메인으로</button></div>';
-if(mode=='menu'){$('board').hidden=1;T.innerHTML=hud('GUNDAM TACTICS');O.innerHTML=`<div class="box" style="text-align:center;padding:22px"><div style="font:900 28px sans-serif;letter-spacing:.12em;color:#38bdf8">GUNDAM<br>TACTICS</div><small>${msg||'출격 준비 완료'}</small></div>${menuHTML()}`;return}
+if(mode=='menu'){$('board').hidden=1;T.innerHTML=hud('모빌슈츠 시뮬레이터');O.innerHTML=`<div class="box" style="text-align:center;padding:22px"><div style="font:900 28px sans-serif;letter-spacing:.12em;color:#38bdf8">모빌슈츠<br>시뮬레이터</div><small>${msg||'출격 준비 완료'}</small></div>${menuHTML()}`;return}
 if(mode=='gacha'){$('board').hidden=1;T.innerHTML=hud('가챠');const pk=PACKS.find(p=>p.id==curPack);
 if(!pk){O.innerHTML=(tkLeft()>0?`<div class="box tkbox">🎟 <b>10연 뽑기권 ${tkLeft()}장</b> 보유 중 · 원하는 팩을 골라 무료 10연을 돌리세요</div>`:'')+`<div class="pick">${PACKS.map(p=>`<button class="pc pk" onclick="curPack='${p.id}';gres=[];draw()"><b>${p.n}</b><small>${p.d}</small><small>${Object.keys(U).filter(p.f).length}기 · <b style="color:#22d3ee">EX ${exCnt(p)}종</b> · 💠${p.cost||100}</small></button>`).join('')}</div>`+back;return}
 const rt=pk.rt||RT0,ks=Object.keys(U).filter(pk.f),c=pk.cost||100;
@@ -719,7 +719,7 @@ O.innerHTML=`<div class="box">방 코드 <b style="font-size:26px;letter-spacing
 return scr()}
 /* ===== 온라인 대전 · 공용 이미지 ===== */
 var DBX=null,ASX=null,SHIMG={},ON=null,FL=false;
-(async()=>{try{if(window.claude&&claude.use){DBX=await claude.use('db');ASX=await claude.use('assets');if(DBX)DBX.collection('imgs').onSnapshot(s=>{SHIMG={};s.docs.forEach(d=>{const v=d.data();if(v&&v.id)SHIMG[d.id]='/_blob/'+v.id});if(mode!='play'&&mode!='ai'&&mode!='opp')draw()},()=>{});if(mode=='mp')draw()}}catch(e){}})();
+(async()=>{try{if(window.claude&&claude.use){DBX=await claude.use('db');ASX=await claude.use('assets');if(DBX)DBX.collection('imgs').onSnapshot(s=>{SHIMG=Object.assign({},window.PACKIMG||{});s.docs.forEach(d=>{const v=d.data();if(v&&v.id)SHIMG[d.id]='/_blob/'+v.id});if(mode!='play'&&mode!='ai'&&mode!='opp')draw()},()=>{});if(mode=='mp')draw()}}catch(e){}})();
 function setImg(k,f){if(!f){delete IMG[k];sv();if(DBX)DBX.doc('imgs/'+k).delete().catch(()=>{});msg='';return draw()}
 const r=new FileReader();r.onload=()=>{const im=new Image();im.onload=()=>{const s=Math.min(1,256/Math.max(im.width,im.height)),c=document.createElement('canvas');c.width=im.width*s;c.height=im.height*s;c.getContext('2d').drawImage(im,0,0,c.width,c.height);
 c.toBlob(async b=>{try{if(!ASX||!DBX)throw 0;const a=await ASX.upload(b,{type:'image/png'});await DBX.doc('imgs/'+k).set({id:a.id});msg='🌐 공용 이미지로 등록했어요 (모두에게 보여요)'}catch(e){IMG[k]=c.toDataURL('image/png');sv();msg='이 브라우저에만 저장했어요 (공용 등록은 편집 권한이 필요해요)'}draw()},'image/png')};im.src=r.result};r.readAsDataURL(f)}
@@ -2894,7 +2894,7 @@ const detA=detHTML;detHTML=function(k,u){let h=detA(k,u);try{const l=armLine(k);
 /* ===== 필살기 대사 편집 · TTS 제거 ===== */
 const PQ0=JSON.parse(JSON.stringify(PQ));
 pvSpeak=function(){};
-function pqSub(){if(!DBX){setTimeout(pqSub,1500);return}try{DBX.collection('imgs').onSnapshot(s=>{for(const k in PQ0)PQ[k]=PQ0[k].slice();s.docs.forEach(d=>{if(d.id.startsWith('q_')){const v=d.data();if(v&&Array.isArray(v.q)&&v.q.length)PQ[d.id.slice(2)]=v.q.map(x=>String(x).slice(0,60)).filter(Boolean).slice(0,6)}})},()=>{})}catch(e){}}
+function pqSub(){if(!DBX){setTimeout(pqSub,1500);return}try{DBX.collection('imgs').onSnapshot(s=>{for(const k in PQ0)PQ[k]=PQ0[k].slice();try{Object.assign(PQ,window.PACKQ||{})}catch(e){}s.docs.forEach(d=>{if(d.id.startsWith('q_')){const v=d.data();if(v&&Array.isArray(v.q)&&v.q.length)PQ[d.id.slice(2)]=v.q.map(x=>String(x).slice(0,60)).filter(Boolean).slice(0,6)}})},()=>{})}catch(e){}}
 setTimeout(pqSub,1000);
 function setLines(id){const e=$('pq_'+id);if(!e)return;const L=String(e.value||'').split('\n').map(x=>x.trim()).filter(Boolean).slice(0,6).map(x=>x.slice(0,60));if(!DBX)return tip('대사 수정은 편집 권한이 있을 때만 할 수 있어요');
  PQ[id]=L.length?L:(PQ0[id]||[]).slice();(L.length?DBX.doc('imgs/q_'+id).set({q:L}):DBX.doc('imgs/q_'+id).delete()).then(()=>tip(L.length?'💬 대사를 저장했어요 (모두에게 적용)':'💬 기본 대사로 되돌렸어요'),()=>tip('저장에 실패했어요'))}
@@ -4649,19 +4649,34 @@ try{GLOS.push(['🌈 EX 등급',[['EX 확률','EX는 진화 없이 뽑을 때마
 const EXP={t:''};
 function savExport(){GS();const t=JSON.stringify(Object.assign({},SAVE,{__xid:Date.now().toString(36)+Math.random().toString(36).slice(2,7)}));EXP.t=t;
  try{navigator.clipboard.writeText(t).then(()=>tip('📋 저장 데이터를 복사했어요'),()=>{})}catch(e){}
- (async()=>{let done=0;try{const dl=window.claude&&claude.use?await claude.use('downloads'):null;if(dl&&dl.save){await dl.save({filename:'gundam-tactics-save.json',data:t});done=1}}catch(e){done=1}
-  if(!done)try{const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([t],{type:'application/json'}));a.download='gundam-tactics-save.json';document.body.appendChild(a);a.click();setTimeout(()=>{try{URL.revokeObjectURL(a.href);a.remove()}catch(e){}},1500)}catch(e){}})();
+ (async()=>{let done=0;try{const dl=window.claude&&claude.use?await claude.use('downloads'):null;if(dl&&dl.save){await dl.save({filename:'mobile-suit-simulator-save.json',data:t});done=1}}catch(e){done=1}
+  if(!done)try{const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([t],{type:'application/json'}));a.download='mobile-suit-simulator-save.json';document.body.appendChild(a);a.click();setTimeout(()=>{try{URL.revokeObjectURL(a.href);a.remove()}catch(e){}},1500)}catch(e){}})();
  SNAP.msg='📤 저장 데이터를 만들었어요 — 파일로 받거나, 아래 칸의 글자를 통째로 복사해 새 사이트의 「가져오기」에 붙여 넣으세요';draw()}
 function savImportText(t){t=String(t||'').trim();if(!t){SNAP.msg='가져올 저장 데이터를 붙여 넣어 주세요';return draw()}
  try{const v=JSON.parse(t);if(!v||!Array.isArray(v.own))throw 0;const pre=prgSum();GS();const fresh=!SAVE.imp||!SAVE.imp.includes(v.__xid);mergeSave(v);GS();SAVE.imp=SAVE.imp||[];
   if(v.__xid&&fresh){SAVE.imp.push(v.__xid);SAVE.pts=Math.max(+SAVE.pts||0,+v.pts||0);SAVE.pf=Math.max(+SAVE.pf||0,+v.pf||0);SAVE.lpf=Math.max(+SAVE.lpf||0,+v.lpf||0)}
-  store();try{bakSave()}catch(e){}const now=prgSum();SNAP.msg='✅ 가져왔어요 — 기체 '+pre.own+' → '+now.own+' · 파일럿 경험치 '+pre.pxp+' → '+now.pxp+' · 개조 '+pre.lv+' → '+now.lv}catch(e){SNAP.msg='⚠ 건담 택틱스 저장 데이터가 아니에요'}draw()}
+  store();try{bakSave()}catch(e){}const now=prgSum();SNAP.msg='✅ 가져왔어요 — 기체 '+pre.own+' → '+now.own+' · 파일럿 경험치 '+pre.pxp+' → '+now.pxp+' · 개조 '+pre.lv+' → '+now.lv}catch(e){SNAP.msg='⚠ 모빌슈츠 시뮬레이터 저장 데이터가 아니에요'}draw()}
 function savFile(inp){try{const f=inp.files&&inp.files[0];if(!f)return;const r=new FileReader();r.onload=()=>savImportText(r.result);r.readAsText(f)}catch(e){}}
 const prtEX=protScreen;protScreen=function(){prtEX.apply(this,arguments);try{const O=$('bot');O.insertAdjacentHTML('beforeend',`<div class="box"><b>📦 저장 옮기기</b><br><small>다른 사이트·브라우저로 진행도를 옮길 때 써요. 가져오기는 더 높은 기록만 올리고 줄이지 않아요.</small>
  <div class="row"><button class="pri" onclick="savExport()">📤 내보내기</button><label class="fbtn">📥 파일에서 가져오기<input type="file" accept=".json,application/json,text/plain" onchange="savFile(this)" hidden></label></div>
  ${EXP.t?`<textarea readonly onclick="this.select()" style="width:100%;height:70px;font-size:11px">${fEsc(EXP.t)}</textarea>`:''}
  <textarea id="impq" placeholder="여기에 저장 데이터를 붙여 넣고 아래 버튼을 누르세요" style="width:100%;height:70px;font-size:11px;margin-top:6px"></textarea><div class="row"><button onclick="savImportText($('impq').value)">📥 붙여 넣은 데이터 가져오기</button></div></div>`)}catch(e){}};
 try{(document.head||document.body).insertAdjacentHTML('beforeend',`<style>.fbtn{display:inline-flex;align-items:center;padding:9px 14px;border-radius:10px;border:1.5px solid var(--stroke2);background:var(--panel2,#14284d);cursor:pointer;font-weight:600}</style>`)}catch(e){}
+/* 공용 이미지·대사·음성 내보내기 (새 사이트로 옮길 때 — claude 판에서만) */
+const AEX={busy:0,msg:''};
+async function aexShrink(u,mx){const im=new Image();im.decoding='async';let ou=null;try{const b=await (await fetch(u)).blob();ou=URL.createObjectURL(b)}catch(e){}im.src=ou||u;await (im.decode?im.decode():new Promise((ok,no)=>{im.onload=ok;im.onerror=no}));const w=im.naturalWidth||im.width,h=im.naturalHeight||im.height,s=Math.min(1,mx/Math.max(w,h,1));const c=document.createElement('canvas');c.width=Math.max(1,Math.round(w*s));c.height=Math.max(1,Math.round(h*s));c.getContext('2d').drawImage(im,0,0,c.width,c.height);let d=c.toDataURL('image/webp',.84);if(!d.startsWith('data:image/webp'))d=c.toDataURL('image/png');try{if(ou)URL.revokeObjectURL(ou)}catch(e){}return d}
+function aexWav(t){try{const b=atob(t),n=b.length;if(n<44)return null;const dv=new DataView(new ArrayBuffer(n));for(let i=0;i<n;i++)dv.setUint8(i,b.charCodeAt(i));const sr=dv.getUint32(24,true),bits=dv.getUint16(34,true),ch=dv.getUint16(22,true);if(bits!=16||ch!=1)return 'data:audio/wav;base64,'+t;
+ const src=(n-44)>>1,st=Math.max(1,Math.round(sr/11025)),len=Math.floor(src/st),o=new DataView(new ArrayBuffer(44+len*2)),w=(p,s)=>{for(let i=0;i<s.length;i++)o.setUint8(p+i,s.charCodeAt(i))};
+ w(0,'RIFF');o.setUint32(4,36+len*2,true);w(8,'WAVE');w(12,'fmt ');o.setUint32(16,16,true);o.setUint16(20,1,true);o.setUint16(22,1,true);o.setUint32(24,Math.round(sr/st),true);o.setUint32(28,Math.round(sr/st)*2,true);o.setUint16(32,2,true);o.setUint16(34,16,true);w(36,'data');o.setUint32(40,len*2,true);
+ for(let i=0;i<len;i++)o.setInt16(44+i*2,dv.getInt16(44+i*st*2,true),true);let s='';const u8=new Uint8Array(o.buffer);for(let i=0;i<u8.length;i+=32768)s+=String.fromCharCode.apply(null,u8.subarray(i,i+32768));return 'data:audio/wav;base64,'+btoa(s)}catch(e){return null}}
+async function aexSave(name,obj){const t=JSON.stringify(obj);try{const dl=window.claude&&claude.use?await claude.use('downloads'):null;if(dl&&dl.save){await dl.save({filename:name,data:t});return 1}}catch(e){return 0}try{const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([t],{type:'application/json'}));a.download=name;document.body.appendChild(a);a.click();setTimeout(()=>{try{URL.revokeObjectURL(a.href);a.remove()}catch(e){}},1500);return 1}catch(e){return 0}}
+async function assetExport(kind){if(AEX.busy)return;AEX.busy=1;const ids=Object.keys(SHIMG).filter(id=>SHIMG[id]&&(kind=='v'?id.startsWith('v_'):!id.startsWith('v_')));let n=0,fail=0;const out={v:1,img:{},voc:{},q:{}};
+ for(const id of ids){try{const u=SHIMG[id];if(kind=='v'){const t=(await (await fetch(u)).text()).trim();const d=/^[A-Za-z0-9+/=]+$/.test(t.slice(0,200))?aexWav(t):null;if(d)out.voc[id.slice(2)]=d;else fail++}else out.img[id]=await aexShrink(u,id.startsWith('__')?512:288)}catch(e){fail++}
+  if(++n%8==0||n==ids.length){AEX.msg=(kind=='v'?'🎙 음성':'🖼 이미지')+' 정리 중… '+n+'/'+ids.length;if(mode=='prot')draw()}}
+ if(kind!='v'){try{for(const k in IMG){if(!out.img[k]&&typeof IMG[k]=='string'&&IMG[k].startsWith('data:image'))out.img[k]=await aexShrink(IMG[k],288)}}catch(e){}try{for(const k in PQ){const a=JSON.stringify(PQ[k]||[]),b=JSON.stringify((typeof PQ0!='undefined'&&PQ0[k])||[]);if(a!=b)out.q[k]=PQ[k]}}catch(e){}}
+ const name=kind=='v'?'ms-voice.json':'ms-img.json',ok=await aexSave(name,out);AEX.busy=0;AEX.msg=(ok?'✅ '+name+' 파일을 만들었어요':'⚠ 파일 저장이 거절됐어요 — 다시 눌러 주세요')+' · '+(kind=='v'?Object.keys(out.voc).length+'개 음성':Object.keys(out.img).length+'개 이미지 · 대사 '+Object.keys(out.q).length+'명')+(fail?' · 실패 '+fail:'');if(mode=='prot')draw()}
+const prtAX=protScreen;protScreen=function(){prtAX.apply(this,arguments);try{if(typeof FB!=='undefined')return;const O=$('bot');O.insertAdjacentHTML('beforeend',`<div class="box"><b>🖼 공용 이미지·대사·음성 내보내기 (새 사이트용)</b><br><small>등록한 기체·파일럿·보스 이미지와 대사, 음성을 파일로 만들어요. 받은 ms-img.json · ms-voice.json 을 GitHub의 index.html 옆에 올리면 새 사이트에도 똑같이 나와요.</small>
+ <div class="row"><button class="pri" ${AEX.busy?'disabled':''} onclick="assetExport('i')">🖼 이미지·대사 파일 만들기</button><button ${AEX.busy?'disabled':''} onclick="assetExport('v')">🎙 음성 파일 만들기</button></div>${AEX.msg?`<small class="socm">${fEsc(AEX.msg)}</small>`:''}</div>`)}catch(e){}};
 
 
 /* ===== 메인 화면(로비): 피규어 진열장 · 출격 · 이벤트 배너 · 하단 내비(가챠 탭) ===== */
@@ -4682,7 +4697,7 @@ function lbNavH(T,rwN){let tk=0;try{tk=tkLeft()}catch(e){}if(rwN==null)rwN=lbRwN
 function lbRes(){let tk=0,pf=0,lp=0;try{tk=tkLeft()}catch(e){}try{pf=SAVE.pf||0;lp=SAVE.lpf||0}catch(e){}
  return `<span class="rp" title="크레딧"><i>💠</i><b>${SAVE.pts}</b></span>`+(tk>0?`<span class="rp" title="뽑기권"><i>🎟</i><b>${tk}</b></span>`:'')+`<span class="rp" title="부품 조각"><i>🧩</i><b>${pf}</b></span>`+(lp?`<span class="rp" title="전설 파편"><i>💎</i><b>${lp}/10</b></span>`:'')}
 function lbTop(){let tl='';try{tl=SAVE.set.title?fEsc(SAVE.set.title):''}catch(e){}
- return `<div class="lb-top"><div class="lb-logo"><span class="lg-mk">GT</span><span class="lg-tx"><b>GUNDAM TACTICS</b><small>${msg?fEsc(msg):tl?'칭호 · '+tl:'지휘관 · 출격 준비 완료'}</small></span></div><div class="lb-res">${lbRes()}</div></div>`}
+ return `<div class="lb-top"><div class="lb-logo"><span class="lg-mk">MS</span><span class="lg-tx"><b>모빌슈츠 시뮬레이터</b><small>${msg?fEsc(msg):tl?'칭호 · '+tl:'지휘관 · 출격 준비 완료'}</small></span></div><div class="lb-res">${lbRes()}</div></div>`}
 const pB=b=>{if(!b)return null;const oc=(b.match(/onclick="([^"]*)"/)||[])[1]||'';const inner=b.replace(/^<button[^>]*>/,'').replace(/<\/button>$/,'');const sm=(inner.match(/<small>([\s\S]*?)<\/small>/)||[])[1]||'';
  const t=inner.replace(/<small>[\s\S]*?<\/small>/g,'').replace(/<br\s*\/?>/g,' ').replace(/<[^>]+>/g,'').trim(),m=t.match(/^(\S+)\s+([\s\S]*)$/);return{oc,ic:m?m[1]:'▶',t:m?m[2]:t,s:sm.replace(/<[^>]+>/g,'')}};
 const lt=(o,c,x={})=>o?`<button class="lt ${x.cls||''}" style="--c:${c};--ca:${ca(c,.55)};--cb:${ca(c,.2)}" onclick="${o.oc}"><i>${x.ic||o.ic}</i><span><b>${x.t||o.t}</b>${(x.s!=null?x.s:o.s)?`<small>${x.s!=null?x.s:o.s}</small>`:''}</span>${x.bd?`<em class="lbbd">${x.bd}</em>`:''}<u>›</u></button>`:'';
@@ -4756,7 +4771,7 @@ body.lob #top{position:sticky;top:0;z-index:20;margin:-10px -10px 0;padding:8px 
 .lb-top{display:flex;align-items:center;justify-content:space-between;gap:8px}
 .lb-logo{display:flex;align-items:center;gap:9px;min-width:0}
 .lg-mk{flex:none;width:38px;height:38px;display:grid;place-items:center;font:900 15px/1 system-ui;color:#0b1020;background:linear-gradient(135deg,#fde68a,#f59e0b 55%,#b45309);clip-path:polygon(50% 0,100% 25%,100% 75%,50% 100%,0 75%,0 25%);box-shadow:0 0 0 2px #fff3}
-.lg-tx{display:flex;flex-direction:column;min-width:0}.lg-tx b{font:900 15px/1.1 system-ui;letter-spacing:.12em;background:linear-gradient(90deg,#fff,#7dd3fc);-webkit-background-clip:text;background-clip:text;color:transparent;white-space:nowrap}
+.lg-tx{display:flex;flex-direction:column;min-width:0}.lg-tx b{font:900 16px/1.15 system-ui;letter-spacing:.04em;background:linear-gradient(90deg,#fff,#7dd3fc);-webkit-background-clip:text;background-clip:text;color:transparent;white-space:nowrap}
 .lg-tx small{font-size:11px;color:#94a3b8;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .lb-res{display:flex;gap:5px;flex-wrap:wrap;justify-content:flex-end}
 .rp{display:inline-flex;align-items:center;gap:4px;padding:3px 9px 3px 4px;border-radius:999px;background:linear-gradient(180deg,#14284d,#0a1630);border:1.5px solid #3b5d94;box-shadow:inset 0 1px 0 #ffffff1f;font-size:12.5px}
@@ -4971,7 +4986,7 @@ function socScreen(){const T=$('top'),O=$('bot');$('board').hidden=1;T.innerHTML
  if(!DBX||!UID){O.innerHTML=`<div class="box">친구 기능은 온라인 서버에 연결되면 쓸 수 있어요.<br><small>잠시 뒤 다시 열어 보세요 — 연결 중일 수 있어요.</small></div>`;return}
  SOC.lst=frList();const me=UID;SOC.oth=Object.keys(SOC.prof).filter(id=>id!==me&&!SOC.lst.includes(id)&&okId(id)&&SOC.prof[id]&&SOC.prof[id].code).sort((a,b)=>(+SOC.prof[b].t||0)-(+SOC.prof[a].t||0)).slice(0,12);
  const inb=SOC.inbox.map((m,i)=>`<div class="inbr"><i>${m.k=='inv'?(m.co?'🤝':'⚔'):'👋'}</i><span><b>${fEsc(String(m.fn||'누군가'))}</b> ${m.k=='inv'?`님이 ${m.co?'협동':'1:1 대전'}에 초대했어요 <small>방 ${fEsc(String(m.room||''))}</small>`:'님이 나를 친구로 추가했어요'}<small>${socAgo(m.t)}</small></span>${m.k=='inv'?(Date.now()-m.t<10*60000?`<button class="pri" onclick="invAcc(${i})">참가</button>`:'<small>만료</small>'):(SOC.lst.includes(m.from)?'':`<button class="pri" onclick="invAcc(${i})">나도 추가</button>`)}<button onclick="socDel(SOC.inbox[${i}]);draw()">✕</button></div>`).join('');
- O.innerHTML=`<div class="box soc-me"><div class="soc-mh"><span class="lg-mk">GT</span><span><small>내 친구 코드</small><b class="fcd">${SOC.code}</b></span><button onclick="codeCopy()">📋 복사</button></div>
+ O.innerHTML=`<div class="box soc-me"><div class="soc-mh"><span class="lg-mk">MS</span><span><small>내 친구 코드</small><b class="fcd">${SOC.code}</b></span><button onclick="codeCopy()">📋 복사</button></div>
  <div class="row"><input id="nkq" maxlength="12" value="${fEsc(nick())}" placeholder="닉네임" style="flex:1"><button onclick="nickSave()">닉네임 저장</button></div><small>친구에게 이 코드를 알려 주면 서로 추가할 수 있어요 · 진열장 기체가 친구에게 보여요</small></div>
  <div class="box"><b>➕ 친구 추가</b><div class="row"><input id="frq" inputmode="numeric" maxlength="9" placeholder="친구 코드 8자리 (예: 1234-5678)" style="flex:1"><button class="pri" onclick="frAdd()">추가</button></div>${SOC.msg?`<small class="socm">${fEsc(SOC.msg)}</small>`:''}${SOC.err?'<small class="socm">⚠ 내 프로필을 올리지 못했어요 — 잠시 뒤 다시 시도해 주세요</small>':''}</div>
  ${inb?`<div class="box"><b>📬 받은 알림</b>${inb}</div>`:''}
@@ -5028,7 +5043,13 @@ try{(document.head||document.body).insertAdjacentHTML('beforeend',`<style>.cmpb{
 const prtFB=protScreen;protScreen=function(){prtFB.apply(this,arguments);try{const O=$('bot'),u=FB.auth&&FB.auth.currentUser;
  const st=!FB.ok?`⚠ 서버에 연결되지 않았어요${FB.err?' — '+fEsc(FB.err):''}`:u&&!u.isAnonymous?`✅ 구글 계정 연결됨 (${fEsc(u.email||'')}) — 어느 기기에서든 같은 기록이에요`:'🔒 지금은 이 브라우저 전용 계정이에요 — 구글 계정을 연결하면 다른 기기에서도 이어서 할 수 있어요';
  O.insertAdjacentHTML('afterbegin',`<div class="box"><b>🔗 계정</b><br><small>${st}</small>${FB.ok&&u&&u.isAnonymous?'<div class="row"><button class="pri" onclick="fbGoogle()">구글 계정 연결</button></div>':''}</div>`)}catch(e){}};
-const mnFB=menuHTML;menuHTML=function(){const h=mnFB.apply(this,arguments);try{if(FB.err&&!SAVE.set.fbErrSeen)return h.replace(/(<div class="lobby[^>]*>)/,`$1<div class="cmpb" style="border-color:#f87171"><i>⚠</i><span><b>온라인 서버에 연결되지 않았어요</b><small>${fEsc(FB.err)} · 혼자 하기는 그대로 돼요</small></span><button onclick="SAVE.set.fbErrSeen=1;store();draw()">닫기</button></div>`)}catch(e){}return h};
+const mnFB=menuHTML;menuHTML=function(){const h=mnFB.apply(this,arguments);try{if(FB.err&&!FB.ok&&!SAVE.set.fbErrSeen)return h.replace(/(<div class="lobby[^>]*>)/,`$1<div class="cmpb" style="border-color:#f87171"><i>⚠</i><span><b>온라인 서버에 연결되지 않았어요</b><small>${fEsc(FB.err)} · 혼자 하기는 그대로 돼요</small></span>${FB.auth&&window.firebase?'<button class="pri" onclick="fbGoogle()">구글로 로그인</button>':''}<button onclick="SAVE.set.fbErrSeen=1;store();draw()">닫기</button></div>`)}catch(e){}return h};
+
+/* 옮겨 온 공용 이미지·대사·음성 불러오기 (GitHub의 ms-img.json · ms-voice.json) */
+window.PACKIMG=window.PACKIMG||{};window.PACKQ=window.PACKQ||{};
+(async()=>{try{const r=await fetch('ms-img.json');if(r.ok){const p=await r.json();if(p&&p.img){for(const k in p.img)if(typeof p.img[k]=='string'&&p.img[k].startsWith('data:image/'))PACKIMG[k]=p.img[k];Object.assign(SHIMG,PACKIMG)}
+ if(p&&p.q){for(const k in p.q)if(Array.isArray(p.q[k]))PACKQ[k]=p.q[k].map(x=>String(x).slice(0,60)).filter(Boolean).slice(0,6);Object.assign(PQ,PACKQ)}if(!['play','ai','opp'].includes(mode))draw()}}catch(e){}
+ setTimeout(async()=>{try{const r=await fetch('ms-voice.json');if(r.ok){const p=await r.json();for(const id in (p&&p.voc)||{}){const d=p.voc[id];if(typeof d=='string'&&d.startsWith('data:audio/')){VOC[id]=d;PACKIMG['v_'+id]=d;SHIMG['v_'+id]=d}}}}catch(e){}},2000)})();
 
 draw();
 </script></body></html>
