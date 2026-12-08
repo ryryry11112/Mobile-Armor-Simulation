@@ -5723,7 +5723,7 @@ const SPL={
  far:['장거리 정밀','4칸 이상 떨어진 적에게 위력 +{20}%'],
  close:['근접 격투','붙어 있는 적에게 위력 +{20}%'],
  jam:['전파 교란','맞힌 적의 다음 공격 위력 -{20}%']};
-const spAL=k=>RAR[k]=='SSR'?5:['UR','EX'].includes(RAR[k])?4:99;const SPRV={N:.6,R:.75,SR:.9,SSR:1,UR:1.15,EX:1.3};
+const spAL=k=>RAR[k]=='SSR'?5:['UR','EX'].includes(RAR[k])?4:99;const SPRV={N:.6,R:.75,SR:.9,SSR:1,UR:1.1,EX:1.2};
 /* 이름 붙은 기체 고유 특수 패시브: [기본 효과, 각성 효과, 기본 이름, 각성 이름] */
 const SPH={
  'RX-78-2 건담':['first','ultup','하얀 악마','라스트 슈팅'],'샤아 전용 자쿠 II':['charge','sense','통상의 3배 속도','붉은 혜성의 직감'],'자쿠 II':['pack','resolve','지온 양산기 편대','지온의 긍지'],'짐':['pack','lead','물량 작전','연방의 물량'],
@@ -5998,9 +5998,9 @@ YF-29 듀란달|charge|splash|풀 버스트 모드|폴드 쿼츠|dash|폴드 가
 건담 프로메테우스|awaken|ultup|불을 훔친 자|최후의 불꽃|hp30|최후의 불꽃`;
 const SPT2={};SPT.split('\n').forEach(l=>{const a=l.split('|');if(a.length>=7)SPT2[a[0]]=a.slice(1)});
 const SPCD={nt:'판넬·비트·드라군을 가진 적이 3칸 안에 들어오면',hp50:'HP가 50% 이하가 되면',hp30:'HP가 30% 이하가 되면',dmg30:'한 번에 최대 HP 30% 이상의 피해를 받으면',evade2:'적의 공격을 2번 피하면',still2:'2라운드 연속 이동하지 않으면',dash:'한 번에 4칸 이상 이동하면',ult:'필살기를 쓰면',allyKO:'아군이 격파되면',kill1:'적을 격파하면',kill2:'적을 2기 격파하면',giantHit:'보스 또는 자기보다 훨씬 큰 적에게 피해를 입히면',ace:'보스·UR·EX·전용기와 교전하면',hits4:'공격을 4번 명중시키면',melee3:'근접 무장으로 3번 공격하면',surround:'2칸 안에 적이 2기 이상 들어오면',formation:'붙어 있는 아군이 2기 이상이 되면',guard:'붙어 있는 아군이 공격받으면',beamed:'빔 공격을 2번 받으면',round3:'3라운드가 되면',cards2:'카드를 2장 쓰면'};
-const SPTIER={round3:1,hits4:1,melee3:1,cards2:1,ult:1,dash:1,still2:1,guard:1,ace:1,formation:1,nt:2,beamed:2,kill1:2,evade2:2,giantHit:2,hp50:2,dmg30:2,allyKO:2,surround:2,hp30:3,kill2:3};
-const SPTWV=[1,1,1.25,1.5],SPTN=['','쉬움','보통','어려움'];
-const spTW=k=>{const o=spxOf(k);return o?SPTWV[SPTIER[o.c]||1]:1};
+/* 조건이 어렵거나 손해가 클수록 효과 수치가 높아요 */
+const SPW={round3:.85,ult:.9,cards2:.9,hits4:1,melee3:1,dash:1,guard:1,ace:1,formation:1,nt:1.15,kill1:1.15,giantHit:1.15,beamed:1.2,surround:1.2,evade2:1.3,still2:1.3,dmg30:1.3,hp50:1.35,allyKO:1.35,kill2:1.5,hp30:1.8};
+const spTW=k=>{const o=spxOf(k);return o?(SPW[o.c]||1):1};
 const SPCA={bal:['hits4','공방 속 집중'],mel:['melee3','격투 연속'],snp:['still2','저격 대기'],hvy:['beamed','장갑으로 버팀'],spd:['dash','고속 기동'],sup:['guard','동료를 지킨다']};
 /* 규칙 기반 배정: 계열·무장·등급에서 고르고 이름은 그 기체 무장에서 따와요 */
 const SPAR={bal:['pack','rev','ace','first','hunter','killen'],mel:['close','combo','charge','berserk','counter','drain','lone'],snp:['far','stand','mark','hunter','jam','lone'],hvy:['guardian','barrier','splash','stand','giant','regen'],spd:['charge','first','sense','hunter','killheal','lone'],sup:['lead','regen','guardian','jam','killheal']};
@@ -6017,12 +6017,12 @@ function spxOf(k){if(SPXC[k])return SPXC[k];const d=U[k];if(!d||String(k)[0]=='_
  if(!o.c){const ca=SPCA[ar]||SPCA.bal;o.c=ca[0];o.cn=ca[1]}if(!SPCD[o.c]){o.c='hits4';o.cn=o.cn||'공방 속 집중'}
  return SPXC[k]=o}
 const spDesc=(e,v)=>SPL[e]?SPL[e][1].replace(/\{(\d+)\}/g,(_,x)=>Math.round(+x*v)):'';
-function spV(u){if(!u||!U[u.k])return 0;let v=(SPRV[RAR[u.k]]||.8)*spTW(u.k);const b=u.bkn||0;v*=b>=5?1.5:b>=3?1.25:1;try{if(u.side==1&&PVE())v*=.7}catch(e){}return v}
+function spV(u){if(!u||!U[u.k])return 0;let v=(SPRV[RAR[u.k]]||.8)*spTW(u.k);const b=u.bkn||0;v*=b>=5?1.2:1;try{if(u.side==1&&PVE())v*=.7}catch(e){}return v}
 const spHi=k=>['SSR','UR','EX'].includes(RAR[k]);
 const spBL=k=>RAR[k]=='SSR'?4:['UR','EX'].includes(RAR[k])?3:99;
 function spEff(u){const o=u&&spxOf(u.k);if(!o||!spHi(u.k)||!u.spOn)return[];const v=spV(u),L=[[o.e,v*(S&&u.spDbl===S.turn?2:1)]];if((u.bkn||0)>=spAL(u.k))L.push([o.a,v*(S&&u.spDbl2===S.turn?2:1)]);return L}
 const spHas=(u,e)=>spEff(u).find(x=>x[0]==e);
-function spUnlock(u,why){try{if(!u||u.spOn||u.hp<=0||!spHi(u.k)||String(u.k)[0]=='_')return;if((u.bkn||0)<spBL(u.k))return;try{if(u.side==1&&PVE())return}catch(e){}const o=spxOf(u.k);if(!o||o.c!==why)return;u.spOn=1;log('◆ '+U[u.k].n+' 「'+o.n+'」 활성화! ('+o.cn+')');try{const e=uel(u);if(e)fl(e,'◆ '+o.cn,'g')}catch(e){}}catch(e){}}
+function spUnlock(u,why){try{if(!u||u.spOn||u.hp<=0||!spHi(u.k)||String(u.k)[0]=='_')return;if((u.bkn||0)<spBL(u.k))return;try{if(u.side==1&&PVE())return}catch(e){}const o=spxOf(u.k);if(!o||o.c!==why)return;u.spOn=1;log('◆ '+U[u.k].n+' 「'+o.n+'」 활성화!');try{const e=uel(u);if(e)fl(e,'◆ '+o.n,'g')}catch(e){}}catch(e){}}
 const spAdj=(u,s)=>alive(s).filter(a=>a!==u&&!a.drn&&dist(a,u)==1);
 function spMul(u,t,ult){if(!u||!t||!S||!S.u||u.side==t.side)return 1;let m=1;try{
  for(const[e,v]of spEff(u)){let b=0;switch(e){
@@ -6031,7 +6031,7 @@ function spMul(u,t,ult){if(!u||!t||!S||!S.u||u.side==t.side)return 1;let m=1;try
   case'stand':b=u.moved?0:.2;break;case'charge':b=u.moved?.2:0;break;case'berserk':b=u.hp*10<=U[u.k].hp*3?.4:0;break;case'awaken':b=u.spAw?.2:0;break;
   case'ace':b=(t.boss||['UR','EX'].includes(RAR[t.k]))?.2:0;break;case'ultup':b=ult?.25:0;break;case'combo':b=u.spCt===S.u.indexOf(t)?Math.min(3,u.spCn||0)*.1:0;break;
   case'resolve':b=(u.spRs||0)*.25;break;case'far':b=dist(u,t)>=4?.2:0;break;case'close':b=dist(u,t)==1?.2:0;break}
-  m*=1+b*v}
+  m*=1+Math.min(1,b*v)}
  for(const[e,v]of spEff(t)){let b=0;if(e=='lone'&&!spAdj(t,t.side).length)b=.15;if(e=='barrier'&&!t.spBu)b=.5;if(e=='sense'&&!t.spSu)b=.4;m*=1-Math.min(.6,b*v)}
  let ld=0;spAdj(u,u.side).forEach(a=>{const x=spHas(a,'lead');if(x)ld+=.1*x[1]});m*=1+Math.min(.25,ld);
  let gd=0;spAdj(t,t.side).forEach(a=>{const x=spHas(a,'guardian');if(x)gd=Math.max(gd,.2*x[1])});m*=1-Math.min(.4,gd);
@@ -6058,9 +6058,9 @@ const castSP=cast;cast=function(u,k){const ok=castSP.apply(this,arguments);try{i
 (()=>{try{for(const k in U){if(k[0]=='_'||!spHi(k))continue;const o=spxOf(k);if(!o)continue;const c1=C[U[k].card],c2=C[k+'c2'];
  if(c1&&!c1.spd){c1.spd=1;c1.d=(c1.d||'')+' · ◆ 공명: 「'+o.n+'」이 활성화돼 있으면 이번 턴 2배'}if(c2&&!c2.spd){c2.spd=1;c2.d=(c2.d||'')+' · ◆ 해방: 이번 턴 「'+o.an+'」 2배 · HP 10% 회복'}}}catch(e){console.error(e)}})();
 /* 상세 화면 */
-const detSP=detHTML;detHTML=function(k,u){let h=detSP.apply(this,arguments);try{const o=spxOf(k);if(!o||!spHi(k)||h.indexOf('<h4>패시브</h4>')<0)return h;const v=u?spV(u):(SPRV[RAR[k]]||.8)*((BKL(k)>=5)?1.5:BKL(k)>=3?1.25:1),s=u?(u.bkn||0):BKL(k),xl=spAL(k),on=s>=xl;
- h=h.replace('<h4>패시브</h4>','<h4>패시브</h4><div class="dr"><span>'+(u&&u.spOn?'◆ ':'🔒◆ ')+fEsc(o.n)+'</span><b>'+spDesc(o.e,v)+(u&&u.spOn?' (활성화됨)':' <i style="opacity:.85">— 조건: 돌파 ★'+spBL(k)+' + 전투 중 「'+fEsc(o.cn)+'」 '+SPCD[o.c]+' · 조건 난이도 '+SPTN[SPTIER[o.c]||1]+(SPTIER[o.c]>1?' (효과 ×'+SPTWV[SPTIER[o.c]]+')':'')+'</i>')+'</b></div>'+(xl<99?'<div class="dr"><span>'+(on?'🌟 ':'🔒 ')+'각성 · '+fEsc(o.an)+'</span><b>'+spDesc(o.a,v)+(on?'':' (돌파 ★'+xl+' 해금)')+'</b></div>':''))}catch(e){}return h};
-try{if(typeof GLOS!='undefined')GLOS.push(['◆ 특수 패시브',[['◆ 특수 패시브','SSR 이상 기체만 가진 원작 고유 능력이에요. SSR ★4 · UR/EX ★3 돌파가 기본 조건이고, 전투마다 그 기체만의 활성 조건(예: 유니콘 — 판넬을 가진 적이 3칸 안에, 더블 X — 2라운드 연속 이동하지 않기)을 만족해야 그 전투 끝까지 발동해요'],['⚠ 적 전용 패시브','최고 난이도(솔로 지옥·심연, 협동 극한)에서만 적 기체가 처음부터 가지는 난이도 보정 패시브예요'],['돌파 해금','SSR: ★3 능력치 각성 · ★4 두 번째 전용 카드 · ★5 각성 특수 효과 / UR·EX: ★2 · ★3 · ★4 (SR 이하는 없음)'],['전용 카드 공명','전용 카드를 쓰면 그 턴 특수 패시브가 2배, 돌파 카드를 쓰면 각성 효과가 2배 + HP 10% 회복']]])}catch(e){}
+const detSP=detHTML;detHTML=function(k,u){let h=detSP.apply(this,arguments);try{const o=spxOf(k);if(!o||!spHi(k)||h.indexOf('<h4>패시브</h4>')<0)return h;const v=u?spV(u):(SPRV[RAR[k]]||.8)*spTW(k)*((BKL(k)>=5)?1.2:1),s=u?(u.bkn||0):BKL(k),xl=spAL(k),on=s>=xl;
+ h=h.replace('<h4>패시브</h4>','<h4>패시브</h4><div class="dr"><span>'+(u&&u.spOn?'◆ ':'🔒◆ ')+fEsc(o.n)+'</span><b>'+spDesc(o.e,v)+(u&&u.spOn?' (활성화됨)':' <i style="opacity:.85">— 조건: 돌파 ★'+spBL(k)+' + 전투 중 '+SPCD[o.c]+'</i>')+'</b></div>'+(xl<99?'<div class="dr"><span>'+(on?'🌟 ':'🔒 ')+'각성 · '+fEsc(o.an)+'</span><b>'+spDesc(o.a,v)+(on?'':' (돌파 ★'+xl+' 해금)')+'</b></div>':''))}catch(e){}return h};
+try{if(typeof GLOS!='undefined')GLOS.push(['◆ 특수 패시브',[['◆ 특수 패시브','SSR 이상 기체만 가진 원작 고유 능력이에요. 돌파 ★5에서 수치가 더 올라가요. SSR ★4 · UR/EX ★3 돌파가 기본 조건이고, 전투마다 그 기체만의 활성 조건(예: 유니콘 — 판넬을 가진 적이 3칸 안에, 더블 X — 2라운드 연속 이동하지 않기)을 만족해야 그 전투 끝까지 발동해요. 조건이 어렵거나 손해가 클수록 효과 수치가 높아요'],['⚠ 적 전용 패시브','최고 난이도(솔로 지옥·심연, 협동 극한)에서만 적 기체가 처음부터 가지는 난이도 보정 패시브예요'],['돌파 해금','SSR: ★3 능력치 각성 · ★4 두 번째 전용 카드 · ★5 각성 특수 효과 / UR·EX: ★2 · ★3 · ★4 (SR 이하는 없음)'],['전용 카드 공명','전용 카드를 쓰면 그 턴 특수 패시브가 2배, 돌파 카드를 쓰면 각성 효과가 2배 + HP 10% 회복']]])}catch(e){}
 
 
 /* --- 활성 조건 추적 (모두 전투 상태로만 판단해서 협동에서도 같은 결과) --- */
