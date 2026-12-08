@@ -343,8 +343,9 @@ var FB={ok:false,uid:null,user:null,err:''};
   if(!window.firebase||!FIREBASE_CONFIG.projectId){FB.err=!window.firebase?'Firebase를 불러오지 못했어요 (인터넷 연결 확인)':'FIREBASE_CONFIG가 아직 비어 있어요';ready(false)}
   else{firebase.initializeApp(FIREBASE_CONFIG);const db=firebase.firestore();try{db.settings({ignoreUndefinedProperties:true,merge:true})}catch(e){}
    FB.db={doc:p=>D(db.doc(p)),collection:p=>Q(db.collection(p))};FB.auth=firebase.auth();
-   FB.auth.onAuthStateChanged(u=>{if(u){FB.user=u;FB.uid=u.uid;FB.ok=true;FB.err='';if(done===false){try{if(!sessionStorage.getItem('fbRl')){sessionStorage.setItem('fbRl','1');location.reload()}}catch(e){}}ready(true)}});
-   setTimeout(()=>{if(!FB.auth.currentUser)FB.auth.signInAnonymously().catch(e=>{const c=(e&&e.code)||String(e);FB.errCode=c;FB.err=(c=='auth/admin-restricted-operation'||c=='auth/operation-not-allowed')?'익명 로그인이 꺼져 있어요 — Firebase 콘솔 → Authentication → 로그인 방법에서 「익명」을 사용 설정해 주세요':c=='auth/unauthorized-domain'?'이 주소가 Firebase에 등록되지 않았어요 — Authentication → 설정 → 승인된 도메인에 지금 주소를 추가해 주세요':'로그인 실패: '+c;ready(false)})},400);
+   let first=1;FB.auth.onAuthStateChanged(u=>{const f=first;first=0;if(u){FB.user=u;FB.uid=u.uid;FB.ok=true;FB.err='';if(done===false){try{if(!sessionStorage.getItem('fbRl')){sessionStorage.setItem('fbRl','1');location.reload()}}catch(e){}}ready(true)}else if(f)signIn()});
+   /* 저장된 로그인이 복원된 뒤(첫 콜백에서 비어 있을 때)에만 새 익명 계정을 만들어요 — 로딩이 느려도 계정이 새로 생기지 않게 */
+   const signIn=()=>{if(!FB.auth.currentUser)FB.auth.signInAnonymously().catch(e=>{const c=(e&&e.code)||String(e);FB.errCode=c;FB.err=(c=='auth/admin-restricted-operation'||c=='auth/operation-not-allowed')?'익명 로그인이 꺼져 있어요 — Firebase 콘솔 → Authentication → 로그인 방법에서 「익명」을 사용 설정해 주세요':c=='auth/unauthorized-domain'?'이 주소가 Firebase에 등록되지 않았어요 — Authentication → 설정 → 승인된 도메인에 지금 주소를 추가해 주세요':'로그인 실패: '+c;ready(false)})};
    setTimeout(()=>ready(false),15000)}
  }catch(e){FB.err=String(e&&e.message||e);ready(false)}
  const U={id:async()=>FB.uid,me:async()=>({id:FB.uid,name:''}),isOwner:async()=>false,canEdit:async()=>false,can:async n=>FB.ok,profiles:async()=>({})};
@@ -5088,7 +5089,7 @@ const SOC={prof:{},inbox:[],ready:0,code:'',msg:'',lst:[],oth:[],view:null,sel:0
 function fcode(id){let h=2166136261;for(const c of String(id))h=Math.imul(h^c.charCodeAt(0),16777619);const s=String((h>>>0)%100000000).padStart(8,'0');return s.slice(0,4)+'-'+s.slice(4)}
 const okK=k=>typeof k=='string'&&/^[A-Za-z0-9_]+$/.test(k)&&Object.prototype.hasOwnProperty.call(U,k)&&k[0]!='_';
 const okId=x=>typeof x=='string'&&x.length>0&&x.length<200&&!/[\/\s]/.test(x);
-function frList(){GS();const x=new Set(SAVE.frx||[]);return [...new Set(SAVE.fr||[])].filter(id=>okId(id)&&!x.has(id)&&id!==UID)}
+function frList(){GS();const x=new Set(SAVE.frx||[]),me=new Set(SAVE.myIds||[]);return [...new Set(SAVE.fr||[])].filter(id=>okId(id)&&!x.has(id)&&id!==UID&&!me.has(id)&&!(SOC.prof[id]&&SOC.prof[id].moved))}
 function socAgo(t){const m=Math.floor((Date.now()-(+t||0))/60000);if(m<4)return '🟢 접속 중';if(m<60)return m+'분 전';const h=Math.floor(m/60);if(h<24)return h+'시간 전';return Math.floor(h/24)+'일 전'}
 function socSnap(){GS();const S=shfGet(),L=(S.length?S:lbOwn().slice(0,6)).filter(okK);
  return{code:SOC.code,nick:String(nick()).slice(0,16),title:String(SAVE.set.title||'').slice(0,24),own:(SAVE.own||[]).length,ex:(SAVE.own||[]).filter(k=>RAR[k]=='EX').length,wins:+SAVE.wins||0,fav:okK(SAVE.set.fav)&&L.includes(SAVE.set.fav)?SAVE.set.fav:(L[0]||''),
@@ -5096,7 +5097,7 @@ function socSnap(){GS();const S=shfGet(),L=(S.length?S:lbOwn().slice(0,6)).filte
 let socT=null;function socPush(now){if(!DBX||!UID||!SOC.code)return;clearTimeout(socT);socT=setTimeout(async()=>{try{await DBX.doc('prof/'+UID).set(socSnap());SOC.err=0}catch(e){SOC.err=1}},now?0:2500)}
 async function socSend(id,o){await DBX.collection('inv/'+id+'/m').doc(SOC.code.replace('-','')+'_'+o.k).set(Object.assign({from:UID,fn:String(nick()).slice(0,16),fc:SOC.code,t:Date.now()},o))}
 function socDel(m){try{DBX.collection('inv/'+UID+'/m').doc(m.id).delete()}catch(e){}SOC.inbox=SOC.inbox.filter(x=>x!==m);socBanner()}
-function socInit(){if(SOC.ready)return;if(!DBX||!UID){if(++SOC.tries<60)setTimeout(socInit,1500);return}SOC.ready=1;SOC.code=fcode(UID);socPush(1);
+function socInit(){if(SOC.ready)return;if(!DBX||!UID){if(++SOC.tries<60)setTimeout(socInit,1500);return}SOC.ready=1;GS();SAVE.myIds=Array.isArray(SAVE.myIds)?SAVE.myIds.filter(okId):[];const olds=SAVE.myIds.filter(x=>x!==UID);if(!SAVE.myIds.includes(UID)){SAVE.myIds.push(UID);store()}SOC.code=fcode(SAVE.myIds[0]||UID);socPush(1);socMove(olds);
  setInterval(()=>{try{if(document.visibilityState!='hidden')socPush(1)}catch(e){}},180000);
  try{let pq=DBX.collection('prof');try{pq=pq.orderBy('t','desc').limit(40)}catch(e){}pq.onSnapshot(s=>{const P=Object.assign({},SOC.prof);(s.docs||[]).forEach(d=>{const v=d.data();if(v&&typeof v=='object')P[d.id]=v});SOC.prof=P;if(['soc','frv'].includes(mode)&&!ON)draw()},()=>{})}catch(e){}frFetch()
  try{DBX.collection('inv/'+UID+'/m').onSnapshot(s=>{SOC.inbox=(s.docs||[]).map(d=>Object.assign({},d.data(),{id:d.id})).filter(x=>x&&(x.k=='inv'||x.k=='fr')&&okId(x.from)&&Date.now()-(+x.t||0)<3*864e5).sort((a,b)=>b.t-a.t);socBanner();if(['soc','menu'].includes(mode))draw()},()=>{})}catch(e){}}
@@ -5113,8 +5114,8 @@ async function invAcc(i){const m=SOC.inbox[i];if(!m)return;socDel(m);GS();
 async function frAdd(id0){GS();if(!DBX||!UID){SOC.msg='로그인한 상태로 열어야 친구 기능을 쓸 수 있어요';return draw()}
  let id=id0,p=id0?SOC.prof[id0]:null;
  if(!id){const v=(($('frq')||{}).value||'').replace(/[^0-9]/g,'');if(v.length!=8){SOC.msg='친구 코드는 숫자 8자리예요 (예: 1234-5678)';return draw()}const code=v.slice(0,4)+'-'+v.slice(4);if(code==SOC.code){SOC.msg='내 코드예요 😄';return draw()}
-  id=Object.keys(SOC.prof).find(x=>SOC.prof[x]&&SOC.prof[x].code==code);
-  if(!id){try{const s=await DBX.collection('prof').where('code','==',code).get();const d=(s.docs||[]).find(x=>{const v=x.data();return v&&v.code==code});if(d){id=d.id;p=d.data();SOC.prof[id]=p}}catch(e){}}
+  id=Object.keys(SOC.prof).find(x=>SOC.prof[x]&&SOC.prof[x].code==code&&!SOC.prof[x].moved);
+  if(!id){try{const s=await DBX.collection('prof').where('code','==',code).get();const d=(s.docs||[]).find(x=>{const v=x.data();return v&&v.code==code&&!v.moved});if(d){id=d.id;p=d.data();SOC.prof[id]=p}}catch(e){}}
   if(!id){SOC.msg='그 코드의 플레이어를 찾지 못했어요 (상대가 이 게임에 한 번 이상 접속해야 해요)';return draw()}p=SOC.prof[id]}
  if(!okId(id))return;SAVE.fr=SAVE.fr||[];if(!SAVE.fr.includes(id))SAVE.fr.push(id);SAVE.frx=(SAVE.frx||[]).filter(x=>x!==id);store();
  SOC.msg='✅ '+((p&&p.nick)||'친구')+' 님을 친구로 추가했어요';try{await socSend(id,{k:'fr'})}catch(e){}draw()}
@@ -5131,7 +5132,7 @@ function frCard(id,i,fr){const p=SOC.prof[id]||{},sh=(Array.isArray(p.sh)?p.sh:[
 function frOpen(i){SOC.view=SOC.lst[i];SOC.sel=0;go('frv')}
 function socScreen(){const T=$('top'),O=$('bot');$('board').hidden=1;T.innerHTML=hud2('👥 친구');GS();
  if(!DBX||!UID){O.innerHTML=`<div class="box">친구 기능은 온라인 서버에 연결되면 쓸 수 있어요.<br><small>잠시 뒤 다시 열어 보세요 — 연결 중일 수 있어요.</small></div>`;return}
- SOC.lst=frList();const me=UID;SOC.oth=Object.keys(SOC.prof).filter(id=>id!==me&&!SOC.lst.includes(id)&&okId(id)&&SOC.prof[id]&&SOC.prof[id].code).sort((a,b)=>(+SOC.prof[b].t||0)-(+SOC.prof[a].t||0)).slice(0,12);
+ SOC.lst=frList();const me=UID;SOC.oth=Object.keys(SOC.prof).filter(id=>id!==me&&!(SAVE.myIds||[]).includes(id)&&!SOC.prof[id].moved&&!SOC.lst.includes(id)&&okId(id)&&SOC.prof[id]&&SOC.prof[id].code).sort((a,b)=>(+SOC.prof[b].t||0)-(+SOC.prof[a].t||0)).slice(0,12);
  const inb=SOC.inbox.map((m,i)=>`<div class="inbr"><i>${m.k=='inv'?(m.co?'🤝':'⚔'):'👋'}</i><span><b>${fEsc(String(m.fn||'누군가'))}</b> ${m.k=='inv'?`님이 ${m.co?'협동':'1:1 대전'}에 초대했어요 <small>방 ${fEsc(String(m.room||''))}</small>`:'님이 나를 친구로 추가했어요'}<small>${socAgo(m.t)}</small></span>${m.k=='inv'?(Date.now()-m.t<10*60000?`<button class="pri" onclick="invAcc(${i})">참가</button>`:'<small>만료</small>'):(SOC.lst.includes(m.from)?'':`<button class="pri" onclick="invAcc(${i})">나도 추가</button>`)}<button onclick="socDel(SOC.inbox[${i}]);draw()">✕</button></div>`).join('');
  O.innerHTML=`<div class="box soc-me"><div class="soc-mh"><span class="lg-mk">MS</span><span><small>내 친구 코드</small><b class="fcd">${SOC.code}</b></span><button onclick="codeCopy()">📋 복사</button></div>
  <div class="row"><input id="nkq" maxlength="12" value="${fEsc(nick())}" placeholder="닉네임" style="flex:1"><button onclick="nickSave()">닉네임 저장</button></div><small>친구에게 이 코드를 알려 주면 서로 추가할 수 있어요 · 진열장 기체가 친구에게 보여요</small></div>
@@ -5179,6 +5180,12 @@ body.lob #invb,body.lobn #invb{bottom:calc(92px + env(safe-area-inset-bottom,0px
 var FRF={};async function frFetch(){try{if(!DBX||!UID)return;const ids=(SAVE.fr||[]).filter(id=>okId(id)&&(!FRF[id]||Date.now()-FRF[id]>90000)).slice(0,30);if(!ids.length)return;let ch=0;
  await Promise.all(ids.map(async id=>{FRF[id]=Date.now();try{const s=await DBX.doc('prof/'+id).get();if(s&&s.exists){const v=s.data();if(v&&typeof v=='object'){SOC.prof[id]=v;ch=1}}}catch(e){}}));if(ch&&['soc','frv'].includes(mode)&&!ON)draw()}catch(e){}}
 const drFR=draw;draw=function(){const r=drFR.apply(this,arguments);try{if(mode=='soc'||mode=='frv')frFetch()}catch(e){}return r};
+
+/* 계정이 바뀌었을 때(브라우저 로그인 초기화 등): 예전 프로필에 이사 표시를 남기고, 친구 쪽에서는 자동으로 새 계정으로 바꿔요 */
+async function socMove(olds){try{for(const o of (olds||[]).slice(-5)){try{await DBX.doc('prof/'+o).set({moved:UID,code:SOC.code,nick:String(nick()).slice(0,16),t:Date.now()})}catch(e){}}}catch(e){}}
+function socFixMoved(){try{GS();let ch=0;const F=SAVE.fr||[];F.forEach((id,i)=>{const p=SOC.prof[id];if(p&&typeof p.moved=='string'&&okId(p.moved)&&p.moved!==UID){F[i]=p.moved;ch=1}});if(ch){SAVE.fr=[...new Set(F)];store()}}catch(e){}}
+const drFM=draw;draw=function(){const r=drFM.apply(this,arguments);try{if(mode=='soc'||mode=='frv')socFixMoved()}catch(e){}return r};
+const mgMY=mergeSave;mergeSave=function(v){mgMY.apply(this,arguments);try{if(v&&Array.isArray(v.myIds)){const a=[...(SAVE.myIds||[])];v.myIds.forEach(x=>{if(okId(x)&&!a.includes(x))a.unshift(x)});SAVE.myIds=a}}catch(e){}};
 
 /* ===== 진행도 초기화 보상 (1회): 💠10,000 · 10연 뽑기권 1장 · 🧩 부품 조각 10개 ===== */
 const COMPN='comp1';
