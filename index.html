@@ -5720,7 +5720,7 @@ const SPL={
  far:['장거리 정밀','4칸 이상 떨어진 적에게 위력 +{20}%'],
  close:['근접 격투','붙어 있는 적에게 위력 +{20}%'],
  jam:['전파 교란','맞힌 적의 다음 공격 위력 -{20}%']};
-const SPRV={N:.6,R:.75,SR:.9,SSR:1,UR:1.15,EX:1.3};
+const SPAL=5;const SPRV={N:.6,R:.75,SR:.9,SSR:1,UR:1.15,EX:1.3};
 /* 이름 붙은 기체 고유 특수 패시브: [기본 효과, 각성 효과, 기본 이름, 각성 이름] */
 const SPH={
  'RX-78-2 건담':['first','ultup','하얀 악마','라스트 슈팅'],'샤아 전용 자쿠 II':['charge','sense','통상의 3배 속도','붉은 혜성의 직감'],'자쿠 II':['pack','resolve','지온 양산기 편대','지온의 긍지'],'짐':['pack','lead','물량 작전','연방의 물량'],
@@ -5767,7 +5767,7 @@ function spxOf(k){if(SPXC[k])return SPXC[k];const d=U[k];if(!d||String(k)[0]=='_
  return SPXC[k]=o}
 const spDesc=(e,v)=>SPL[e]?SPL[e][1].replace(/\{(\d+)\}/g,(_,x)=>Math.round(+x*v)):'';
 function spV(u){if(!u||!U[u.k])return 0;let v=SPRV[RAR[u.k]]||.8;const b=u.bkn||0;v*=b>=5?1.5:b>=3?1.25:1;try{if(u.side==1&&PVE())v*=.7}catch(e){}return v}
-function spEff(u){const o=u&&spxOf(u.k);if(!o)return[];const v=spV(u),L=[[o.e,v*(u.spDbl===S.turn?2:1)]];if(u.xp)L.push([o.a,v*(u.spDbl2===S.turn?2:1)]);return L}
+function spEff(u){const o=u&&spxOf(u.k);if(!o)return[];const v=spV(u),L=[[o.e,v*(S&&u.spDbl===S.turn?2:1)]];if((u.bkn||0)>=SPAL)L.push([o.a,v*(S&&u.spDbl2===S.turn?2:1)]);return L}
 const spHas=(u,e)=>spEff(u).find(x=>x[0]==e);
 const spAdj=(u,s)=>alive(s).filter(a=>a!==u&&!a.drn&&dist(a,u)==1);
 function spMul(u,t,ult){if(!u||!t||!S||!S.u||u.side==t.side)return 1;let m=1;try{
@@ -5804,9 +5804,9 @@ const castSP=cast;cast=function(u,k){const ok=castSP.apply(this,arguments);try{i
 (()=>{try{for(const k in U){if(k[0]=='_')continue;const o=spxOf(k);if(!o)continue;const c1=C[U[k].card],c2=C[k+'c2'];
  if(c1&&!c1.spd){c1.spd=1;c1.d=(c1.d||'')+' · ✦ 공명: 이번 턴 「'+o.n+'」 2배'}if(c2&&!c2.spd){c2.spd=1;c2.d=(c2.d||'')+' · ✦ 해방: 이번 턴 「'+o.an+'」 2배 · HP 10% 회복'}}}catch(e){console.error(e)}})();
 /* 상세 화면 */
-const detSP=detHTML;detHTML=function(k,u){let h=detSP.apply(this,arguments);try{const o=spxOf(k);if(!o||h.indexOf('<h4>패시브</h4>')<0)return h;const v=u?spV(u):(SPRV[RAR[k]]||.8)*((BKL(k)>=5)?1.5:BKL(k)>=3?1.25:1),s=u?(u.bkn||0):BKL(k),xl=XPL(k),on=u?u.xp:s>=xl;
+const detSP=detHTML;detHTML=function(k,u){let h=detSP.apply(this,arguments);try{const o=spxOf(k);if(!o||h.indexOf('<h4>패시브</h4>')<0)return h;const v=u?spV(u):(SPRV[RAR[k]]||.8)*((BKL(k)>=5)?1.5:BKL(k)>=3?1.25:1),s=u?(u.bkn||0):BKL(k),xl=SPAL,on=s>=xl;
  h=h.replace('<h4>패시브</h4>','<h4>패시브</h4><div class="dr"><span>✦ '+fEsc(o.n)+'</span><b>'+spDesc(o.e,v)+'</b></div><div class="dr"><span>'+(on?'🌟 ':'🔒 ')+'각성 · '+fEsc(o.an)+'</span><b>'+spDesc(o.a,v)+(on?'':' (돌파 ★'+xl+' 해금)')+'</b></div>')}catch(e){}return h};
-try{if(typeof GLOS!='undefined')GLOS.push(['✦ 특수 패시브',[['특수 패시브','모든 기체가 원작 행적·기체 능력에서 온 조건부 효과를 하나씩 가져요. 등급이 높을수록, 돌파 ★3·★5에서 더 강해져요'],['각성 효과','돌파로 각성하면 두 번째 특수 효과가 열려요 (SSR ★3 · UR/EX ★2 · 그 밖의 등급 ★5)'],['전용 카드 공명','전용 카드를 쓰면 그 턴 특수 패시브가 2배, 돌파 카드를 쓰면 각성 효과가 2배 + HP 10% 회복']]])}catch(e){}
+try{if(typeof GLOS!='undefined')GLOS.push(['✦ 특수 패시브',[['특수 패시브','모든 기체가 원작 행적·기체 능력에서 온 조건부 효과를 하나씩 가져요. 등급이 높을수록, 돌파 ★3·★5에서 더 강해져요'],['각성 효과','돌파 ★5(최대)까지 올리면 두 번째 특수 효과가 열려요. 능력치 각성 패시브는 지금처럼 SSR ★3 · UR/EX ★2에서 먼저 열려요'],['전용 카드 공명','전용 카드를 쓰면 그 턴 특수 패시브가 2배, 돌파 카드를 쓰면 각성 효과가 2배 + HP 10% 회복']]])}catch(e){}
 
 
 /* ===== Firebase 판 전용 화면 보강 ===== */
