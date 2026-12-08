@@ -2569,7 +2569,7 @@ else if(r=='chain'){const dn=new Set(T),ex=[];T.forEach(t=>E.filter(e=>!dn.has(e
 else if(r=='finish'){}
 else if(r=='form'){if(u.hp>0&&u.side==0){u.moved=0;u.mv2=(u.mv2||0)+3;u.ev2=Math.max(u.ev2||0,1);log(nm+'다시 이동 가능')}}
 check();draw()}
-ult=async function(u,t){if(S&&S.ch&&S.ch.nu&&u.side==0){log('🚫 이 도전에서는 필살기를 쓸 수 없어요');draw();return}const rr=u.boss?null:ULRU(u),hp0=new Map(S.u.map(x=>[x,x.hp]));
+ult=async function(u,t){if(S&&S.ch&&S.ch.nu&&u.side==0){log('🚫 이 도전에서는 필살기를 쓸 수 없어요');draw();return}const rr=u.boss?null:ULR(u.k),hp0=new Map(S.u.map(x=>[x,x.hp]));
 const ul=U[u.k].ult;if(!u.side)stat('ult');const PB=S.busy;S.busy=1;u.sp=0;u.acted=u.moved=1;if(!u.side)sel=u;uM=0;log(`★ ${U[u.k].n} 필살기 ${ul[0]}`);draw();await cutin(u,ul);
 const ts=ul[1]=='s'?[t]:foes(u).filter(e=>dist(u,e)<=ul[3]);u.ulc=(u.ulc||0)+1;
 for(const e of ts){if(!e)continue;let d=RDU(u,e,Math.max(3,Math.round(ul[4]*(ul[1]=='s'?.85:.75))+u.buff+(u.ba||0)+(u.la||0)+(PX(u).ult||0)+(u.ku||0)+(u.ka||0)+LOW(u)-Math.floor(U[e.k].def/2)));if(rr=='finish'&&e.hp>=U[e.k].hp*.5){d=Math.round(d*1.4);log('💥 강타! 체력이 넉넉한 '+U[e.k].n+'에게 추가 피해')}const hp0e=e.hp,hp1=Math.max(0,hp0e-d);try{await scene({u,t:e,w:[ul[0],0,0,0,0,ul[5],ul[6],null,ul[8]],ult:1,d,hp0:hp0e,hp1,perf:1})}catch(er){console.error(er);$('bs').hidden=1}hit(e,d);u.dd=(u.dd||0)+d;if(e.hp<=0)u.kc=(u.kc||0)+1;draw()}
@@ -5747,7 +5747,7 @@ const SPH={
  '랜슬롯':['sense','charge','블레이즈 루미나스','살아라 기어스'],'랜슬롯 알비온':['charge','sense','에너지 윙','살아라 기어스'],'홍련 특파형':['close','splash','복사파동','휘파 염절'],
  'VF-1 발키리':['charge','pack','가변 기동','이타노 서커스'],'VF-25 메사이어':['charge','mark','가변 기동','이타노 서커스'],'VF-31 지크프리드':['lead','charge','노래의 힘','델타 소대'],
  '옵티머스 프라임':['lead','resolve','오토봇 총사령관','리더십 매트릭스'],'메가트론':['giant','berserk','디셉티콘 파괴대제','퓨전 캐논'],
- '유비 건담':['lead','guardian','인덕의 군주','도원결의'],'관우 건담':['combo','counter','청룡언월도','무신'],'장비 건담':['berserk','counter','장판교의 일갈','장팔사모'],'조운 건담':['lone','charge','일기당천','장판파 돌파'],
+ '유비 건담':['lead','guardian','인덕의 군주','도원결의'],'상열제 유비 건담':['lead','resolve','상열제의 인덕','천옥개 창룡'],'초선 큐베레이':['jam','mark','경국지색','연환계'],'조비 건담':['ace','lead','위의 후계자','조위 건국'],'마초 블루 데스티니':['charge','berserk','금마초','EXAM 폭주'],'강유 건담 F91':['sense','charge','질량 잔상','북벌의 계승'],'관우 건담':['combo','counter','청룡언월도','무신'],'장비 건담':['berserk','counter','장판교의 일갈','장팔사모'],'조운 건담':['lone','charge','일기당천','장판파 돌파'],
  '조조 건담':['mark','lead','난세의 간웅','위의 패업'],'여포 톨기스':['charge','berserk','천하무쌍','방천화극'],'손권 건담':['guardian','lead','강동의 맹주','적벽의 불'],
  '키카이오':['ultup','combo','파이널 어택','키카이 소드'],'딕센':['far','mark','픽서 캐논','A-새틀라이트'],'이데온':['ultup','awaken','이데온 건','이데의 의지'],'건버스터':['resolve','ultup','근성과 노력','버스터 빔'],
  'ν 건담 에테르':['sense','barrier','에테르 감응','에테르 필드'],'윙 제로 아포칼립스':['far','ultup','아포칼립스 버스터','종말 시스템'],'바르바토스 펜리르':['berserk','close','늑대왕','펜리르 클로'],'사자비 노바':['mark','splash','노바 판넬','확산 메가 입자포'],
@@ -5767,8 +5767,10 @@ function spxOf(k){if(SPXC[k])return SPXC[k];const d=U[k];if(!d||String(k)[0]=='_
  return SPXC[k]=o}
 const spDesc=(e,v)=>SPL[e]?SPL[e][1].replace(/\{(\d+)\}/g,(_,x)=>Math.round(+x*v)):'';
 function spV(u){if(!u||!U[u.k])return 0;let v=SPRV[RAR[u.k]]||.8;const b=u.bkn||0;v*=b>=5?1.5:b>=3?1.25:1;try{if(u.side==1&&PVE())v*=.7}catch(e){}return v}
-function spEff(u){const o=u&&spxOf(u.k);if(!o)return[];const v=spV(u),L=[[o.e,v*(S&&u.spDbl===S.turn?2:1)]];if((u.bkn||0)>=spAL(u.k))L.push([o.a,v*(S&&u.spDbl2===S.turn?2:1)]);return L}
+const spHi=k=>['SSR','UR','EX'].includes(RAR[k]);
+function spEff(u){const o=u&&spxOf(u.k);if(!o||!spHi(u.k)||!u.spOn)return[];const v=spV(u),L=[[o.e,v*(S&&u.spDbl===S.turn?2:1)]];if((u.bkn||0)>=spAL(u.k))L.push([o.a,v*(S&&u.spDbl2===S.turn?2:1)]);return L}
 const spHas=(u,e)=>spEff(u).find(x=>x[0]==e);
+function spUnlock(u,why){try{if(!u||u.spOn||u.hp<=0||!spHi(u.k)||String(u.k)[0]=='_')return;const o=spxOf(u.k);if(!o)return;u.spOn=1;log('◆ '+U[u.k].n+' 「'+o.n+'」 해금! ('+why+')');try{const e=uel(u);if(e)fl(e,'◆ 해금','g')}catch(e){}}catch(e){}}
 const spAdj=(u,s)=>alive(s).filter(a=>a!==u&&!a.drn&&dist(a,u)==1);
 function spMul(u,t,ult){if(!u||!t||!S||!S.u||u.side==t.side)return 1;let m=1;try{
  for(const[e,v]of spEff(u)){let b=0;switch(e){
@@ -5786,7 +5788,7 @@ const RDMsp=RDM;RDM=function(u,w,t,d){const x=RDMsp(u,w,t,d);try{if(S&&S.u&&!FPO
 const RDUsp=RDU;RDU=function(u,t,d){const x=RDUsp(u,t,d);try{if(S&&S.u){const m=spMul(u,t,true);if(m!=1)return Math.max(1,Math.round(x*m))}}catch(e){}return x};
 const spHeal=(u,n)=>{if(!u||u.hp<=0)return 0;const a=Math.min(U[u.k].hp-u.hp,Math.max(0,Math.round(n)));if(a>0){u.hp+=a;try{const e=uel(u);if(e)fl(e,'+'+a,'g')}catch(e){}}return a};
 ATKH.push((u,w,t,h0)=>{try{if(!u||!t||!S||!S.u)return;if(u.side==t.side)return;const dealt=Math.max(0,h0-Math.max(0,t.hp)),idx=S.u.indexOf(t);
- if(dealt>0){t.spBu=1;t.spSu=1}u.spF=1;u.spR=0;if(u.spCt===idx)u.spCn=(u.spCn||0)+1;else{u.spCt=idx;u.spCn=1}if(u.spJ!=null&&u.spJ>=S.turn)u.spJ=-1;
+ if(t.hp<=0&&h0>0)spUnlock(u,'적 격파');if(dealt>0){t.spBu=1;t.spSu=1}u.spF=1;u.spR=0;if(u.spCt===idx)u.spCn=(u.spCn||0)+1;else{u.spCt=idx;u.spCn=1}if(u.spJ!=null&&u.spJ>=S.turn)u.spJ=-1;
  for(const[e,v]of spEff(u)){
   if(e=='drain'&&dealt>0){const a=spHeal(u,dealt*.25*v);if(a)log('  ↳ '+U[u.k].n+' 흡수 +'+a)}
   if(e=='killheal'&&t.hp<=0&&h0>0){const a=spHeal(u,U[u.k].hp*.2*v);if(a)log('  ↳ '+U[u.k].n+' 전장 수복 +'+a)}
@@ -5795,22 +5797,19 @@ ATKH.push((u,w,t,h0)=>{try{if(!u||!t||!S||!S.u)return;if(u.side==t.side)return;c
   if(e=='jam'&&dealt>0&&t.hp>0){t.spJ=S.turn+1;t.spJv=v}
   if(e=='splash'&&dealt>0){alive(t.side).filter(x=>x!==t&&dist(x,t)==1).slice(0,3).forEach(x=>{const d=Math.max(1,Math.round(dealt*.2*v));hit(x,d)})}}
  if(t.hp>0&&dist(u,t)==1){const c=spHas(t,'counter');if(c&&u.hp>0){const d=Math.max(1,Math.ceil(U[t.k].hp*.12*c[1]));hit(u,d);log('  ↳ '+U[t.k].n+' 반격! '+U[u.k].n+' -'+d)}}}catch(e){console.error(e)}});
-const hitSP=hit;hit=function(t,a){const was=t?t.hp:0,r=hitSP.apply(this,arguments);try{if(t&&S&&S.u&&a>0&&was>0){t.spR=1;
+const hitSP=hit;hit=function(t,a){const was=t?t.hp:0,r=hitSP.apply(this,arguments);try{if(t&&S&&S.u&&a>0&&was>0){t.spR=1;if(t.hp>0&&t.hp*2<=U[t.k].hp)spUnlock(t,'HP 50% 이하');
  if(t.hp>0&&!t.spAw&&t.hp*2<=U[t.k].hp){const x=spHas(t,'awaken');if(x){t.spAw=1;const h=spHeal(t,U[t.k].hp*.2*x[1]);log('🌟 '+U[t.k].n+' 위기 각성! HP +'+h)}}
  if(t.hp<=0&&!t.drn&&!U[t.k].weak)alive(t.side).forEach(a=>{if(spHas(a,'resolve')&&(a.spRs||0)<2)a.spRs=(a.spRs||0)+1})}}catch(e){}return r};
-const peSP=phaseEnd;phaseEnd=function(us){try{(us||[]).forEach(u=>{if(!u||u.hp<=0||u.drn)return;const x=spHas(u,'regen');if(x){const a=spHeal(u,U[u.k].hp*.08*x[1]);if(a)log('  ↳ '+U[u.k].n+' 자기 수복 +'+a)}u.spBu=0;u.spSu=0})}catch(e){}return peSP.apply(this,arguments)};
+const peSP=phaseEnd;phaseEnd=function(us){try{(us||[]).forEach(u=>{if(!u||u.hp<=0||u.drn)return;if((u.mor||100)>=130)spUnlock(u,'기력 130');const x=spHas(u,'regen');if(x){const a=spHeal(u,U[u.k].hp*.08*x[1]);if(a)log('  ↳ '+U[u.k].n+' 자기 수복 +'+a)}u.spBu=0;u.spSu=0})}catch(e){}return peSP.apply(this,arguments)};
 /* 전용 카드 공명 */
-const castSP=cast;cast=function(u,k){const ok=castSP.apply(this,arguments);try{if(ok&&u&&C[k]&&C[k].ex&&S){const o=spxOf(u.k);if(o){if(C[k].ex==2){u.spDbl2=S.turn;const a=spHeal(u,U[u.k].hp*.1);log('◆ '+o.an+' 해방 — 이번 턴 각성 효과 2배'+(a?' · HP +'+a:''))}else{u.spDbl=S.turn;log('◆ '+o.n+' 공명 — 이번 턴 특수 패시브 2배')}}}}catch(e){}return ok};
-(()=>{try{for(const k in U){if(k[0]=='_')continue;const o=spxOf(k);if(!o)continue;const c1=C[U[k].card],c2=C[k+'c2'];
- if(c1&&!c1.spd){c1.spd=1;c1.d=(c1.d||'')+' · ◆ 공명: 이번 턴 「'+o.n+'」 2배'}if(c2&&!c2.spd){c2.spd=1;c2.d=(c2.d||'')+' · ◆ 해방: 이번 턴 「'+o.an+'」 2배 · HP 10% 회복'}}}catch(e){console.error(e)}})();
+const castSP=cast;cast=function(u,k){const ok=castSP.apply(this,arguments);try{if(ok&&u&&C[k]&&C[k].ex&&S&&spHi(u.k)){const o=spxOf(u.k);if(o){spUnlock(u,'전용 카드');if(C[k].ex==2){u.spDbl2=S.turn;const a=spHeal(u,U[u.k].hp*.1);log('◆ '+o.an+' 해방 — 이번 턴 각성 효과 2배'+(a?' · HP +'+a:''))}else{u.spDbl=S.turn;log('◆ '+o.n+' 공명 — 이번 턴 특수 패시브 2배')}}}}catch(e){}return ok};
+(()=>{try{for(const k in U){if(k[0]=='_'||!spHi(k))continue;const o=spxOf(k);if(!o)continue;const c1=C[U[k].card],c2=C[k+'c2'];
+ if(c1&&!c1.spd){c1.spd=1;c1.d=(c1.d||'')+' · ◆ 공명: 「'+o.n+'」 해금 + 이번 턴 2배'}if(c2&&!c2.spd){c2.spd=1;c2.d=(c2.d||'')+' · ◆ 해방: 이번 턴 「'+o.an+'」 2배 · HP 10% 회복'}}}catch(e){console.error(e)}})();
 /* 상세 화면 */
-const detSP=detHTML;detHTML=function(k,u){let h=detSP.apply(this,arguments);try{const o=spxOf(k);if(!o||h.indexOf('<h4>패시브</h4>')<0)return h;const v=u?spV(u):(SPRV[RAR[k]]||.8)*((BKL(k)>=5)?1.5:BKL(k)>=3?1.25:1),s=u?(u.bkn||0):BKL(k),xl=spAL(k),on=s>=xl;
- h=h.replace('<h4>패시브</h4>','<h4>패시브</h4><div class="dr"><span>◆ '+fEsc(o.n)+'</span><b>'+spDesc(o.e,v)+'</b></div>'+(xl<99?'<div class="dr"><span>'+(on?'🌟 ':'🔒 ')+'각성 · '+fEsc(o.an)+'</span><b>'+spDesc(o.a,v)+(on?'':' (돌파 ★'+xl+' 해금)')+'</b></div>':''))}catch(e){}return h};
-try{if(typeof GLOS!='undefined')GLOS.push(['◆ 특수 패시브',[['특수 패시브','모든 기체가 원작 행적·기체 능력에서 온 조건부 효과를 하나씩 가져요. 등급이 높을수록, 돌파 ★3·★5에서 더 강해져요'],['돌파 해금','SSR: ★3 능력치 각성 · ★4 두 번째 전용 카드 · ★5 각성 특수 효과 / UR·EX: ★2 · ★3 · ★4 (SR 이하는 없음)'],['✦ 필살기 추가 효과','SSR 이상만 · HP 50% 이하이거나 기력 130 이상일 때만 발동'],['전용 카드 공명','전용 카드를 쓰면 그 턴 특수 패시브가 2배, 돌파 카드를 쓰면 각성 효과가 2배 + HP 10% 회복']]])}catch(e){}
+const detSP=detHTML;detHTML=function(k,u){let h=detSP.apply(this,arguments);try{const o=spxOf(k);if(!o||!spHi(k)||h.indexOf('<h4>패시브</h4>')<0)return h;const v=u?spV(u):(SPRV[RAR[k]]||.8)*((BKL(k)>=5)?1.5:BKL(k)>=3?1.25:1),s=u?(u.bkn||0):BKL(k),xl=spAL(k),on=s>=xl;
+ h=h.replace('<h4>패시브</h4>','<h4>패시브</h4><div class="dr"><span>'+(u&&u.spOn?'◆ ':'🔒◆ ')+fEsc(o.n)+'</span><b>'+spDesc(o.e,v)+(u&&u.spOn?' (해금됨)':' <i style="opacity:.8">— 해금: 기력 130 · HP 50% 이하 · 적 격파 · 전용 카드 사용 중 하나</i>')+'</b></div>'+(xl<99?'<div class="dr"><span>'+(on?'🌟 ':'🔒 ')+'각성 · '+fEsc(o.an)+'</span><b>'+spDesc(o.a,v)+(on?'':' (돌파 ★'+xl+' 해금)')+'</b></div>':''))}catch(e){}return h};
+try{if(typeof GLOS!='undefined')GLOS.push(['◆ 특수 패시브',[['◆ 특수 패시브','SSR 이상 기체만 가진 원작 고유 능력이에요. 전투 중 기력 130 · HP 50% 이하 · 적 격파 · 전용 카드 사용 중 하나가 일어나면 해금되어 그 전투 끝까지 발동해요. 돌파 ★3·★5에서 더 강해져요'],['돌파 해금','SSR: ★3 능력치 각성 · ★4 두 번째 전용 카드 · ★5 각성 특수 효과 / UR·EX: ★2 · ★3 · ★4 (SR 이하는 없음)'],['전용 카드 공명','전용 카드를 쓰면 그 턴 특수 패시브가 2배, 돌파 카드를 쓰면 각성 효과가 2배 + HP 10% 회복']]])}catch(e){}
 
-/* ✦ 필살기 추가 효과: SSR 이상 · 특수한 상황(HP 50% 이하 또는 기력 130 이상)에서만 */
-function ULRU(u){try{if(!u||!['SSR','UR','EX'].includes(RAR[u.k]))return null;const r=ULR(u.k);if(!r)return null;return (u.hp*2<=U[u.k].hp||(u.mor||100)>=130)?r:null}catch(e){return null}}
-const detUL=detHTML;detHTML=function(k,u){let h=detUL.apply(this,arguments);try{if(!['SSR','UR','EX'].includes(RAR[k]))h=h.replace(/<br><small style="color:#fbbf24">✦ 추가 효과[^<]*<\/small>/,'');else h=h.replace(/(<small style="color:#fbbf24">✦ 추가 효과[^<]*)<\/small>/,'$1 <i style="opacity:.8">(HP 50% 이하 또는 기력 130 이상일 때만)</i></small>')}catch(e){}return h};
 
 
 /* ===== Firebase 판 전용 화면 보강 ===== */
