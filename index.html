@@ -5752,6 +5752,250 @@ const SPH={
  '키카이오':['ultup','combo','파이널 어택','키카이 소드'],'딕센':['far','mark','픽서 캐논','A-새틀라이트'],'이데온':['ultup','awaken','이데온 건','이데의 의지'],'건버스터':['resolve','ultup','근성과 노력','버스터 빔'],
  'ν 건담 에테르':['sense','barrier','에테르 감응','에테르 필드'],'윙 제로 아포칼립스':['far','ultup','아포칼립스 버스터','종말 시스템'],'바르바토스 펜리르':['berserk','close','늑대왕','펜리르 클로'],'사자비 노바':['mark','splash','노바 판넬','확산 메가 입자포'],
  '건담 프로메테우스':['awaken','ultup','불을 훔친 자','최후의 불꽃']};
+/* SSR 이상 전 기체 고유 표: 이름|기본 효과|각성 효과|패시브 이름|각성 이름|활성 조건|조건 이름 */
+const SPT=`윙 건담 제로|far|sense|트윈 버스터 라이플|제로 시스템|ult|트윈 버스터 발사
+유니콘 건담|awaken|sense|NT-D|사이코 필드|nt|사이코뮤 감지
+ν 건담|sense|barrier|아무로의 직감|핀 판넬 배리어|evade2|뉴타입의 회피
+샤아 전용 겔구그|charge|first|붉은 혜성의 겔구그|솔로몬 강하|dash|고속 기동
+디 오|counter|lead|시로코의 손|천재의 계략|guard|부하가 공격받음
+ZZ 건담|splash|ultup|하이 메가 캐논|더블 빔 라이플|hp50|쥬도의 근성
+퀸 맨사|mark|barrier|판넬 포격|거대 MA|round3|하만의 진두지휘
+GP02A 사이살리스|ultup|lone|아토믹 바주카|솔로몬의 악몽|still2|핵 발사 준비
+GP03 덴드로비움|splash|barrier|무기 컨테이너|I 필드 제너레이터|surround|포위망 돌파
+사자비|mark|lead|판넬 포위|네오 지온 총수|nt|뉴타입 감응
+Hi-ν 건담|mark|sense|핀 판넬 포화|뉴타입의 정점|hits4|판넬 연속 명중
+밴시 노른|berserk|sense|NT-D 폭주|검은 사자|nt|사이코뮤 감지
+시난주|charge|sense|붉은 혜성의 재래|사이코 프레임 공명|ace|에이스와 교전
+톨기스|charge|first|살인적 가속|라이트닝 백작|dash|최고속 돌입
+윙 제로 EW|far|sense|롤링 버스터|천사의 날개|ult|트윈 버스터 발사
+더블오 건담|awaken|combo|트윈 드라이브|트랜스암|round3|트윈 드라이브 동조
+더블오 라이저|awaken|ultup|트랜스암 버스트|라이저 소드|hp50|트랜스암 기동
+더블오 퀀터|sense|guardian|양자화|대화의 의지|evade2|양자 순간이동
+프로비던스 건담|mark|far|드라군 포위|공간 인식 능력|nt|뉴타입 감응
+스트라이크 프리덤 건담|splash|sense|풀 버스트|SEED 발현|allyKO|키라의 분노
+데스티니 건담|charge|sense|광의 날개 잔상|SEED 발현|melee3|아론다이트 연격
+레전드 건담|mark|far|드라군 포위|레전드의 계승|nt|공간 인식
+건담 바르바토스 루푸스|berserk|drain|아뢰야식 리미터 해제|늑대의 사냥|hp50|아뢰야식 개방
+건담 바르바토스 루푸스 렉스|berserk|drain|아뢰야식 완전 해방|악마의 왕|giantHit|모빌 아머 사냥
+건담 에어리얼 (개수형)|mark|sense|건 비트 포위|퍼멧 스코어|hits4|비트 연속 명중
+다릴발데|counter|guardian|이니셔티브 장갑|구엘의 각오|beamed|빔 공격 견딤
+건담 캘리번|ultup|sense|퍼멧 스코어 8|데이터 스톰|hp30|스코어 한계 돌파
+갓 건담|combo|awaken|갓 핑거|하이퍼 명경지수|melee3|격투 연속
+샤이닝 건담|berserk|awaken|샤이닝 핑거|명경지수|hp50|분노의 슈퍼 모드
+마스터 건담|counter|combo|동방불패|석파천경권|surround|포위당한 무술가
+데빌 건담|regen|drain|DG 세포 자기 재생|자기 진화|dmg30|세포 재생 가속
+건담 X 디바이더|stand|far|하모니카 캐논|디바이더 전개|still2|포격 자세
+건담 더블 X|far|ultup|트윈 새틀라이트 캐논|플래시 시스템|still2|마이크로웨이브 수신
+∀ 건담|regen|ultup|나노머신 수복|월광접|round3|흑역사 해방
+턴 X|drain|regen|분해의 손|월광접|melee3|분리 공격
+스타 빌드 스트라이크 건담|ultup|barrier|RG 시스템|어브소브 실드|beamed|빔 흡수
+G-셀프|ace|guardian|포톤 배터리|퍼펙트 팩|cards2|팩 환장
+G-셀프 퍼펙트 팩|guardian|ultup|퍼펙트 팩 전개|포톤 트랩|beamed|포톤 흡수
+내러티브 건담|lone|ace|C 장비 퍼지|사이코 캡처|ace|피닉스 추적
+시난주 스타인|first|sense|사이코 프레임 시험기|NT-D 대항|dash|고속 기동
+풀 아머 건담 (선더볼트)|splash|stand|풀 아머 화력|선더볼트 재즈|surround|사이코 자쿠와 난전
+사이코 건담|giant|barrier|사이코 건담 변형|사이코 필드|dmg30|강화인간 폭주
+인피니트 저스티스 건담|combo|sense|그리폰 빔 블레이드|SEED 발현|melee3|빔 블레이드 연격
+아스트레이 골드 프레임 천 미나|drain|lone|트리케로스 흡수|천의 마가노이 카이|hits4|게발트 연속 공격
+S 건담|lead|splash|ALICE 보조|빔 스마트 건|still2|정밀 사격 자세
+Ex-S 건담|splash|sense|리플렉터 인컴|ALICE 각성|hp30|ALICE 자율 기동
+나이팅게일|mark|barrier|판넬 포격|붉은 혜성의 최종기|nt|뉴타입 감응
+V2 건담|charge|sense|광의 날개|미노프스키 드라이브|dash|광의 날개 전개
+V2 어설트 버스터 건담|splash|barrier|어설트 버스터|메가 빔 실드|surround|포위 돌파
+건담 AGE-FX|mark|sense|C 판넬|FX 버스트|allyKO|키오의 결의
+Ξ 건담|charge|mark|미노프스키 크래프트|판넬 미사일|dash|대기권 고속 비행
+페넬로페|splash|barrier|오데우스 유닛|빔 배리어|round3|하사웨이의 결단
+건담 지쿠악스|sense|ultup|오메가 사이코뮤|제쿠아크스 각성|nt|사이코뮤 공명
+유니콘 건담 3호기 페넥스|first|sense|NT-D 가속|불사조의 날개|dash|무인 고속 기동
+풀 아머 유니콘 건담|splash|awaken|전탄 발사|NT-D|surround|포위망 속 전탄 발사
+디스트로이 건담|splash|barrier|츠볼프 일제 포격|양전자 리플렉터|still2|포격 모드 고정
+아카츠키 건담|barrier|guardian|야타노카가미|오오와시|beamed|빔 반사
+아스트레이 레드 프레임 개|close|combo|가베라 스트레이트|타이거 피어스|melee3|정크 길드의 칼솜씨
+엑시아 리페어 III|combo|awaken|세츠나의 유지|트랜스암|allyKO|동료를 위한 검
+더블오 건담 세븐소드|combo|close|세븐소드|GN 버스터 소드|melee3|일곱 자루 검
+리본즈 건담|mark|lead|이노베이드 지휘|GN 핀 판넬|kill1|열등종 처단
+건담 구시온 리베이크 풀시티|counter|guardian|시저 실드|아키히로의 방패|guard|동료가 공격받음
+건담 바르바토스 제5형태|close|berserk|태도 일섬|아뢰야식|melee3|근접 연격
+건담 바르바토스 제6형태|charge|berserk|활공 강습|아뢰야식|dash|강습 기동
+에반게리온 초호기|awaken|drain|폭주|사도 포식|hp30|엔트리 플러그 정지
+에반게리온 2호기|combo|berserk|2호기의 연격|비스트 모드|hp50|아스카의 자존심
+그레이트 마징가|ultup|counter|썬더 브레이크|전투 프로|kill1|전투 프로의 첫 격파
+그렌다이저|charge|splash|스페이서 합체|더블 하켄|dash|스페이서 비행
+마징카이저|berserk|ultup|마신 파워|파이널 카이저 블레이드|hp50|마신화
+겟타 드래곤|awaken|charge|겟타선 증폭|더블 토마호크|round3|겟타선 충전
+그렌라간|resolve|awaken|기합 나선력|형님의 유지|allyKO|형님의 죽음
+천원돌파 그렌라간|resolve|ultup|나선력 무한|천원돌파|hp30|나선의 각성
+건버스터|resolve|ultup|근성과 노력|버스터 빔|kill2|우주 괴수 섬멸
+랜슬롯|sense|charge|블레이즈 루미나스|살아라 기어스|hp50|살아라!
+랜슬롯 알비온|charge|sense|에너지 윙|살아라 기어스|dash|에너지 윙 가속
+홍련 특파형|close|splash|복사파동|휘파 염절|melee3|복사파동 연발
+VF-19 엑스칼리버|charge|first|폴드 부스터|사운드 에너지|dash|가변 고속 기동
+VF-25 메사이어|charge|mark|가변 기동|이타노 서커스|hits4|미사일 연속 명중
+VF-31 지크프리드|lead|charge|노래의 힘|델타 소대|round3|왈큐레 라이브
+이데온|ultup|awaken|이데온 건|이데의 의지|allyKO|이데 발동
+가오가이가|ultup|resolve|골디온 해머|용기 백배|giantHit|좀더 격파
+키카이오|ultup|combo|파이널 어택|키카이 소드|melee3|격투 콤보
+골디버스|giant|regen|최종 형태|암흑 재생|dmg30|분신 증식
+또봇 트라이탄|pack|guardian|트라이 합체|3인의 우정|guard|동료가 공격받음
+또봇 쿼트란|guardian|ultup|쿼트란 합체|기가 합체|allyKO|합체 결의
+또봇 델타트론|combo|charge|델타 합체|삼각 돌격|melee3|합체 연격
+쿄류진|close|resolve|쿄류진 합체|브레이브 피니시|kill1|브레이브 충전
+레이어스|close|awaken|불꽃의 마신|빛의 마신|melee3|히카루의 검
+셀레스|far|sense|바람의 마신|창공의 마신|still2|바람 모으기
+윈담|guardian|regen|물의 마신|치유의 물|guard|동료가 공격받음
+합체 레이어스|ultup|awaken|합체 레이어스|빛의 검|allyKO|세 마법기사의 결속
+파이어 제이데커|lead|resolve|브레이브 폴리스 지휘|마음을 가진 로봇|allyKO|동료의 위기
+슈퍼 빌드타이거|guardian|splash|빌드 팀 합체|슈퍼 빌드 캐논|guard|동료가 공격받음
+진 겟타 로보|awaken|ultup|겟타선 진화|스토너 선샤인|round3|겟타선 진화
+제네식 가오가이가|ultup|awaken|골디온 크러셔|제네식 오라|giantHit|원종 격파
+지옹|mark|far|올레인지 공격|사이코뮤 시스템|nt|뉴타입 감응
+노이에 질|mark|barrier|유선 클로|I 필드|beamed|I 필드 전개
+크로스본 건담 풀크로스|lone|close|해적의 기습|스크류 휩|surround|해적의 난전
+α 아질|mark|barrier|판넬 폭풍|퀘스의 증오|nt|뉴타입 감응
+건담 데스사이즈 헬|lone|berserk|하이퍼 재머|사신|kill1|사신의 낫
+더블오 퀀터 풀세이버|combo|close|GN 소드 V|풀세이버 일섬|melee3|GN 소드 연격
+마이티 스트라이크 프리덤 건담|splash|sense|플라우드 원격 공격|SEED 발현|allyKO|키라의 분노
+하슈마르|giant|regen|모빌 아머|플루마 증식|round3|플루마 생산
+고단나|close|resolve|단나의 근성|신혼 합체|hp50|고오의 근성
+고단나 트윈 드라이브 모드|ultup|guardian|트윈 드라이브|신혼 합체의 힘|guard|안나를 지킨다
+스카이 골드런|charge|first|하늘의 용자|스카이 슈트|dash|고속 비행
+그레이트 골드런|lead|ultup|황금의 용기|황금 대합체|allyKO|용자의 결의
+레온 카이저|counter|lone|사자왕|레온 미사일|beamed|사자의 분노
+레드바론|close|berserk|불굴의 메탈 파이터|바론 크러시|melee3|메탈 파이트
+샤이닝 (덴도)|charge|combo|GEAR 기동|샤이닝 킥|dash|GEAR 가속
+오우거|giant|counter|오우거 장갑|파괴 본능|dmg30|폭주
+레오팔돈|giant|ultup|마벨러 변형|소드 비전|giantHit|거대 괴수 격파
+헐크버스터|guardian|counter|헐크버스터 장갑|베로니카 투하|dmg30|장갑 교체
+울트론|regen|lead|분산 의식|울트론 군단|kill1|인류 말살 의지
+콤바트라 V|ultup|resolve|초전자 스핀|볼트 인|allyKO|5인의 합체
+다이탄 3|ultup|counter|다이탄 크래시|햇빛의 힘|kill1|반조의 일갈
+마징가 ZERO|awaken|regen|마신 ZERO|광자력 무한|hp30|마신화
+겟타 아크|awaken|berserk|겟타 엠페러의 그림자|겟타선 폭주|round3|겟타선 각성
+에반게리온 13호기|combo|mark|더블 엔트리|포스 임팩트|kill1|창의 회수
+건담 레기르스|mark|barrier|레기르스 비트|빔 배리어|nt|X 런더 감응
+라이징 프리덤 건담|charge|splash|라이징 기동|SEED 발현|dash|고속 변형
+이모탈 저스티스 건담|combo|sense|빔 브레이드 연격|SEED 발현|melee3|연속 참격
+라젠간|charge|first|하늘을 가르는 나선|요코의 동료|dash|나선 비행
+아크 그렌라간|guardian|resolve|대그렌단 합체|아크 나선력|allyKO|동료의 위기
+버스터 머신 7호|ultup|sense|노노의 각성|축퇴로 폭주|kill2|우주 괴수 섬멸
+조니 라이덴 전용 겔구그|charge|first|진홍의 번개|진홍의 귀재|ace|에이스와 교전
+아나벨 가토 전용 겔구그|close|resolve|솔로몬의 악몽|지온의 대의|melee3|빔 나기나타 연격
+풀 프론탈 전용 기라 줄루|mark|sense|실드 판넬|붉은 혜성의 재래|nt|뉴타입 감응
+사이코 자쿠 (다릴 전용)|far|stand|사이코 자쿠|리유저블 사이코 디바이스|still2|저격 대기
+ν 건담 HWS (아무로 전용)|guardian|sense|헤비 웨폰 시스템|핀 판넬 배리어|beamed|핀 판넬 배리어
+노이에 질 II (샤아 전용)|mark|barrier|유선 클로|I 필드|ace|숙적과 교전
+톨기스 III (젝스 전용)|charge|first|메가 캐논|라이트닝 백작|ace|숙적과 교전
+브레이브 (그라함 전용 지휘관형)|charge|lead|트랜스암 버스트|그라함 스페셜|ace|건담과 교전
+그레이즈 아인 (아인 전용)|berserk|counter|아뢰야식 실험체|복수의 칼날|allyKO|상관의 원수
+마리다 전용 크샤트리야|mark|guardian|크샤트리야 판넬|마스터를 지킨다|nt|뉴타입 감응
+퍼펙트 지옹|mark|ultup|올레인지 공격|완성형 지옹|nt|사이코뮤 완전 동조
+FA-ZZ 건담|splash|stand|풀 아머 일제 사격|하이 메가 캐논|still2|하이 메가 캐논 충전
+ν 건담 (액시즈 쇼크)|guardian|ultup|사이코 프레임 공진|액시즈 쇼크|allyKO|모두의 힘
+GP03 덴드로비움 (풀 웨폰)|splash|barrier|풀 웨폰 개방|메가 빔포|surround|함대 돌파
+윙 건담 제로 (제로 시스템 완전 동조)|sense|far|제로 시스템 완전 동조|롤링 버스터|evade2|미래 예측
+더블오 퀀터 (ELS 대화)|guardian|sense|ELS와의 대화|양자 순간이동|beamed|대화의 시작
+스트라이크 프리덤 건담 2식|splash|sense|디스라프 풀 버스트|SEED 발현|allyKO|지키기 위한 힘
+바르바토스 루푸스 렉스 (아뢰야식 해방)|berserk|drain|아뢰야식 완전 해방|악마의 왕|hp30|마지막 사투
+갓 건담 (하이퍼 명경지수)|combo|ultup|하이퍼 명경지수|석파 러브러브 천경권|melee3|격투 연속
+에반게리온 초호기 (각성)|awaken|drain|각성|가디언|hp30|레이를 구한다
+마징 엠페러 G|ultup|giant|마징 엠페러|광자력 신|giantHit|신을 넘어선 일격
+키카이오 (최종 각성)|ultup|combo|최종 각성|파이널 어택|hp50|최후의 각성
+레이어스 (빛의 마신)|ultup|guardian|빛의 마신|세피로의 기둥|allyKO|세피로를 지킨다
+파이어 제이데커 (빅토리)|lead|ultup|빅토리 제이데커|브레이브 폴리스|allyKO|동료의 위기
+고단나 (풀 트윈 드라이브)|ultup|guardian|풀 트윈 드라이브|신혼 합체 극대|guard|파트너를 지킨다
+그레이트 골드런 (황금 대합체)|lead|ultup|황금 대합체|황금 용자의 검|allyKO|용자의 결의
+울트론 프라임|regen|lead|울트론 프라임|무한 군단|kill2|인류 말살
+건담 캘리번 (퍼멧 스코어 8)|ultup|sense|퍼멧 스코어 8|데이터 스톰|hp30|스코어 한계 돌파
+건담 더블 X (풀 차지)|far|ultup|트윈 새틀라이트 캐논 풀 차지|플래시 시스템|still2|마이크로웨이브 수신
+스타 빌드 스트라이크 (RG 시스템)|ultup|barrier|RG 시스템 풀 드라이브|어브소브 실드|beamed|빔 흡수
+G-셀프 (퍼펙트 팩 풀 버스트)|ultup|guardian|퍼펙트 팩 풀 버스트|포톤 트랩|cards2|팩 환장
+Ex-S 건담 (ALICE 각성)|sense|splash|ALICE 각성|빔 스마트 건|hp30|ALICE 자율 기동
+V2 어설트 버스터 (광의 날개 최대)|charge|barrier|광의 날개 최대|메가 빔 실드|dash|광의 날개 전개
+건담 AGE-FX (FX 버스트)|mark|sense|FX 버스트|C 판넬|allyKO|키오의 결의
+Ξ 건담 (미노프스키 크래프트)|charge|mark|미노프스키 크래프트|판넬 미사일|dash|대기권 고속 비행
+건담 지쿠악스 (오메가 사이코뮤)|sense|ultup|오메가 사이코뮤|제쿠아크스 각성|nt|사이코뮤 공명
+랜슬롯 알비온 제로|charge|sense|에너지 윙 제로|블레이즈 루미나스|dash|에너지 윙 가속
+VF-31 지크프리드 (델타 오버드라이브)|lead|charge|델타 오버드라이브|노래의 힘|round3|왈큐레 라이브
+또봇 쿼트란 (기가 합체)|guardian|ultup|기가 합체|쿼트란 필살|allyKO|합체 결의
+쿄류진 (맥시멈 합체)|close|resolve|맥시멈 합체|브레이브 피니시|kill1|브레이브 충전
+ν 건담 HWS (최종 결전)|guardian|ultup|헤비 웨폰 최종 결전|핀 판넬 배리어|beamed|핀 판넬 배리어
+노이에 질 II (붉은 혜성 최후의 날)|mark|barrier|붉은 혜성 최후의 날|I 필드|ace|숙적과 교전
+톨기스 III (최후의 결투)|charge|close|최후의 결투|라이트닝 백작|ace|숙적과 교전
+그림록|berserk|close|다이노봇의 왕|티라노 형태|hp50|분노의 다이노봇
+울트라 매그너스|guardian|lead|오토봇 시티 사령관|매그너스 해머|guard|동료가 공격받음
+로디머스 프라임|charge|resolve|핫 로드의 질주|매트릭스 계승|allyKO|사령관의 유지
+옵티머스 프라이멀|close|berserk|프라이멀의 분노|비스트 모드|melee3|맹수의 연격
+쇼크웨이브|stand|jam|냉철한 논리|입자 캐논|still2|논리적 대기
+갈바트론|berserk|splash|광기의 파괴자|입자포 난사|hp50|광기 폭발
+옵티머스 프라임|lead|resolve|오토봇 총사령관|리더십 매트릭스|allyKO|동료의 희생
+메가트론|giant|berserk|디셉티콘 파괴대제|퓨전 캐논|kill1|파괴의 쾌감
+데바스테이터|giant|guardian|컨스트럭티콘 합체|대분쇄|surround|포위된 거인
+슈퍼 그랑죠|ultup|resolve|대지의 초마법|3마법전사|cards2|마법 영창
+슈퍼 포세이돈|guardian|regen|대해의 수호|해일의 마법|guard|동료가 공격받음
+슈퍼 피닉스|far|first|천공의 눈|불사조의 화살|still2|하늘에서 조준
+유비 건담|lead|guardian|인덕의 군주|도원결의|allyKO|의형제의 위기
+관우 건담|combo|counter|청룡언월도|무신|melee3|청룡언월도 연격
+조운 건담|lone|charge|일기당천|장판파 돌파|surround|장판파 포위
+조조 건담|mark|lead|난세의 간웅|위의 패업|kill2|패업의 진군
+사마의 사자비|jam|mark|중달의 계략|공성 대계|still2|계략 준비
+손권 건담|guardian|lead|강동의 맹주|적벽의 불|round3|적벽의 바람
+여포 톨기스|charge|berserk|천하무쌍|방천화극|surround|호뢰관 포위
+항우 턴 X|giant|drain|서초패왕|패왕의 분해|kill2|패왕의 진격
+황천 디 오|counter|lead|황천의 위압|황건의 지휘|guard|부하가 공격받음
+트라이 버닝 건담|combo|close|차원패왕류 계승|버닝 버스트|melee3|권법 연격
+카미키 버닝 건담|combo|berserk|차원패왕류 개안|버닝 버스트|hp50|투지 개안
+라이트닝 건담 풀 버니언|far|stand|풀 버니언 저격|라이트닝 백팩|still2|저격 대기
+스타 위닝 건담|ultup|sense|위닝 코어 해방|미라클 위닝|ult|위닝 너클
+자쿠 어메이징|ace|charge|명인의 기술|어메이징 정신|ace|강적과 교전
+건담 X 마왕|far|ultup|하이퍼 새틀라이트 캐논|마왕의 리플렉터|still2|새틀라이트 충전
+전국 아스트레이 건담|close|lone|전국의 무사도|광견의 칼|melee3|무사의 연참
+건담 엑시아 다크매터|charge|combo|다크매터 부스트|어둠의 트랜스암|dash|다크매터 가속
+건담 Mk-V|mark|lead|인컴 제어|뉴디사이즈의 긍지|hits4|인컴 연속 명중
+건담 헤비암즈 커스텀|splash|stand|전탄 제압 사격|풀 오픈 어택|surround|포위 섬멸
+사이코 건담 Mk-II|giant|barrier|사이코 뮤 증폭|리플렉터 비트|dmg30|강화인간 폭주
+건담 AGE-2 다크 하운드|lone|first|해적의 기습|앵커 쇼트|dash|해적 강습
+VF-27 루시퍼|first|charge|사이보그 반응|바이오 신경|dash|사이보그 고속 기동
+옵티머스 프라임 (리더십 매트릭스)|lead|ultup|리더십 매트릭스|매트릭스의 빛|allyKO|동료의 희생
+슈퍼 그랑죠 (빛의 3마법전사)|ultup|resolve|빛의 3마법전사|대마법|cards2|마법 영창
+상열제 유비 건담|lead|resolve|상열제의 인덕|천옥개 창룡|allyKO|의형제의 위기
+카미키 버닝 건담 (차원패왕류 극의)|combo|ultup|차원패왕류 극의|성권 난무|melee3|권법 연격
+코렌 전용 카풀|berserk|close|건담 트라우마|광란의 연격|giantHit|건담과 마주침
+골드 스모|charge|close|친위대장의 긍지|IF 벙커|ace|숙적과 교전
+가이트라슈|mark|splash|다방향 비트|빔포 일제 사격|nt|비트 제어
+위그드라실|giant|splash|초대형 MA|플라즈마 포화|still2|포격 준비
+기라가|mark|close|기라가 비트|기라가 테일|ace|건담과 교전
+베르티고|mark|sense|뉴타입 비트|비트 일제 공격|nt|뉴타입 감응
+콘티오|close|combo|쇼트 레인지 격투|숄더 클로|melee3|클로 연격
+에반게리온 Mark.06|close|mark|카시우스의 창|사도의 피|kill1|창의 각성
+에반게리온 Mark.09|far|jam|아담스의 그릇|초장거리 사격|still2|조준 대기
+모드레드|stand|splash|슈타르크 하드론|블레이즈 루미나스|still2|하드론 충전
+홍련 성천팔극식|close|ultup|휘파 염절|극대 출력|melee3|휘파 연격
+YF-29 듀란달|charge|splash|풀 버스트 모드|폴드 쿼츠|dash|폴드 가속
+블랙 겟타|berserk|close|겟타선 폭주|토마호크 연참|hp50|겟타선 폭주
+진 겟타 2|first|combo|밀리언 드릴|초고속 돌진|dash|초고속 기동
+진 겟타 3|splash|guardian|겟타 미사일 스톰|대설산 떨구기|surround|포위 섬멸
+그레이트 마징카이저|ultup|close|썬더 브레이크|마징가 블레이드|kill1|위대한 용자
+마징가 Z (인피니티)|regen|ultup|광자력 무한 출력|인피니티 해방|round3|광자력 증폭
+투장 다이모스|close|combo|투장 공수도|열권 필살 쇄|melee3|공수도 연격
+초수기신 단쿠가|berserk|ultup|야성 해방|단공광익검|hp50|야성 해방
+육신합체 갓마즈|guardian|ultup|6신 합체|마즈 페르시안 파워|allyKO|형제의 위기
+딕센|far|mark|픽서 캐논|A-새틀라이트|still2|픽서 캐논 충전
+쿠바르|giant|regen|최종 병기의 위압|쿠바르 파동|dmg30|최종 병기 각성
+초선 큐베레이|jam|mark|경국지색|연환계|hits4|미인계 성공
+조비 건담|ace|lead|위의 후계자|조위 건국|kill1|후계자의 증명
+마초 블루 데스티니|charge|berserk|금마초|EXAM 폭주|allyKO|일족의 원수
+강유 건담 F91|sense|charge|질량 잔상|북벌의 계승|evade2|잔상 회피
+바르바토스 펜리르|berserk|close|늑대왕|펜리르 클로|hp50|늑대의 포효
+엑시아 아스트랄|combo|charge|아스트랄 트랜잠|블레이드 연참|melee3|블레이드 연격
+사자비 노바|mark|splash|노바 판넬|확산 메가 입자포|nt|노바 사이코뮤
+프리덤 셀레스티얼|far|stand|천공의 사수|레일 캐논|still2|천공 조준
+ν 건담 에테르|sense|barrier|에테르 감응|에테르 필드|evade2|에테르 회피
+윙 제로 아포칼립스|far|ultup|아포칼립스 버스터|종말 시스템|ult|종말의 일격
+에어리얼 미라주|sense|mark|신기루 비트|미라주 일제 공격|evade2|신기루 회피
+건담 프로메테우스|awaken|ultup|불을 훔친 자|최후의 불꽃|hp30|최후의 불꽃`;
+const SPT2={};SPT.split('\n').forEach(l=>{const a=l.split('|');if(a.length>=7)SPT2[a[0]]=a.slice(1)});
+const SPCD={nt:'판넬·비트·드라군을 가진 적이 3칸 안에 들어오면',hp50:'HP가 50% 이하가 되면',hp30:'HP가 30% 이하가 되면',dmg30:'한 번에 최대 HP 30% 이상의 피해를 받으면',evade2:'적의 공격을 2번 피하면',still2:'2라운드 연속 이동하지 않으면',dash:'한 번에 4칸 이상 이동하면',ult:'필살기를 쓰면',allyKO:'아군이 격파되면',kill1:'적을 격파하면',kill2:'적을 2기 격파하면',giantHit:'보스 또는 자기보다 훨씬 큰 적에게 피해를 입히면',ace:'보스·UR·EX·전용기와 교전하면',hits4:'공격을 4번 명중시키면',melee3:'근접 무장으로 3번 공격하면',surround:'2칸 안에 적이 3기 이상 모이면',guard:'붙어 있는 아군이 공격받으면',beamed:'빔 공격을 2번 받으면',round3:'3라운드가 되면',cards2:'카드를 2장 쓰면'};
+const SPCA={bal:['hits4','공방 속 집중'],mel:['melee3','격투 연속'],snp:['still2','저격 대기'],hvy:['beamed','장갑으로 버팀'],spd:['dash','고속 기동'],sup:['guard','동료를 지킨다']};
 /* 규칙 기반 배정: 계열·무장·등급에서 고르고 이름은 그 기체 무장에서 따와요 */
 const SPAR={bal:['pack','rev','ace','first','hunter','killen'],mel:['close','combo','charge','berserk','counter','drain','lone'],snp:['far','stand','mark','hunter','jam','lone'],hvy:['guardian','barrier','splash','stand','giant','regen'],spd:['charge','first','sense','hunter','killheal','lone'],sup:['lead','regen','guardian','jam','killheal']};
 const SPAW={bal:['awaken','ultup','resolve'],mel:['berserk','drain','awaken'],snp:['hunter','ultup','jam'],hvy:['barrier','regen','counter'],spd:['first','combo','sense'],sup:['regen','lead','guardian']};
@@ -5759,18 +6003,20 @@ const SPMEL=['close','combo','charge','berserk','counter','drain'];
 const spH=k=>{let h=0;for(const c of String(k))h=(h*31+c.charCodeAt(0))|0;return Math.abs(h)};
 const SPXC={};
 function spxOf(k){if(SPXC[k])return SPXC[k];const d=U[k];if(!d||String(k)[0]=='_')return null;let n=d.n;const base=String(n).replace(/\s*\(.*\)$/,'');const ar=(MK[k]&&MK[k].ar)||'bal',h=spH(k);let o;
- const hm=SPH[n]||SPH[base];
- if(hm)o={e:hm[0],a:hm[1],n:hm[2],an:hm[3]};
+ const tm=SPT2[n]||SPT2[base],hm=SPH[n]||SPH[base];
+ if(tm)o={e:tm[0],a:tm[1],n:tm[2],an:tm[3],c:tm[4],cn:tm[5]};else if(hm)o={e:hm[0],a:hm[1],n:hm[2],an:hm[3]};
  else{const W=d.w||[],hasF=W.some(w=>FNC.includes(w[7])),mel=W.find(w=>MELC.includes(w[7])),rng=W.find(w=>!MELC.includes(w[7]));let L=SPAR[ar]||SPAR.bal;
   if(hasF)L=['mark','sense','far',...L];if(['N','R'].includes(RAR[k])&&h%2==0)L=['pack','lead','rev','stand'];const e=L[h%L.length];let A=(SPAW[ar]||SPAW.bal).filter(x=>x!=e);const a=A[(h>>4)%A.length];
   const wn=(SPMEL.includes(e)?mel:rng)||mel||rng,nm=wn?wn[0]:'';o={e,a,n:(nm?nm+' — ':'')+SPL[e][0],an:SPL[a][0]}}
+ if(!o.c){const ca=SPCA[ar]||SPCA.bal;o.c=ca[0];o.cn=ca[1]}if(!SPCD[o.c]){o.c='hits4';o.cn=o.cn||'공방 속 집중'}
  return SPXC[k]=o}
 const spDesc=(e,v)=>SPL[e]?SPL[e][1].replace(/\{(\d+)\}/g,(_,x)=>Math.round(+x*v)):'';
 function spV(u){if(!u||!U[u.k])return 0;let v=SPRV[RAR[u.k]]||.8;const b=u.bkn||0;v*=b>=5?1.5:b>=3?1.25:1;try{if(u.side==1&&PVE())v*=.7}catch(e){}return v}
 const spHi=k=>['SSR','UR','EX'].includes(RAR[k]);
+const spBL=k=>RAR[k]=='SSR'?4:['UR','EX'].includes(RAR[k])?3:99;
 function spEff(u){const o=u&&spxOf(u.k);if(!o||!spHi(u.k)||!u.spOn)return[];const v=spV(u),L=[[o.e,v*(S&&u.spDbl===S.turn?2:1)]];if((u.bkn||0)>=spAL(u.k))L.push([o.a,v*(S&&u.spDbl2===S.turn?2:1)]);return L}
 const spHas=(u,e)=>spEff(u).find(x=>x[0]==e);
-function spUnlock(u,why){try{if(!u||u.spOn||u.hp<=0||!spHi(u.k)||String(u.k)[0]=='_')return;const o=spxOf(u.k);if(!o)return;u.spOn=1;log('◆ '+U[u.k].n+' 「'+o.n+'」 해금! ('+why+')');try{const e=uel(u);if(e)fl(e,'◆ 해금','g')}catch(e){}}catch(e){}}
+function spUnlock(u,why){try{if(!u||u.spOn||u.hp<=0||!spHi(u.k)||String(u.k)[0]=='_')return;if((u.bkn||0)<spBL(u.k))return;try{if(u.side==1&&PVE())return}catch(e){}const o=spxOf(u.k);if(!o||o.c!==why)return;u.spOn=1;log('◆ '+U[u.k].n+' 「'+o.n+'」 활성화! ('+o.cn+')');try{const e=uel(u);if(e)fl(e,'◆ '+o.cn,'g')}catch(e){}}catch(e){}}
 const spAdj=(u,s)=>alive(s).filter(a=>a!==u&&!a.drn&&dist(a,u)==1);
 function spMul(u,t,ult){if(!u||!t||!S||!S.u||u.side==t.side)return 1;let m=1;try{
  for(const[e,v]of spEff(u)){let b=0;switch(e){
@@ -5788,7 +6034,7 @@ const RDMsp=RDM;RDM=function(u,w,t,d){const x=RDMsp(u,w,t,d);try{if(S&&S.u&&!FPO
 const RDUsp=RDU;RDU=function(u,t,d){const x=RDUsp(u,t,d);try{if(S&&S.u){const m=spMul(u,t,true);if(m!=1)return Math.max(1,Math.round(x*m))}}catch(e){}return x};
 const spHeal=(u,n)=>{if(!u||u.hp<=0)return 0;const a=Math.min(U[u.k].hp-u.hp,Math.max(0,Math.round(n)));if(a>0){u.hp+=a;try{const e=uel(u);if(e)fl(e,'+'+a,'g')}catch(e){}}return a};
 ATKH.push((u,w,t,h0)=>{try{if(!u||!t||!S||!S.u)return;if(u.side==t.side)return;const dealt=Math.max(0,h0-Math.max(0,t.hp)),idx=S.u.indexOf(t);
- if(t.hp<=0&&h0>0)spUnlock(u,'적 격파');if(dealt>0){t.spBu=1;t.spSu=1}u.spF=1;u.spR=0;if(u.spCt===idx)u.spCn=(u.spCn||0)+1;else{u.spCt=idx;u.spCn=1}if(u.spJ!=null&&u.spJ>=S.turn)u.spJ=-1;
+ if(dealt>0){t.spBu=1;t.spSu=1}u.spF=1;u.spR=0;if(u.spCt===idx)u.spCn=(u.spCn||0)+1;else{u.spCt=idx;u.spCn=1}if(u.spJ!=null&&u.spJ>=S.turn)u.spJ=-1;
  for(const[e,v]of spEff(u)){
   if(e=='drain'&&dealt>0){const a=spHeal(u,dealt*.25*v);if(a)log('  ↳ '+U[u.k].n+' 흡수 +'+a)}
   if(e=='killheal'&&t.hp<=0&&h0>0){const a=spHeal(u,U[u.k].hp*.2*v);if(a)log('  ↳ '+U[u.k].n+' 전장 수복 +'+a)}
@@ -5797,19 +6043,48 @@ ATKH.push((u,w,t,h0)=>{try{if(!u||!t||!S||!S.u)return;if(u.side==t.side)return;c
   if(e=='jam'&&dealt>0&&t.hp>0){t.spJ=S.turn+1;t.spJv=v}
   if(e=='splash'&&dealt>0){alive(t.side).filter(x=>x!==t&&dist(x,t)==1).slice(0,3).forEach(x=>{const d=Math.max(1,Math.round(dealt*.2*v));hit(x,d)})}}
  if(t.hp>0&&dist(u,t)==1){const c=spHas(t,'counter');if(c&&u.hp>0){const d=Math.max(1,Math.ceil(U[t.k].hp*.12*c[1]));hit(u,d);log('  ↳ '+U[t.k].n+' 반격! '+U[u.k].n+' -'+d)}}}catch(e){console.error(e)}});
-const hitSP=hit;hit=function(t,a){const was=t?t.hp:0,r=hitSP.apply(this,arguments);try{if(t&&S&&S.u&&a>0&&was>0){t.spR=1;if(t.hp>0&&t.hp*2<=U[t.k].hp)spUnlock(t,'HP 50% 이하');
+const hitSP=hit;hit=function(t,a){const was=t?t.hp:0,r=hitSP.apply(this,arguments);try{if(t&&S&&S.u&&a>0&&was>0){t.spR=1;
  if(t.hp>0&&!t.spAw&&t.hp*2<=U[t.k].hp){const x=spHas(t,'awaken');if(x){t.spAw=1;const h=spHeal(t,U[t.k].hp*.2*x[1]);log('🌟 '+U[t.k].n+' 위기 각성! HP +'+h)}}
  if(t.hp<=0&&!t.drn&&!U[t.k].weak)alive(t.side).forEach(a=>{if(spHas(a,'resolve')&&(a.spRs||0)<2)a.spRs=(a.spRs||0)+1})}}catch(e){}return r};
-const peSP=phaseEnd;phaseEnd=function(us){try{(us||[]).forEach(u=>{if(!u||u.hp<=0||u.drn)return;if((u.mor||100)>=130)spUnlock(u,'기력 130');const x=spHas(u,'regen');if(x){const a=spHeal(u,U[u.k].hp*.08*x[1]);if(a)log('  ↳ '+U[u.k].n+' 자기 수복 +'+a)}u.spBu=0;u.spSu=0})}catch(e){}return peSP.apply(this,arguments)};
+const peSP=phaseEnd;phaseEnd=function(us){try{(us||[]).forEach(u=>{if(!u||u.hp<=0||u.drn)return;const x=spHas(u,'regen');if(x){const a=spHeal(u,U[u.k].hp*.08*x[1]);if(a)log('  ↳ '+U[u.k].n+' 자기 수복 +'+a)}u.spBu=0;u.spSu=0})}catch(e){}return peSP.apply(this,arguments)};
 /* 전용 카드 공명 */
-const castSP=cast;cast=function(u,k){const ok=castSP.apply(this,arguments);try{if(ok&&u&&C[k]&&C[k].ex&&S&&spHi(u.k)){const o=spxOf(u.k);if(o){spUnlock(u,'전용 카드');if(C[k].ex==2){u.spDbl2=S.turn;const a=spHeal(u,U[u.k].hp*.1);log('◆ '+o.an+' 해방 — 이번 턴 각성 효과 2배'+(a?' · HP +'+a:''))}else{u.spDbl=S.turn;log('◆ '+o.n+' 공명 — 이번 턴 특수 패시브 2배')}}}}catch(e){}return ok};
+const castSP=cast;cast=function(u,k){const ok=castSP.apply(this,arguments);try{if(ok&&u&&C[k]&&C[k].ex&&S&&spHi(u.k)){const o=spxOf(u.k);if(o){if(C[k].ex==2){u.spDbl2=S.turn;const a=spHeal(u,U[u.k].hp*.1);log('◆ '+o.an+' 해방 — 이번 턴 각성 효과 2배'+(a?' · HP +'+a:''))}else{u.spDbl=S.turn;log('◆ '+o.n+' 공명 — 이번 턴 특수 패시브 2배')}}}}catch(e){}return ok};
 (()=>{try{for(const k in U){if(k[0]=='_'||!spHi(k))continue;const o=spxOf(k);if(!o)continue;const c1=C[U[k].card],c2=C[k+'c2'];
- if(c1&&!c1.spd){c1.spd=1;c1.d=(c1.d||'')+' · ◆ 공명: 「'+o.n+'」 해금 + 이번 턴 2배'}if(c2&&!c2.spd){c2.spd=1;c2.d=(c2.d||'')+' · ◆ 해방: 이번 턴 「'+o.an+'」 2배 · HP 10% 회복'}}}catch(e){console.error(e)}})();
+ if(c1&&!c1.spd){c1.spd=1;c1.d=(c1.d||'')+' · ◆ 공명: 「'+o.n+'」이 활성화돼 있으면 이번 턴 2배'}if(c2&&!c2.spd){c2.spd=1;c2.d=(c2.d||'')+' · ◆ 해방: 이번 턴 「'+o.an+'」 2배 · HP 10% 회복'}}}catch(e){console.error(e)}})();
 /* 상세 화면 */
 const detSP=detHTML;detHTML=function(k,u){let h=detSP.apply(this,arguments);try{const o=spxOf(k);if(!o||!spHi(k)||h.indexOf('<h4>패시브</h4>')<0)return h;const v=u?spV(u):(SPRV[RAR[k]]||.8)*((BKL(k)>=5)?1.5:BKL(k)>=3?1.25:1),s=u?(u.bkn||0):BKL(k),xl=spAL(k),on=s>=xl;
- h=h.replace('<h4>패시브</h4>','<h4>패시브</h4><div class="dr"><span>'+(u&&u.spOn?'◆ ':'🔒◆ ')+fEsc(o.n)+'</span><b>'+spDesc(o.e,v)+(u&&u.spOn?' (해금됨)':' <i style="opacity:.8">— 해금: 기력 130 · HP 50% 이하 · 적 격파 · 전용 카드 사용 중 하나</i>')+'</b></div>'+(xl<99?'<div class="dr"><span>'+(on?'🌟 ':'🔒 ')+'각성 · '+fEsc(o.an)+'</span><b>'+spDesc(o.a,v)+(on?'':' (돌파 ★'+xl+' 해금)')+'</b></div>':''))}catch(e){}return h};
-try{if(typeof GLOS!='undefined')GLOS.push(['◆ 특수 패시브',[['◆ 특수 패시브','SSR 이상 기체만 가진 원작 고유 능력이에요. 전투 중 기력 130 · HP 50% 이하 · 적 격파 · 전용 카드 사용 중 하나가 일어나면 해금되어 그 전투 끝까지 발동해요. 돌파 ★3·★5에서 더 강해져요'],['돌파 해금','SSR: ★3 능력치 각성 · ★4 두 번째 전용 카드 · ★5 각성 특수 효과 / UR·EX: ★2 · ★3 · ★4 (SR 이하는 없음)'],['전용 카드 공명','전용 카드를 쓰면 그 턴 특수 패시브가 2배, 돌파 카드를 쓰면 각성 효과가 2배 + HP 10% 회복']]])}catch(e){}
+ h=h.replace('<h4>패시브</h4>','<h4>패시브</h4><div class="dr"><span>'+(u&&u.spOn?'◆ ':'🔒◆ ')+fEsc(o.n)+'</span><b>'+spDesc(o.e,v)+(u&&u.spOn?' (활성화됨)':' <i style="opacity:.85">— 조건: 돌파 ★'+spBL(k)+' + 전투 중 「'+fEsc(o.cn)+'」 '+SPCD[o.c]+'</i>')+'</b></div>'+(xl<99?'<div class="dr"><span>'+(on?'🌟 ':'🔒 ')+'각성 · '+fEsc(o.an)+'</span><b>'+spDesc(o.a,v)+(on?'':' (돌파 ★'+xl+' 해금)')+'</b></div>':''))}catch(e){}return h};
+try{if(typeof GLOS!='undefined')GLOS.push(['◆ 특수 패시브',[['◆ 특수 패시브','SSR 이상 기체만 가진 원작 고유 능력이에요. SSR ★4 · UR/EX ★3 돌파가 기본 조건이고, 전투마다 그 기체만의 활성 조건(예: 유니콘 — 판넬을 가진 적이 3칸 안에, 더블 X — 2라운드 연속 이동하지 않기)을 만족해야 그 전투 끝까지 발동해요'],['⚠ 적 전용 패시브','최고 난이도(솔로 지옥·심연, 협동 극한)에서만 적 기체가 처음부터 가지는 난이도 보정 패시브예요'],['돌파 해금','SSR: ★3 능력치 각성 · ★4 두 번째 전용 카드 · ★5 각성 특수 효과 / UR·EX: ★2 · ★3 · ★4 (SR 이하는 없음)'],['전용 카드 공명','전용 카드를 쓰면 그 턴 특수 패시브가 2배, 돌파 카드를 쓰면 각성 효과가 2배 + HP 10% 회복']]])}catch(e){}
 
+
+/* --- 활성 조건 추적 (모두 전투 상태로만 판단해서 협동에서도 같은 결과) --- */
+function spCond(u,c){const o=u&&spxOf(u.k);if(o&&o.c===c)spUnlock(u,c)}
+function spScan(){try{if(!S||!S.u)return;alive(0).concat(alive(1)).forEach(u=>{if(u.spOn||u.drn||!spHi(u.k))return;const o=spxOf(u.k);if(!o)return;
+ if(o.c=='nt'&&foes(u).some(e=>dist(e,u)<=3&&U[e.k].w.some(w=>FNC.includes(w[7]))))spUnlock(u,'nt');
+ if(o.c=='surround'&&foes(u).filter(e=>dist(e,u)<=2).length>=3)spUnlock(u,'surround');
+ if(o.c=='hp50'&&u.hp*2<=U[u.k].hp)spUnlock(u,'hp50');if(o.c=='hp30'&&u.hp*10<=U[u.k].hp*3)spUnlock(u,'hp30');
+ if(o.c=='round3'&&(S.turn|0)>=2)spUnlock(u,'round3')})}catch(e){}}
+const landSP=land;land=function(u){const r=landSP.apply(this,arguments);try{if(u&&S&&S.u){if(u.spLx!=null&&Math.abs(u.x-u.spLx)+Math.abs(u.y-u.spLy)>=4)spCond(u,'dash');u.spLx=u.x;u.spLy=u.y;u.spMv=1;spScan()}}catch(e){}return r};
+ATKH.push((u,w,t,h0,s)=>{try{if(!u||!t||!S||!S.u||u.side==t.side)return;const dealt=Math.max(0,h0-Math.max(0,t.hp)),big=x=>x.boss||['UR','EX'].includes(RAR[x.k])||/전용/.test(U[x.k].n);
+ if(dealt>0){u.spHt=(u.spHt||0)+1;if(u.spHt>=4)spCond(u,'hits4');if(t.boss||U[t.k].hp>=U[u.k].hp*1.3)spCond(u,'giantHit')}
+ if(w&&MELC.includes(w[7])){u.spMl=(u.spMl||0)+1;if(u.spMl>=3)spCond(u,'melee3')}
+ if(t.hp<=0&&h0>0){u.spKc=(u.spKc||0)+1;spCond(u,'kill1');if(u.spKc>=2)spCond(u,'kill2')}
+ if(big(t))spCond(u,'ace');if(big(u))spCond(t,'ace');
+ if(dealt==0&&t.hp>0){t.spEv=(t.spEv||0)+1;if(t.spEv>=2)spCond(t,'evade2')}
+ if(w&&w[8]=='B'&&t.hp>0){t.spBm=(t.spBm||0)+1;if(t.spBm>=2)spCond(t,'beamed')}
+ if(t.hp>0&&dealt>=U[t.k].hp*.3)spCond(t,'dmg30');
+ alive(t.side).forEach(a=>{if(a!==t&&dist(a,t)==1)spCond(a,'guard')});spScan()}catch(e){}});
+const hitSC=hit;hit=function(t,a){const was=t?t.hp:0,r=hitSC.apply(this,arguments);try{if(t&&S&&S.u&&was>0&&a>0){if(a>=U[t.k].hp*.3&&t.hp>0)spCond(t,'dmg30');if(t.hp<=0&&!t.drn&&!U[t.k].weak)alive(t.side).forEach(x=>spCond(x,'allyKO'));spScan()}}catch(e){}return r};
+const peSC=phaseEnd;phaseEnd=function(us){try{(us||[]).forEach(u=>{if(!u||u.hp<=0||u.drn)return;if(!u.moved){u.spSt=(u.spSt||0)+1;if(u.spSt>=2)spCond(u,'still2')}else u.spSt=0;u.spLx=u.x;u.spLy=u.y});spScan()}catch(e){}return peSC.apply(this,arguments)};
+const ultSC=ult;ult=async function(u,t){try{spCond(u,'ult')}catch(e){}return ultSC.apply(this,arguments)};
+const castSC=cast;cast=function(u,k){const ok=castSC.apply(this,arguments);try{if(ok&&u&&S){u.spCd=(u.spCd||0)+1;if(u.spCd>=2)spCond(u,'cards2')}}catch(e){}return ok};
+/* --- 최고 난이도 적 전용 패시브 (난이도 보정 · 처음부터 발동) --- */
+const EPX={bal:['전장 적응',{cut:.08},'받는 피해 -8%'],mel:['강습 교리',{mel:.1},'근접 무장 위력 +10%'],snp:['저격 교리',{far:.1},'3칸 이상 떨어진 적에게 위력 +10%'],hvy:['증가 장갑',{cut:.1},'받는 피해 -10%'],spd:['회피 기동 교리',{first:.15},'라운드마다 처음 받는 피해 -15%'],sup:['야전 수리',{rg:.05},'자기 페이즈가 끝날 때 HP 5% 회복']};
+const spHard=()=>{try{if(!S||!PVE())return false;return ON?((S.cdif|0)>=3):dif()>=4}catch(e){return false}};
+const epxOf=u=>u&&u.side==1&&!u.boss&&!u.opo&&spHard()?EPX[(MK[u.k]&&MK[u.k].ar)||'bal']||EPX.bal:null;
+const RDMep=RDM;RDM=function(u,w,t,d){let x=RDMep(u,w,t,d);try{const a=epxOf(u),b=epxOf(t);let m=1;if(a){if(a[1].mel&&w&&MELC.includes(w[7]))m*=1+a[1].mel;if(a[1].far&&dist(u,t)>=3)m*=1+a[1].far}if(b){if(b[1].cut)m*=1-b[1].cut;if(b[1].first&&!t.spBu)m*=1-b[1].first}if(m!=1)x=Math.max(1,Math.round(x*m))}catch(e){}return x};
+const peEP=phaseEnd;phaseEnd=function(us){try{(us||[]).forEach(u=>{const a=epxOf(u);if(a&&a[1].rg&&u.hp>0){const h=spHeal(u,U[u.k].hp*a[1].rg);if(h)log('  ↳ '+U[u.k].n+' 야전 수리 +'+h)}})}catch(e){}return peEP.apply(this,arguments)};
+const detEP=detHTML;detHTML=function(k,u){let h=detEP.apply(this,arguments);try{const a=u&&epxOf(u);if(a&&h.indexOf('<h4>패시브</h4>')>=0)h=h.replace('<h4>패시브</h4>','<h4>패시브</h4><div class="dr"><span style="color:#f87171">⚠ 적 전용 · '+a[0]+'</span><b>'+a[2]+' <i style="opacity:.8">(최고 난이도 보정)</i></b></div>')}catch(e){}return h};
 
 
 /* ===== Firebase 판 전용 화면 보강 ===== */
