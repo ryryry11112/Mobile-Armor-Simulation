@@ -4389,7 +4389,7 @@ function aoeTargets(u,w,t){const k=aoeOf(w);if(!k)return [];const E=foes(u).filt
  else if(k=='sweep')L=E.filter(e=>dist(e,u)==1).sort((a,b)=>cmpU(a,b,u)).slice(0,2);return L}
 const wTagsFP=wTags;wTags=function(u,x,i){let h=wTagsFP(u,x,i);try{const k=aoeOf(x);if(k)h+=' · '+AON[k]+' 50%'}catch(e){}return h};
 /* 피해 배율: 원호·연계·경계·연속 공격·정지 사격·돌격 */
-const RDMfp=RDM;RDM=function(u,w,t,d){let x=RDMfp(u,w,t,d);try{if(FX.att&&FX.att===u){let m=1;if(FX.sup)m*=FX.sup==2?1:.5;if(FX.rxn)m*=.7;if(u.xpen&&!FX.sup&&!FX.rxn)m*=.7;if(FX.aim)m*=1.15;if(FX.chg)m*=1.2;if(m!=1)x=Math.max(1,Math.round(x*m))}}catch(e){}return x};
+const RDMfp=RDM;RDM=function(u,w,t,d){let x=RDMfp(u,w,t,d);try{if(FX.att&&FX.att===u){let m=1;if(FX.sup)m*=FX.sup==2?.7:.35;if(FX.rxn)m*=.7;if(u.xpen&&!FX.sup&&!FX.rxn)m*=.7;if(FX.aim)m*=1.15;if(FX.chg)m*=1.2;if(m!=1)x=Math.max(1,Math.round(x*m))}}catch(e){}return x};
 /* 기력: 맞으면 오름 */
 const hitMO=hit;hit=function(t,a){const h0=t?t.hp:0;hitMO(t,a);try{if(t&&a>0&&t.hp<h0&&t.hp>0&&!t.drn&&PVE()&&pc(t))t.mor=Math.min(150,(t.mor||100)+4)}catch(e){}};
 /* 드론(판넬 비트) 정의 */
@@ -4460,7 +4460,7 @@ const drawFP=draw;draw=function(){try{if(S&&S.u)S.u.forEach(x=>{if(x.drn){x.acte
  const ul=$('ul');if(ul&&ul.children)S.u.forEach((u,i)=>{const e=ul.children[i];if(!e||!e.classList)return;e.classList.toggle('owk',!!(u.ow&&u.hp>0));e.classList.toggle('drn',!!u.drn);e.classList.toggle('awk',!!(u.hp>0&&(u.mor||100)>=150))});
  const O=$('bot');if(O&&O.querySelector&&sel&&sel.hp>0){const c=O.querySelector('.uchip');if(c&&!c.querySelector('.fpc')){const a=[];if(PVE()&&pc(sel))a.push(`<span class="fpc mor">🔥 기력 ${sel.mor||100}${(sel.mor||100)>=150?' MAX':''}</span>`);if(sel.ow)a.push('<span class="fpc">🎯 경계 태세</span>');if(sel.reac)a.push('<span class="fpc off">⚡ 재행동 사용</span>');if(sel.xat)a.push('<span class="fpc off">🔁 연속 공격 사용</span>');c.insertAdjacentHTML('beforeend',a.join(''))}}
  if(PVE()){const T=$('top'),h=T&&T.querySelector&&T.querySelector('.hud');if(h){const k=typeof R4!='undefined'&&R4&&!R4.host?R4.role:(ON&&ON.co?ON.role:0),g=(S.cmg||{})[k]||0,nx=C[CMK[((S.cmr||{})[k]||0)%3]].n;let b=h.querySelector('.cmgb');if(!b){h.insertAdjacentHTML('beforeend','<span class="cmgb"></span>');b=h.querySelector('.cmgb')}if(b){b.innerHTML=`⚓<i style="--p:${Math.min(100,g/CMT*100)}%"></i>`;b.title='함장 게이지 '+Math.min(g,CMT)+'/'+CMT+' · 다음 커맨드: '+nx}}}}catch(e){}return r};
-try{if(typeof GLOS!='undefined')GLOS.push(['💥 화력 시스템',[['광역 무장','계열마다 범위가 달라요. 빔 캐논은 뒤로 관통, 바주카·미사일은 폭발, 머신건·개틀링은 탄막, 판넬은 멀티 록온, 대검·도끼·창은 휩쓸기. 범위에 들어간 다른 적은 50% 피해'],['원호 공격','공격한 기체 바로 옆의 아군이 그 적을 사거리에 두면 자동으로 50% 위력 추가 공격 (기체당 턴마다 1회, 행동은 소모하지 않음)'],['연계 공격','인연 Lv2 이상인 파일럿끼리 원호하면 100% 위력 연계 공격으로 강화'],['경계 태세','공격하지 않고 턴을 마친 기체는 적 턴에 다가와 공격하려는 적을 먼저 70% 위력으로 쏴요 (1회)'],['판넬 비트','판넬·드라군으로 공격하면 옆에 비트를 남겨요. 내 턴이 끝날 때마다 사거리 3 안의 적에게 3 피해, 2턴 뒤 회수 (기체당 2개)'],['연속 공격 카드 🔁','이미 공격한 기체가 한 번 더 공격 (70%) · 1:1 대전 제외'],['격파 재행동 ⚡','적을 격파하면 한 번 더 움직이고 공격 (턴당 1회) · 대전 제외'],['함장 커맨드 ⚓','아군이 피해를 줄 때마다 게이지가 차고, 가득 차면 함포 사격·긴급 보급·미노프스키 살포 카드가 차례로 손패에 들어와요 · 대전 제외'],['정지 사격 · 돌격','이동하지 않고 사격하면 주사위 +1·위력 +15%, 이동한 뒤 근접 공격하면 위력 +20% · 대전 제외'],['기력 · 각성 🔥','맞히고 격파하고 맞을수록 기력이 올라요 (100→150). 150이 되면 각성해서 한 번 더 행동하고 그 턴 위력 +2 · 대전 제외']]])}catch(e){}
+try{if(typeof GLOS!='undefined')GLOS.push(['💥 화력 시스템',[['광역 무장','계열마다 범위가 달라요. 빔 캐논은 뒤로 관통, 바주카·미사일은 폭발, 머신건·개틀링은 탄막, 판넬은 멀티 록온, 대검·도끼·창은 휩쓸기. 범위에 들어간 다른 적은 50% 피해'],['원호 공격','공격한 기체 바로 옆의 아군이 그 적을 사거리에 두면 자동으로 35% 위력 추가 공격 (기체당 턴마다 1회, 행동은 소모하지 않음)'],['연계 공격','인연 Lv2 이상인 파일럿끼리 원호하면 70% 위력 연계 공격으로 강화'],['경계 태세','공격하지 않고 턴을 마친 기체는 적 턴에 다가와 공격하려는 적을 먼저 70% 위력으로 쏴요 (1회)'],['판넬 비트','판넬·드라군으로 공격하면 옆에 비트를 남겨요. 내 턴이 끝날 때마다 사거리 3 안의 적에게 3 피해, 2턴 뒤 회수 (기체당 2개)'],['연속 공격 카드 🔁','이미 공격한 기체가 한 번 더 공격 (70%) · 1:1 대전 제외'],['격파 재행동 ⚡','적을 격파하면 한 번 더 움직이고 공격 (턴당 1회) · 대전 제외'],['함장 커맨드 ⚓','아군이 피해를 줄 때마다 게이지가 차고, 가득 차면 함포 사격·긴급 보급·미노프스키 살포 카드가 차례로 손패에 들어와요 · 대전 제외'],['정지 사격 · 돌격','이동하지 않고 사격하면 주사위 +1·위력 +15%, 이동한 뒤 근접 공격하면 위력 +20% · 대전 제외'],['기력 · 각성 🔥','맞히고 격파하고 맞을수록 기력이 올라요 (100→150). 150이 되면 각성해서 한 번 더 행동하고 그 턴 위력 +2 · 대전 제외']]])}catch(e){}
 try{const st=document.createElement('style');st.textContent=`
 #ul>.owk::before{content:"🎯";position:absolute;left:-3px;bottom:-4px;font-size:11px;filter:drop-shadow(0 0 3px #000);z-index:3;pointer-events:none}
 #ul>.drn .tk{transform:scale(.62);filter:hue-rotate(160deg) brightness(1.2)}
@@ -5429,7 +5429,7 @@ const OPS={
 Object.assign(GMN,{op:'🔥 특수 작전'});Object.assign(GMD,{op:'군단형·기믹형·초거대 연속전·저지형 — 작전마다 승리 조건과 기믹이 달라요 (협동·솔로)'});GMB.op=300;
 /* --- 작전 전용 오브젝트 --- */
 function opDef(id,name,base,ar,w){const b=idByName(base),se=(b&&SER[b])||'msv',fa=(b&&FAC[b])||'oth';try{addU(`${id}|${name}|${se}|${fa}|${ar}|UR|${w[0]}:${w[1]}|us:${name}`);hideU(id);const d=U[id];d.eva=0;d.mov=0;d.w=[d.w[0]];d.w[0][0]=w[1];d.w[0][1]=w[2];d.w[0][2]=w[3];d.w[0][3]=w[4];d.w[0][8]=w[5]||'B';d.w[0][9]=1;d.opo=1;
- Object.defineProperty(IMG,id,{get:()=>SHIMG[id]||(b&&(IMG[b]||SHIMG[b]))||undefined,set:v=>{SHIMG[id]=v},enumerable:false,configurable:true});if(MK[id])MK[id].sn=name.replace(/^\S+\s/,'').slice(0,6)}catch(e){console.error(e)}}
+ if(MK[id])MK[id].sn=name.replace(/^\S+\s/,'').slice(0,6)}catch(e){console.error(e)}}
 opDef('__opax','☄ 액시즈','사자비','hvy',['mg','—',1,1,0,'P']);
 opDef('__opamp','🦋 나노머신 증폭기','턴 X','sup',['mg','근접 요격',1,3,6,'P']);
 opDef('__opang','👼 거대 사도','제루엘','hvy',['bm','섬광',2,6,15]);
@@ -5585,7 +5585,7 @@ function opHud(){const o=S.op,F=OPS[o.k],R=opRd(),pc=u=>u?Math.ceil(u.hp/U[u.k].
  if(o.k=='line')t='🧱 돌파 '+o.br+'/'+o.blim+' · '+Math.min(R,o.lim)+'/'+o.lim+'R';
  return t+(o.lim&&o.k!='line'?' · '+R+'/'+o.lim+'R':'')}
 const bpkOP=bgPick;bgPick=function(m){const k=bpkOP(m);try{if((m=='b'||m=='e')&&S&&S.gm=='op'&&!S.over&&k!='cr')return 'bo'}catch(e){}return k};
-const rcOP=rareChance;rareChance=function(){let c=rcOP.apply(this,arguments);try{if(S&&S.gm=='op'){const d=ON?(S.cdif==null?1:S.cdif):dif();c=Math.max(c,d>=3?.08:d>=2?.05:.02)}}catch(e){}return c};
+const rcOP=rareChance;rareChance=function(){let c=rcOP.apply(this,arguments);try{if(S&&S.gm=='op'){const d=ON?(S.cdif==null?1:S.cdif):dif();c=Math.max(c,d>=3?.04:d>=2?.02:0)}}catch(e){}return c};
 const mgOP=mergeSave;mergeSave=function(v){mgOP.apply(this,arguments);try{if(v&&typeof v=='object'){SAVE.opc=mxN(SAVE.opc,v.opc);const a=Object.assign({},SAVE.opb||{});for(const k in (v.opb||{})){const x=+v.opb[k]||0;if(x>0&&(!a[k]||x<a[k]))a[k]=x}SAVE.opb=a}}catch(e){}};
 QS.push(['op1','특수 작전 첫 클리어',()=>Object.keys(SAVE.opc||{}).length,1,500,0],['op2','특수 작전 4종 클리어',()=>Object.keys(SAVE.opc||{}).length,4,1500,0],['op3','특수 작전 7종 모두 클리어',()=>Object.keys(SAVE.opc||{}).length,7,4000,0]);
 /* --- 작전 선택 화면 --- */
@@ -5651,6 +5651,44 @@ var EXIMG={};
 const exOwn=k=>!!(EXIMG[k]||SHIMG[k]);
 const svEX=sv;sv=function(){try{const o={};for(const k in IMG)o[k]=IMG[k];Object.assign(o,EXIMG);localStorage.setItem('gt_img',JSON.stringify(o))}catch(e){try{svEX()}catch(e2){}}};
 const setImgEX=setImg;setImg=function(k,f){if(RAR[k]=='EX'&&!f){delete EXIMG[k];sv();try{if(DBX)DBX.doc('imgs/'+k).delete().catch(()=>{})}catch(e){}msg='';return draw()}return setImgEX.apply(this,arguments)};
+
+/* ===== 턴별 BGM · 필살기 처형 BGM · 협동 로비 복귀 · 원격 재생 가속 · 2단계 각성 오라 ===== */
+Object.assign(MT,{
+ al:{n:'협공 전선',d:'동료 턴',bpm:136,key:60,sc:'maj',lw:'triangle',lv:.08,pad:1,arp:'0213',
+  A:[[48,'M'],[53,'M'],[57,'m'],[55,'M']],B:[[53,'M'],[55,'M'],[52,'m'],[57,'m']],
+  la:'2:4 4:2 5:2 7:4 5:4 4:4 2:4 4:8 5:4 7:2 9:2 7:4 5:4 4:4 5:4 2:8',lb:'7:4 9:4 11:4 9:4 7:4 5:4 4:8 5:4 4:2 2:2 4:4 7:4 5:16',
+  bs:'x...x.x.x...x.xo',k:'x.....x.x.......',sn:'....x.......x...',h:'..x...x...x...x.'},
+ ex:{n:'결정타',d:'필살기',bpm:174,key:65,sc:'hm',lw:'sawtooth',lv:.07,pad:2,arp:'0121',oct2:1,
+  A:[[53,'m'],[49,'M'],[51,'M'],[48,'M']],B:[[53,'m'],[56,'M'],[51,'M'],[52,'M']],
+  la:'0:2 2:2 4:2 7:2 9:4 7:2 4:2 5:4 4:2 2:2 1:4 -:4 0:2 2:2 4:2 7:2 11:4 9:2 7:2 8:8 7:4 -:4',lb:'14:4 12:2 11:2 9:4 7:4 8:4 9:2 11:2 12:8 11:2 9:2 8:2 7:2 9:4 11:4 14:12 -:4',
+  bs:'xxoxxxoxxxoxxfox',k:'x.x.x.x.x.x.x.x.',sn:'....x.......x.x.',h:'xxxxxxxxxxxxxxxx'}});
+['al','ex'].forEach(k=>{const P=MT[k];P.LA=mtParse(P.la);P.LB=mtParse(P.lb)});
+var EXEU=0,EXT=null;
+const bpkPH=bgPick;bgPick=function(m){try{if((m=='b'||m=='e')&&S&&S.u&&!S.over&&['play','ai','opp'].includes(mode)){
+ if(Date.now()<EXEU)return 'ex';
+ if(ON&&ON.co&&mode=='opp')return 'al';
+ if(mode=='ai')return 'e'}}catch(e){}return bpkPH(m)};
+const ultBG=ult;ult=async function(u,t){try{if(u&&u.side==0&&S&&!S.over){EXEU=Date.now()+8000;bgm(want);clearTimeout(EXT);EXT=setTimeout(()=>{EXEU=0;bgm(want)},8100)}}catch(e){}return ultBG.apply(this,arguments)};
+/* 동료 행동을 다시 보여줄 때 밀린 게 있으면 빨리 재생 (전투 결과에는 영향 없음) */
+const spdmCO=SPDM;SPDM=function(){try{if(ON&&ON.started&&REMF){const n=Object.keys(ON.buf||{}).length;return n>0?3.5:1.6}}catch(e){}return spdmCO()};
+/* 협동: 전투가 끝나면 10초 뒤 함께 로비로 */
+const drawLB2=draw;draw=function(){const r=drawLB2.apply(this,arguments);try{
+ if(ON&&ON.co&&ON.started&&S&&S.over&&S.onc==ON.code){const O=$('bot');
+  if(ON.host){if(!ON.lbT){const o=ON;o.lbT=Date.now()+10000;setTimeout(()=>{if(ON===o&&S&&S.over){try{$('res').hidden=1}catch(e){}rematch();draw()}},10000);o.lbI=setInterval(()=>{if(ON!==o){clearInterval(o.lbI);return}const e=$('lbcd');if(e)e.textContent=Math.max(0,Math.ceil((o.lbT-Date.now())/1000))},500)}
+   if(O&&O.insertAdjacentHTML&&!O.querySelector('#lbcd'))O.insertAdjacentHTML('afterbegin',`<div class="box"><b>🏠 <span id="lbcd">${Math.max(0,Math.ceil((ON.lbT-Date.now())/1000))}</span>초 뒤 함께 로비로 돌아가서 다음 전투를 골라요</b><div class="row"><button class="pri" onclick="try{$('res').hidden=1}catch(e){}rematch();draw()">지금 로비로</button></div></div>`)}
+  else if(O&&O.insertAdjacentHTML&&!O.querySelector('.lbg'))O.insertAdjacentHTML('afterbegin',`<div class="box lbg"><small>🏠 잠시 뒤 방장과 함께 로비로 돌아가요</small></div>`)}
+ /* 2단계 각성 보스 오라 */
+ if(S&&S.u&&['play','ai','opp'].includes(mode)){const ul=$('ul');if(ul&&ul.children)S.u.forEach((u,i)=>{const c=ul.children[i];if(c&&c.classList)c.classList.toggle('p2aura',!!(u.p2&&u.hp>0))})}
+}catch(e){}return r};
+try{(document.head||document.body).insertAdjacentHTML('beforeend',`<style id="fx4css">
+.uw.p2aura{z-index:3}.uw.p2aura::before{content:'';position:absolute;inset:-28%;border-radius:50%;pointer-events:none;z-index:-1;background:radial-gradient(circle,rgba(168,85,247,.55) 0%,rgba(236,72,153,.35) 40%,rgba(168,85,247,0) 70%);animation:p2au 1.4s ease-in-out infinite}
+.uw.p2aura::after{content:'';position:absolute;inset:-8%;border-radius:50%;pointer-events:none;z-index:-1;border:2px solid rgba(232,121,249,.75);box-shadow:0 0 12px #e879f9,inset 0 0 10px #a855f7;animation:p2ring 2.2s linear infinite}
+@keyframes p2au{0%,100%{transform:scale(.92);opacity:.75}50%{transform:scale(1.12);opacity:1}}
+@keyframes p2ring{0%{transform:scale(.85) rotate(0);opacity:.9}100%{transform:scale(1.35) rotate(360deg);opacity:0}}
+</style>`)}catch(e){}
+/* 이미지 관리: 특수 작전 오브젝트도 따로 등록 */
+const admFillOP=admFill;admFill=function(){admFillOP.apply(this,arguments);try{const b=$('adml');if(!b||b.querySelector('.opimg'))return;const L=['__opax','__opamp','__opang','__opbz','__opq'].filter(k=>U[k]);
+ b.insertAdjacentHTML('beforeend',`<div class="box opimg"><b>🔥 특수 작전 오브젝트</b> <small>원본 기체와 따로 쓰는 이미지예요</small>${admGrid(L)}</div>`)}catch(e){}};
 
 
 /* ===== Firebase 판 전용 화면 보강 ===== */
