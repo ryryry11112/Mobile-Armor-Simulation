@@ -2580,7 +2580,7 @@ function burnTick(){if(!S||S.over)return;S.u.filter(u=>u.hp>0&&u.brn>0).forEach(
 const bgt1=bossGimTick;bossGimTick=function(){bgt1();burnTick()};
 /* 돌파: 등급별 성장 · SSR 이상 각성 패시브와 두 번째 전용 카드 */
 const BKT={lo:{ka:[0,1,1,1,2,2],kd:[0,0,1,1,1,1],kh:[0,0,0,1,1,1],ke:[0,0,0,0,0,1],ku:[0,0,0,0,0,3]},SSR:{ka:[0,1,2,2,3,3],kd:[0,0,1,1,1,2],kh:[0,0,0,1,1,1],ke:[0,0,0,0,1,1],ku:[0,0,0,2,2,4]},UR:{ka:[0,1,2,3,3,4],kd:[0,1,1,1,2,2],kh:[0,0,1,1,1,2],ke:[0,0,0,1,1,1],ku:[0,0,2,2,4,5]},EX:{ka:[0,2,2,3,4,5],kd:[0,1,1,2,2,3],kh:[0,0,1,1,2,2],ke:[0,0,1,1,1,1],ku:[0,2,2,4,4,6]}};
-const bkT=k=>BKT[RAR[k]]||BKT.lo,XPL=k=>RAR[k]=='SSR'?3:['UR','EX'].includes(RAR[k])?2:99,X2L=k=>RAR[k]=='SSR'?5:['UR','EX'].includes(RAR[k])?4:99;
+const bkT=k=>BKT[RAR[k]]||BKT.lo,XPL=k=>RAR[k]=='SSR'?3:['UR','EX'].includes(RAR[k])?2:5,X2L=k=>RAR[k]=='SSR'?5:['UR','EX'].includes(RAR[k])?4:5;
 const BXP={bal:['에이스의 각성',{atk:1,ult:3}],mel:['투혼 해방',{mel:2,low:2}],snp:['초정밀 사격',{rng:1,hit:1}],hvy:['요새화 장갑',{cut:1,atk:1}],spd:['초고속 반응',{eva:1,crit:.7}],sup:['수호의 의지',{rg:2,aura:1}]};
 const bxp=k=>BXP[(MK[k]&&MK[k].ar)||'bal']||BXP.bal,bxpD=b=>Object.entries(b[1]).map(([k,v])=>({atk:'위력',ult:'필살기 위력',mel:'근접 위력',low:'HP 절반 이하 위력',rng:'사격 위력',hit:'명중',cut:'받는 피해 -',eva:'회피',crit:'크리티컬 조건 완화',rg:'턴 시작 회복',aura:'인접 아군 위력 +1'}[k]||k)+(k=='crit'||k=='aura'?'':k=='cut'?v:' +'+v)).join(' · ');
 function applyBkN(u,s){s=Math.max(0,Math.min(5,s|0));u.bkn=s;const t=bkT(u.k);u.ka=t.ka[s];u.kd=t.kd[s];u.kh=t.kh[s];u.ke=t.ke[s];u.ku=t.ku[s];u.xp=s>=XPL(u.k)?1:0;u.x2=s>=X2L(u.k)?1:0}
@@ -5689,6 +5689,124 @@ try{(document.head||document.body).insertAdjacentHTML('beforeend',`<style id="fx
 /* 이미지 관리: 특수 작전 오브젝트도 따로 등록 */
 const admFillOP=admFill;admFill=function(){admFillOP.apply(this,arguments);try{const b=$('adml');if(!b||b.querySelector('.opimg'))return;const L=['__opax','__opamp','__opang','__opbz','__opq'].filter(k=>U[k]);
  b.insertAdjacentHTML('beforeend',`<div class="box opimg"><b>🔥 특수 작전 오브젝트</b> <small>원본 기체와 따로 쓰는 이미지예요</small>${admGrid(L)}</div>`)}catch(e){}};
+
+/* ===== 특수 패시브: 모든 기체에 원작 행적·기체 능력·조건부 효과 (+돌파 각성 효과 · 전용 카드 공명) ===== */
+const SPL={
+ first:['선제','전투에서 이 기체의 첫 공격 위력 +{40}%'],
+ hunter:['마무리','HP 50% 이하인 적에게 위력 +{25}%'],
+ giant:['거인 사냥','최대 HP가 자기 이상인 적에게 위력 +{20}%'],
+ lone:['고독','붙어 있는 아군이 없으면 위력 +{20}% · 받는 피해 -{15}%'],
+ pack:['편대','붙어 있는 아군 1기마다 위력 +{8}% (최대 3기)'],
+ rev:['반격 의지','공격받은 뒤 이 기체의 다음 공격 위력 +{30}%'],
+ killheal:['전장 수복','적을 격파하면 최대 HP의 {20}% 회복'],
+ killen:['연속 출격','적을 격파하면 카드 EN +1'],
+ stand:['정지 조준','이동하지 않고 공격하면 위력 +{20}%'],
+ charge:['돌격 기동','이동한 뒤 공격하면 위력 +{20}%'],
+ barrier:['방어 필드','라운드마다 처음 받는 공격 피해 -{50}%'],
+ regen:['자기 수복','내 페이즈가 끝날 때 최대 HP의 {8}% 회복'],
+ counter:['근접 반격','붙어서 공격받으면 공격한 적에게 반격 (내 최대 HP의 {12}% 피해)'],
+ berserk:['사투','HP 30% 이하일 때 위력 +{40}%'],
+ guardian:['수호','붙어 있는 아군이 받는 피해 -{20}%'],
+ mark:['표적 지정','맞힌 적은 다음 라운드까지 모든 아군에게 받는 피해 +{15}%'],
+ drain:['에너지 흡수','입힌 피해의 {25}%만큼 HP 회복'],
+ splash:['폭풍 화력','맞힌 적 옆에 있는 다른 적에게도 입힌 피해의 {20}%'],
+ awaken:['위기 각성','처음 HP 50% 이하가 되면 최대 HP의 {20}% 회복 · 이후 위력 +{20}%'],
+ ace:['에이스 킬러','보스·UR·EX 기체에게 위력 +{20}%'],
+ ultup:['필살의 극의','필살기 피해 +{25}%'],
+ combo:['연속 공격','같은 적을 연달아 공격할 때마다 위력 +{10}% (최대 3단)'],
+ resolve:['전우의 원수','아군이 격파될 때마다 위력 +{25}% (최대 2번)'],
+ lead:['지휘','붙어 있는 아군의 위력 +{10}%'],
+ sense:['직감','라운드마다 처음 받는 공격 피해 -{40}%'],
+ far:['장거리 정밀','4칸 이상 떨어진 적에게 위력 +{20}%'],
+ close:['근접 격투','붙어 있는 적에게 위력 +{20}%'],
+ jam:['전파 교란','맞힌 적의 다음 공격 위력 -{20}%']};
+const SPRV={N:.6,R:.75,SR:.9,SSR:1,UR:1.15,EX:1.3};
+/* 이름 붙은 기체 고유 특수 패시브: [기본 효과, 각성 효과, 기본 이름, 각성 이름] */
+const SPH={
+ 'RX-78-2 건담':['first','ultup','하얀 악마','라스트 슈팅'],'샤아 전용 자쿠 II':['charge','sense','통상의 3배 속도','붉은 혜성의 직감'],'자쿠 II':['pack','resolve','지온 양산기 편대','지온의 긍지'],'짐':['pack','lead','물량 작전','연방의 물량'],
+ '건담 바르바토스':['berserk','drain','아뢰야식','악마의 사냥'],'건담 바르바토스 루푸스':['berserk','drain','아뢰야식 리미터 해제','늑대의 사냥'],'건담 바르바토스 루푸스 렉스':['berserk','drain','아뢰야식 완전 해방','악마의 왕'],
+ '유니콘 건담':['awaken','sense','NT-D','사이코 필드'],'밴시 노른':['berserk','sense','NT-D 폭주','검은 사자'],'풀 아머 유니콘 건담':['splash','awaken','전탄 발사','NT-D'],
+ 'ν 건담':['sense','barrier','아무로의 직감','핀 판넬 배리어'],'Hi-ν 건담':['mark','sense','핀 판넬 포화','뉴타입의 정점'],'사자비':['mark','lead','판넬 포위','네오 지온 총수'],'시난주':['charge','sense','붉은 혜성의 재래','사이코 프레임 공명'],
+ '더블오 라이저':['awaken','ultup','트랜스암','라이저 소드'],'더블오 퀀터':['sense','guardian','양자화','대화의 의지'],'건담 엑시아':['combo','awaken','GN 소드 연참','트랜스암'],'건담 듀나메스':['far','hunter','록온 스트라토스','타깃 록온'],
+ '건담 큐리오스':['first','charge','고속 강습','비행형 변형'],'건담 버체':['barrier','awaken','GN 필드','나드레 해방'],'건담 나드레':['jam','charge','트라이얼 시스템','나드레 강습'],
+ '프리덤 건담':['splash','sense','하이마트 풀 버스트','SEED 발현'],'스트라이크 프리덤 건담':['splash','sense','풀 버스트','SEED 발현'],'저스티스 건담':['combo','sense','파툼 연계','SEED 발현'],'인피니트 저스티스 건담':['combo','sense','그리폰 빔 블레이드','SEED 발현'],
+ '데스티니 건담':['charge','sense','광의 날개 잔상','SEED 발현'],'스트라이크 건담':['rev','ace','스트라이커 팩 환장','엔데버 상륙'],'아카츠키 건담':['barrier','guardian','야타노카가미','오오와시'],'레전드 건담':['mark','far','드라군 포위','레전드의 계승'],
+ '윙 건담 제로':['far','sense','트윈 버스터 라이플','제로 시스템'],'건담 데스사이즈 헬':['lone','berserk','하이퍼 재머','사신'],'건담 헤비암즈':['splash','stand','전탄 발사','풀 오픈 어택'],'건담 샌드록':['guardian','counter','사막의 방패','히트 쇼텔'],
+ '알트론 건담':['close','counter','나타크의 정의','용의 송곳니'],'건담 에피온':['close','sense','결투의 기사','제로 시스템'],'톨기스':['charge','first','살인적 가속','라이트닝 백작'],
+ '갓 건담':['combo','awaken','갓 핑거','하이퍼 명경지수'],'샤이닝 건담':['berserk','awaken','샤이닝 핑거','명경지수'],'마스터 건담':['counter','combo','동방불패','석파천경권'],'데빌 건담':['regen','drain','DG 세포 자기 재생','자기 진화'],
+ 'Z 건담':['charge','barrier','웨이브 라이더 돌격','바이오 센서'],'ZZ 건담':['splash','ultup','하이 메가 캐논','더블 빔 라이플'],'큐베레이':['mark','sense','판넬 포위','하만의 위압'],'디 오':['counter','lead','시로코의 손','천재의 계략'],
+ '빅 잠':['barrier','splash','I 필드','확산 메가 입자포'],'사이코 건담':['giant','barrier','사이코 건담 변형','사이코 필드'],'퀸 맨사':['mark','barrier','판넬 포격','거대 MA'],'노이에 질':['mark','barrier','유선 클로','I 필드'],
+ 'GP03 덴드로비움':['splash','barrier','무기 컨테이너','I 필드 제너레이터'],'GP01Fb 풀 버니언':['charge','first','풀 버니언 돌격','코우의 각오'],'GP02A 사이살리스':['ultup','lone','핵 탄두','솔로몬의 악몽'],
+ '건담 에어리얼':['mark','sense','건 비트 포위','퍼멧 스코어'],'건담 캘리번':['ultup','sense','퍼멧 스코어 8','데이터 스톰'],'G-셀프':['ace','guardian','포톤 배터리','퍼펙트 팩'],
+ '건담 X':['far','ultup','새틀라이트 캐논','마이크로 웨이브 수신'],'건담 더블 X':['far','ultup','트윈 새틀라이트 캐논','플래시 시스템'],'∀ 건담':['regen','ultup','나노머신 수복','월광접'],'턴 X':['drain','regen','분해의 손','월광접'],
+ '크로스본 건담 X1':['lone','close','해적의 기습','스크류 휩'],'건담 F91':['sense','charge','질량을 가진 잔상','바이오 컴퓨터'],'V2 건담':['charge','sense','광의 날개','미노프스키 드라이브'],'빅토리 건담':['pack','rev','코어 블록 합체','부품 사출'],
+ '가오가이가':['ultup','resolve','골디온 해머','용기 백배'],'제네식 가오가이가':['ultup','awaken','골디온 크러셔','제네식 오라'],'그렌라간':['resolve','awaken','기합 나선력','형님의 유지'],'천원돌파 그렌라간':['resolve','ultup','나선력 무한','천원돌파'],
+ '에반게리온 초호기':['awaken','drain','폭주','사도 포식'],'에반게리온 2호기':['combo','berserk','2호기의 연격','비스트 모드'],'에반게리온 0호기':['guardian','sense','레이의 방패','AT 필드 중화'],
+ '마징가 Z':['barrier','ultup','초합금 Z','브레스트 파이어'],'그레이트 마징가':['ultup','counter','썬더 브레이크','전투 프로'],'마징카이저':['berserk','ultup','마신 파워','파이널 카이저 블레이드'],'그렌다이저':['charge','splash','스페이서 합체','더블 하켄'],
+ '겟타 1':['awaken','charge','겟타선','겟타 토마호크'],'진 겟타 로보':['awaken','ultup','겟타선 진화','스토너 선샤인'],'겟타 아크':['awaken','berserk','겟타 엠페러의 그림자','겟타선 폭주'],
+ '랜슬롯':['sense','charge','블레이즈 루미나스','살아라 기어스'],'랜슬롯 알비온':['charge','sense','에너지 윙','살아라 기어스'],'홍련 특파형':['close','splash','복사파동','휘파 염절'],
+ 'VF-1 발키리':['charge','pack','가변 기동','이타노 서커스'],'VF-25 메사이어':['charge','mark','가변 기동','이타노 서커스'],'VF-31 지크프리드':['lead','charge','노래의 힘','델타 소대'],
+ '옵티머스 프라임':['lead','resolve','오토봇 총사령관','리더십 매트릭스'],'메가트론':['giant','berserk','디셉티콘 파괴대제','퓨전 캐논'],
+ '유비 건담':['lead','guardian','인덕의 군주','도원결의'],'관우 건담':['combo','counter','청룡언월도','무신'],'장비 건담':['berserk','counter','장판교의 일갈','장팔사모'],'조운 건담':['lone','charge','일기당천','장판파 돌파'],
+ '조조 건담':['mark','lead','난세의 간웅','위의 패업'],'여포 톨기스':['charge','berserk','천하무쌍','방천화극'],'손권 건담':['guardian','lead','강동의 맹주','적벽의 불'],
+ '키카이오':['ultup','combo','파이널 어택','키카이 소드'],'딕센':['far','mark','픽서 캐논','A-새틀라이트'],'이데온':['ultup','awaken','이데온 건','이데의 의지'],'건버스터':['resolve','ultup','근성과 노력','버스터 빔'],
+ 'ν 건담 에테르':['sense','barrier','에테르 감응','에테르 필드'],'윙 제로 아포칼립스':['far','ultup','아포칼립스 버스터','종말 시스템'],'바르바토스 펜리르':['berserk','close','늑대왕','펜리르 클로'],'사자비 노바':['mark','splash','노바 판넬','확산 메가 입자포'],
+ '건담 프로메테우스':['awaken','ultup','불을 훔친 자','최후의 불꽃']};
+/* 규칙 기반 배정: 계열·무장·등급에서 고르고 이름은 그 기체 무장에서 따와요 */
+const SPAR={bal:['pack','rev','ace','first','hunter','killen'],mel:['close','combo','charge','berserk','counter','drain','lone'],snp:['far','stand','mark','hunter','jam','lone'],hvy:['guardian','barrier','splash','stand','giant','regen'],spd:['charge','first','sense','hunter','killheal','lone'],sup:['lead','regen','guardian','jam','killheal']};
+const SPAW={bal:['awaken','ultup','resolve'],mel:['berserk','drain','awaken'],snp:['hunter','ultup','jam'],hvy:['barrier','regen','counter'],spd:['first','combo','sense'],sup:['regen','lead','guardian']};
+const SPMEL=['close','combo','charge','berserk','counter','drain'];
+const spH=k=>{let h=0;for(const c of String(k))h=(h*31+c.charCodeAt(0))|0;return Math.abs(h)};
+const SPXC={};
+function spxOf(k){if(SPXC[k])return SPXC[k];const d=U[k];if(!d||String(k)[0]=='_')return null;let n=d.n;const base=String(n).replace(/\s*\(.*\)$/,'');const ar=(MK[k]&&MK[k].ar)||'bal',h=spH(k);let o;
+ const hm=SPH[n]||SPH[base];
+ if(hm)o={e:hm[0],a:hm[1],n:hm[2],an:hm[3]};
+ else{const W=d.w||[],hasF=W.some(w=>FNC.includes(w[7])),mel=W.find(w=>MELC.includes(w[7])),rng=W.find(w=>!MELC.includes(w[7]));let L=SPAR[ar]||SPAR.bal;
+  if(hasF)L=['mark','sense','far',...L];if(['N','R'].includes(RAR[k])&&h%2==0)L=['pack','lead','rev','stand'];const e=L[h%L.length];let A=(SPAW[ar]||SPAW.bal).filter(x=>x!=e);const a=A[(h>>4)%A.length];
+  const wn=(SPMEL.includes(e)?mel:rng)||mel||rng,nm=wn?wn[0]:'';o={e,a,n:(nm?nm+' — ':'')+SPL[e][0],an:SPL[a][0]}}
+ return SPXC[k]=o}
+const spDesc=(e,v)=>SPL[e]?SPL[e][1].replace(/\{(\d+)\}/g,(_,x)=>Math.round(+x*v)):'';
+function spV(u){if(!u||!U[u.k])return 0;let v=SPRV[RAR[u.k]]||.8;const b=u.bkn||0;v*=b>=5?1.5:b>=3?1.25:1;try{if(u.side==1&&PVE())v*=.7}catch(e){}return v}
+function spEff(u){const o=u&&spxOf(u.k);if(!o)return[];const v=spV(u),L=[[o.e,v*(u.spDbl===S.turn?2:1)]];if(u.xp)L.push([o.a,v*(u.spDbl2===S.turn?2:1)]);return L}
+const spHas=(u,e)=>spEff(u).find(x=>x[0]==e);
+const spAdj=(u,s)=>alive(s).filter(a=>a!==u&&!a.drn&&dist(a,u)==1);
+function spMul(u,t,ult){if(!u||!t||!S||!S.u||u.side==t.side)return 1;let m=1;try{
+ for(const[e,v]of spEff(u)){let b=0;switch(e){
+  case'first':b=u.spF?0:.4;break;case'hunter':b=t.hp*2<=U[t.k].hp?.25:0;break;case'giant':b=U[t.k].hp>=U[u.k].hp?.2:0;break;
+  case'lone':b=spAdj(u,u.side).length?0:.2;break;case'pack':b=Math.min(3,spAdj(u,u.side).length)*.08;break;case'rev':b=u.spR?.3:0;break;
+  case'stand':b=u.moved?0:.2;break;case'charge':b=u.moved?.2:0;break;case'berserk':b=u.hp*10<=U[u.k].hp*3?.4:0;break;case'awaken':b=u.spAw?.2:0;break;
+  case'ace':b=(t.boss||['UR','EX'].includes(RAR[t.k]))?.2:0;break;case'ultup':b=ult?.25:0;break;case'combo':b=u.spCt===S.u.indexOf(t)?Math.min(3,u.spCn||0)*.1:0;break;
+  case'resolve':b=(u.spRs||0)*.25;break;case'far':b=dist(u,t)>=4?.2:0;break;case'close':b=dist(u,t)==1?.2:0;break}
+  m*=1+b*v}
+ for(const[e,v]of spEff(t)){let b=0;if(e=='lone'&&!spAdj(t,t.side).length)b=.15;if(e=='barrier'&&!t.spBu)b=.5;if(e=='sense'&&!t.spSu)b=.4;m*=1-Math.min(.6,b*v)}
+ let ld=0;spAdj(u,u.side).forEach(a=>{const x=spHas(a,'lead');if(x)ld+=.1*x[1]});m*=1+Math.min(.25,ld);
+ let gd=0;spAdj(t,t.side).forEach(a=>{const x=spHas(a,'guardian');if(x)gd=Math.max(gd,.2*x[1])});m*=1-Math.min(.4,gd);
+ if(t.spM!=null&&t.spM>=S.turn)m*=1+.15*(t.spMv||1);if(u.spJ!=null&&u.spJ>=S.turn)m*=1-Math.min(.5,.2*(u.spJv||1))}catch(e){}return Math.max(.3,Math.min(2.5,m))}
+const RDMsp=RDM;RDM=function(u,w,t,d){const x=RDMsp(u,w,t,d);try{if(S&&S.u&&!FPOFF){const m=spMul(u,t,false);if(m!=1)return Math.max(1,Math.round(x*m))}}catch(e){}return x};
+const RDUsp=RDU;RDU=function(u,t,d){const x=RDUsp(u,t,d);try{if(S&&S.u){const m=spMul(u,t,true);if(m!=1)return Math.max(1,Math.round(x*m))}}catch(e){}return x};
+const spHeal=(u,n)=>{if(!u||u.hp<=0)return 0;const a=Math.min(U[u.k].hp-u.hp,Math.max(0,Math.round(n)));if(a>0){u.hp+=a;try{const e=uel(u);if(e)fl(e,'+'+a,'g')}catch(e){}}return a};
+ATKH.push((u,w,t,h0)=>{try{if(!u||!t||!S||!S.u)return;if(u.side==t.side)return;const dealt=Math.max(0,h0-Math.max(0,t.hp)),idx=S.u.indexOf(t);
+ if(dealt>0){t.spBu=1;t.spSu=1}u.spF=1;u.spR=0;if(u.spCt===idx)u.spCn=(u.spCn||0)+1;else{u.spCt=idx;u.spCn=1}if(u.spJ!=null&&u.spJ>=S.turn)u.spJ=-1;
+ for(const[e,v]of spEff(u)){
+  if(e=='drain'&&dealt>0){const a=spHeal(u,dealt*.25*v);if(a)log('  ↳ '+U[u.k].n+' 흡수 +'+a)}
+  if(e=='killheal'&&t.hp<=0&&h0>0){const a=spHeal(u,U[u.k].hp*.2*v);if(a)log('  ↳ '+U[u.k].n+' 전장 수복 +'+a)}
+  if(e=='killen'&&t.hp<=0&&h0>0){try{S.en[PK(u)]=Math.min(9,(S.en[PK(u)]||0)+1)}catch(er){}}
+  if(e=='mark'&&dealt>0&&t.hp>0){t.spM=S.turn+1;t.spMv=Math.max(t.spMv||0,v)}
+  if(e=='jam'&&dealt>0&&t.hp>0){t.spJ=S.turn+1;t.spJv=v}
+  if(e=='splash'&&dealt>0){alive(t.side).filter(x=>x!==t&&dist(x,t)==1).slice(0,3).forEach(x=>{const d=Math.max(1,Math.round(dealt*.2*v));hit(x,d)})}}
+ if(t.hp>0&&dist(u,t)==1){const c=spHas(t,'counter');if(c&&u.hp>0){const d=Math.max(1,Math.ceil(U[t.k].hp*.12*c[1]));hit(u,d);log('  ↳ '+U[t.k].n+' 반격! '+U[u.k].n+' -'+d)}}}catch(e){console.error(e)}});
+const hitSP=hit;hit=function(t,a){const was=t?t.hp:0,r=hitSP.apply(this,arguments);try{if(t&&S&&S.u&&a>0&&was>0){t.spR=1;
+ if(t.hp>0&&!t.spAw&&t.hp*2<=U[t.k].hp){const x=spHas(t,'awaken');if(x){t.spAw=1;const h=spHeal(t,U[t.k].hp*.2*x[1]);log('🌟 '+U[t.k].n+' 위기 각성! HP +'+h)}}
+ if(t.hp<=0&&!t.drn&&!U[t.k].weak)alive(t.side).forEach(a=>{if(spHas(a,'resolve')&&(a.spRs||0)<2)a.spRs=(a.spRs||0)+1})}}catch(e){}return r};
+const peSP=phaseEnd;phaseEnd=function(us){try{(us||[]).forEach(u=>{if(!u||u.hp<=0||u.drn)return;const x=spHas(u,'regen');if(x){const a=spHeal(u,U[u.k].hp*.08*x[1]);if(a)log('  ↳ '+U[u.k].n+' 자기 수복 +'+a)}u.spBu=0;u.spSu=0})}catch(e){}return peSP.apply(this,arguments)};
+/* 전용 카드 공명 */
+const castSP=cast;cast=function(u,k){const ok=castSP.apply(this,arguments);try{if(ok&&u&&C[k]&&C[k].ex&&S){const o=spxOf(u.k);if(o){if(C[k].ex==2){u.spDbl2=S.turn;const a=spHeal(u,U[u.k].hp*.1);log('✦ '+o.an+' 해방 — 이번 턴 각성 효과 2배'+(a?' · HP +'+a:''))}else{u.spDbl=S.turn;log('✦ '+o.n+' 공명 — 이번 턴 특수 패시브 2배')}}}}catch(e){}return ok};
+(()=>{try{for(const k in U){if(k[0]=='_')continue;const o=spxOf(k);if(!o)continue;const c1=C[U[k].card],c2=C[k+'c2'];
+ if(c1&&!c1.spd){c1.spd=1;c1.d=(c1.d||'')+' · ✦ 공명: 이번 턴 「'+o.n+'」 2배'}if(c2&&!c2.spd){c2.spd=1;c2.d=(c2.d||'')+' · ✦ 해방: 이번 턴 「'+o.an+'」 2배 · HP 10% 회복'}}}catch(e){console.error(e)}})();
+/* 상세 화면 */
+const detSP=detHTML;detHTML=function(k,u){let h=detSP.apply(this,arguments);try{const o=spxOf(k);if(!o||h.indexOf('<h4>패시브</h4>')<0)return h;const v=u?spV(u):(SPRV[RAR[k]]||.8)*((BKL(k)>=5)?1.5:BKL(k)>=3?1.25:1),s=u?(u.bkn||0):BKL(k),xl=XPL(k),on=u?u.xp:s>=xl;
+ h=h.replace('<h4>패시브</h4>','<h4>패시브</h4><div class="dr"><span>✦ '+fEsc(o.n)+'</span><b>'+spDesc(o.e,v)+'</b></div><div class="dr"><span>'+(on?'🌟 ':'🔒 ')+'각성 · '+fEsc(o.an)+'</span><b>'+spDesc(o.a,v)+(on?'':' (돌파 ★'+xl+' 해금)')+'</b></div>')}catch(e){}return h};
+try{if(typeof GLOS!='undefined')GLOS.push(['✦ 특수 패시브',[['특수 패시브','모든 기체가 원작 행적·기체 능력에서 온 조건부 효과를 하나씩 가져요. 등급이 높을수록, 돌파 ★3·★5에서 더 강해져요'],['각성 효과','돌파로 각성하면 두 번째 특수 효과가 열려요 (SSR ★3 · UR/EX ★2 · 그 밖의 등급 ★5)'],['전용 카드 공명','전용 카드를 쓰면 그 턴 특수 패시브가 2배, 돌파 카드를 쓰면 각성 효과가 2배 + HP 10% 회복']]])}catch(e){}
 
 
 /* ===== Firebase 판 전용 화면 보강 ===== */
