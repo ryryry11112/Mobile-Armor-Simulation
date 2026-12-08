@@ -430,7 +430,7 @@ if(t=='g'){const o=[];S.map.forEach((r,y)=>r.forEach((c,x)=>{if(c=='g'&&(x!=u.x|
 const rep=s=>{const hb=alive(s).map(u=>[u,u.hp]);rep0(s);hb.forEach(([u,h])=>{if(u.hp>h)log('💚 '+U[u.k].n+' 턴 시작 회복 +'+(u.hp-h))})};
 const rep0=s=>{alive(s).forEach(u=>{if(ter(u.x,u.y)=='p')u.sp=Math.min(3,u.sp+1)});alive(s).forEach(u=>{if(ter(u.x,u.y)=='r')u.hp=Math.min(U[u.k].hp,u.hp+3)});alive(s).forEach(u=>{const r=(PX(u).rg||0)+(u.krg||0);if(r)u.hp=Math.min(U[u.k].hp,u.hp+r)});alive(s).filter(u=>A0(u)=='sup').forEach(sp=>alive(s).forEach(a=>{if(a!==sp&&dist(a,sp)==1)a.hp=Math.min(U[a.k].hp,a.hp+2)}))};
 const haz=s=>alive(s).forEach(u=>{if(ter(u.x,u.y)=='h'){hit(u,3);log(U[u.k].n+' 위험지대 피해');tip('☠ 위험지대: '+U[u.k].n+' -3')}});
-function check(){if(S.over)return;if(S.cap){if(S.cap[0]>=5)S.over='승리!';else if(S.cap[1]>=5)S.over='패배...'}if(!S.over&&!alive(1).length&&modeNext())return;if(!S.over&&!alive(1).length)S.over='승리!';else if(!alive(0).length&&!resPending())S.over='패배...';if(S.over&&!S.rew){S.rew=1;const w=S.over=='승리!';SAVE.pts+=w?Math.round((150+(GMB[S.gm]||0))*rwm()):40;if(w&&S.gm&&S.gm!='ann'){SAVE.mw=SAVE.mw||{};SAVE.mw[S.gm]=(SAVE.mw[S.gm]||0)+1}if(w){stat('win');if(ON)SAVE[ON.co?'cw':'pw']=(SAVE[ON.co?'cw':'pw']||0)+1}sfx(w?'win':'lose');banner(w?'MISSION COMPLETE':'MISSION FAILED',w?'#22c55e':'#ef4444');if(S.gm=='camp')campDone(w);if(S.ch)chDone(w);if(S.wkb)wkDone(w);if(w&&!ON)partDrop();store();setTimeout(showRes,1500);log(`전투 보상 💠+${w?Math.round((150+(GMB[S.gm]||0))*rwm()):40}${!ON&&w?' ('+DIF[dif()].n+' ×'+rwm()+')':''}`)}}
+function check(){if(S.over)return;if(S.cap){if(S.cap[0]>=5)S.over='승리!';else if(S.cap[1]>=5)S.over='패배...'}if(!S.over&&!alive(1).length&&modeNext())return;if(!S.over&&!alive(1).length)S.over=(ON&&!ON.co&&!alive(0).length&&mode!='play')?'패배...':'승리!';else if(!alive(0).length&&!resPending())S.over='패배...';if(S.over&&!S.rew){S.rew=1;const w=S.over=='승리!';SAVE.pts+=w?Math.round((150+(GMB[S.gm]||0))*rwm()):40;if(w&&S.gm&&S.gm!='ann'){SAVE.mw=SAVE.mw||{};SAVE.mw[S.gm]=(SAVE.mw[S.gm]||0)+1}if(w){stat('win');if(ON)SAVE[ON.co?'cw':'pw']=(SAVE[ON.co?'cw':'pw']||0)+1}sfx(w?'win':'lose');banner(w?'MISSION COMPLETE':'MISSION FAILED',w?'#22c55e':'#ef4444');if(S.gm=='camp')campDone(w);if(S.ch)chDone(w);if(S.wkb)wkDone(w);if(w&&!ON)partDrop();store();setTimeout(showRes,1500);log(`전투 보상 💠+${w?Math.round((150+(GMB[S.gm]||0))*rwm()):40}${!ON&&w?' ('+DIF[dif()].n+' ×'+rwm()+')':''}`)}}
 /* ---------- 연출 ---------- */
 function add(cls,x,y,st,ms){const e=document.createElement('div');e.className=cls;e.style.cssText=`left:${x}%;top:${y}%;${st||''}`;$('fx').appendChild(e);setTimeout(()=>e.remove(),ms||800);return e}
 const ctr=u=>[(u.x+.5)*100/GW,(u.y+.5)*100/GH],boom=e=>add('ex',...ctr(e),'--c:#fbbf24',700);
@@ -6445,10 +6445,10 @@ try{if(typeof GLOS!='undefined')GLOS.push(['🏯 SD건담 삼국전',[['원작 �
 const warEnvOf=n=>n.env!=null?n.env:/우주|궤도|콜로니|액시즈|사이드|잔해|솔로몬|아 바오아 쿠/.test(n.n)?1:/바다|해역|수중|해저|항구/.test(n.n)?2:0;
 const warMapOf=(w,n)=>{if(n.map!=null)return n.map;let h=0;for(const c of w+n.id+n.n)h=(h*31+c.charCodeAt(0))>>>0;return h%MD.length};
 const warGoM=warGo;warGo=function(wid,nid){const om=SAVE.set.map,oe=SAVE.set.env;warGoM.apply(this,arguments);try{if(WARN&&WSV){const n=WARN.n;WSV.map=om;WSV.env=oe;SAVE.set.map=warMapOf(WARN.w,n);SAVE.set.env=warEnvOf(n);store();draw()}}catch(e){console.error(e)}};
-const drawWR=draw;draw=function(){const r=drawWR.apply(this,arguments);try{if(mode=='pick'&&WARN&&!ON&&!CS){const O=$('bot');if(O){[...O.querySelectorAll(':scope > .box')].forEach(b=>{const t=(b.querySelector('b')||{}).textContent||'';if(/전장 환경|^🎮 모드|난이도|전장 선택/.test(t))b.remove()});
- if(!O.querySelector('.warinfo')){const n=WARN.n,d=DIF[n.dif]||DIF[1],md=MD[SAVE.set.map],stk=O.querySelector('.stk');const h=`<div class="box warinfo"><b>🗺 전역 작전: ${n.n}</b><br><small>모드 ${GMN[n.gm]||n.gm} · 난이도 ${d.i} ${d.n} · 전장 ${md?md.n:'-'} · 환경 ${ENVI[SAVE.set.env]} ${ENVN[SAVE.set.env]} — 전역에서 정해진 조건이라 바꿀 수 없어요. 기체만 골라 주세요</small></div>`;if(stk)stk.insertAdjacentHTML('afterend',h);else O.insertAdjacentHTML('afterbegin',h)}}}}catch(e){}return r};
+const drawWR=draw;draw=function(){const r=drawWR.apply(this,arguments);try{if(mode=='pick'&&WARN&&!ON&&!CS){const O=$('bot');if(O){[...O.querySelectorAll(':scope > .box')].forEach(b=>{const t=(b.querySelector('b')||{}).textContent||'';if(/전장 환경|^🎮 모드|난이도|전장 선택|침략자 세력|보스 선택/.test(t))b.remove()});
+ if(!O.querySelector('.warinfo')){const n=WARN.n,d=DIF[n.dif]||DIF[1],md=MD[SAVE.set.map],stk=O.querySelector('.stk');const h=`<div class="box warinfo"><b>🗺 전역 작전: ${n.n}</b><br><small>모드 ${GMN[n.gm]||n.gm} · 난이도 ${d.i} ${d.n} · 전장 ${md?md.n:'-'} · 환경 ${ENVI[SAVE.set.env]} ${ENVN[SAVE.set.env]}${n.fac&&MFAC[n.fac]?' · 침략자 '+MFAC[n.fac].ic+' '+MFAC[n.fac].n:''}${n.boss?' · 보스 👹 '+n.boss:''} — 전역에서 정해진 조건이라 바꿀 수 없어요. 기체만 골라 주세요</small></div>`;if(stk)stk.insertAdjacentHTML('afterend',h);else O.insertAdjacentHTML('afterbegin',h)}}}}catch(e){}return r};
 /* 전역 노드별 적 편성: 스토리에 맞는 기체 + 약한 기체는 전역 특수 보정 */
-const WROS={'w1|n0':{e:['자쿠 II','자쿠 II','구프','자쿠 II']},'w1|n2':{e:['자쿠 II','릭 돔','자쿠 II'],c:['char','샤아 전용 자쿠 II','붉은 혜성']},'w1|n3':{e:['즈고크','고그','앗가이','즈고크']},
+var WROS={'w1|n0':{e:['자쿠 II','자쿠 II','구프','자쿠 II']},'w1|n2':{e:['자쿠 II','릭 돔','자쿠 II'],c:['char','샤아 전용 자쿠 II','붉은 혜성']},'w1|n3':{e:['즈고크','고그','앗가이','즈고크']},
  'w1|n4':{e:['간멘 (수인 병기)','간멘 (돌격형)','엔키','엔키두두']},'w1|n6':{e:['돔','돔','구프','마 쿠베 전용 걍'],r:['돔','구프','겔구그']},
  'w2|n0':{e:['스모','워드','워돔','카풀']},'w2|n3':{e:['기라 도가','기라 줄루','기라 도가','기라 줄루']},'w2|n4':{e:['기라 도가','기라 줄루','기라 도가'],c:['char','사자비','붉은 혜성']},
  'w2|n6':{e:['간멘 (돌격형)','엔키','엔키두두','간멘 (수인 병기)']},'w2|n7':{e:['기라 도가','기라 줄루','α 아질','기라 도가'],r:['기라 도가','기라 줄루']}};
@@ -6460,6 +6460,100 @@ const ngWR=newGame;newGame=function(){const r=ngWR.apply(this,arguments);try{con
   if(R.c){const c=S.u.find(u=>u.side==1&&u.cmdr);if(c){const k=NAMEK[R.c[1]];const p=PIL.find(x=>x.id==R.c[0]);if(k){c.k=k;c.hp=U[k].hp;c.cmdr=R.c[0]+'|'+k;c.cmn=(p?p.n:'')+' · '+R.c[2];log('🎖 전역 지휘관: '+c.cmn+' — '+U[k].n)}}}
   const n=S.u.filter(u=>u.wbo).length;log('🗺 전역 편성: '+WARN.n.n+(n?' · 약한 기체 '+n+'기 전역 보정 (위력·방어 강화)':''));draw()}}catch(e){console.error(e)}return r};
 const drawWR2=draw;draw=function(){try{const R=wRos();if(R&&S&&S.u&&S.wrn)S.u.forEach(u=>{if(u.side==1&&u.fresh&&!u.wfix&&!u.boss&&!u.cmdr&&!u.mf){const L=R.r||R.e;warSwap(u,L[(S.turn+S.u.indexOf(u))%L.length])}})}catch(e){}return drawWR2.apply(this,arguments)};
+
+/* ===== 전역 모드 제3장 + 외전 I · II ===== */
+WARS.push(
+{id:'w3',n:'제3장: 무너지는 경계',d:'균열이 닫히며 세계와 세계의 경계가 무너졌다. 다른 세계의 군세가 한꺼번에 밀려든다. 제2장보다 훨씬 강한 적이 기다려요. (제2장 「균열의 주인」 확보 후 개방)',
+ nodes:[
+ {id:'n0',x:0,n:'경계가 무너진 하늘',gm:'ann',dif:4,rw:900,to:['n1','n2'],in:[['내레이션','닫히던 균열이 산산이 부서지며 하늘 곳곳에 다른 세계가 겹쳐 보이기 시작했다.'],['키라','저건 자프트의 자쿠… 내 세계의 기체들이 이쪽으로 넘어오고 있어!']],end:[['아스란','명령 계통이 없다. 균열에 휩쓸려 온 부대야.']]},
+ {id:'n1',x:1,n:'베를린의 파괴신',gm:'boss',boss:'디스트로이 건담',dif:4,rw:1100,to:['n3'],in:[['신','디스트로이…! 또 도시를 태우려는 거냐!'],['내레이션','거대 MA가 경계 너머의 도시를 향해 양전자포를 겨눈다.']],end:[['신','이번엔… 지켜냈어.']]},
+ {id:'n2',x:1,n:'트레즈 없는 OZ',gm:'cmd',dif:4,rw:1100,to:['n3','n4'],in:[['젝스','모빌 돌이 인간을 대신해 싸우는 세계라니. 균열은 최악의 미래를 끌어왔군.'],['히이로','…목표, 모빌 돌 부대와 지휘기.']],end:[['젝스','지휘기를 잃자 인형들이 멈췄다. 하지만 누군가 이 부대를 움직이고 있었다.']]},
+ {id:'n3',x:2,n:'천사의 각성',gm:'boss',boss:'하슈마르',dif:4,rw:1200,to:['n5'],in:[['미카즈키','저거… 모빌 아머야. 사람을 죽이려고 만든 기계.'],['내레이션','300년 전의 학살 병기가 균열의 힘으로 다시 깨어났다.']],end:[['미카즈키','끝났어. 다음은?']]},
+ {id:'n4',x:2,n:'디셉티콘 강습',gm:'ann',dif:4,rw:1100,to:['n5','n6'],in:[['옵티머스 프라임','디셉티콘이 균열의 에너지를 노리고 있다. 오토봇, 변신하고 출격!']],end:[['옵티머스 프라임','에너존 대신 균열을 노리다니… 메가트론의 짓이 아니다. 더 큰 존재가 있다.']]},
+ {id:'n5',x:3,n:'이노베이드의 함정',gm:'esc',dif:4,rw:1200,to:['n7'],in:[['세츠나','GN 입자의 흐름이 이상하다. 이노베이드가 개입하고 있다.'],['브라이트','함정이라도 보급선은 보내야 한다. 호위를 부탁한다!']],end:[['세츠나','진크스 부대를 움직인 것은… 리본즈 알마크.']]},
+ {id:'n6',x:3,n:'네오 지온 잔당',gm:'hold',dif:4,rw:1200,to:['n7'],in:[['샤아','경계를 틈타 지구에 낙하할 생각인가. 내 이름을 쓴 잔당이라면 더더욱 용서할 수 없다.']],end:[['샤아','버텼다. 그들도 누군가의 꼭두각시였어.']]},
+ {id:'n7',x:4,n:'메사이어 공방',gm:'cmd',dif:4,rw:1400,to:['n8'],in:[['라우','인류는 스스로를 멸망시킨다. 균열은 그 증명일 뿐이야, 키라 야마토!'],['키라','그래도… 우리가 지킬 거야!']],end:[['라우','후후… 진짜 주인은 내가 아니다. 저 너머의 「신」을 만나 보게나.']]},
+ {id:'n8',x:5,n:'경계의 끝',gm:'boss',boss:'리본즈 건담',dif:5,rw:4000,fin:1,to:[],in:[['리본즈','인류를 이끄는 것은 이노베이드다. 무너진 경계 위에 새로운 질서를 세우겠어.'],['세츠나','네가 세계를 왜곡하고 있었다. 여기서 끝낸다!']],end:[['세츠나','경계가… 다시 이어지고 있다.'],['내레이션','제3장 완료. 무너졌던 세계의 경계가 서서히 제자리를 찾아갔다.']]}]},
+{id:'g1',n:'외전 I: 1년 전쟁의 잔향',req:'w1',d:'제1장 이후, 균열에 남은 1년 전쟁의 기억이 에이스들을 불러냈다. (제1장 완료 후 개방)',
+ nodes:[
+ {id:'n0',x:0,n:'오데사 철수전',gm:'esc',dif:2,rw:600,to:['n1','n2'],in:[['내레이션','오데사에서 물러나는 피난민 수송선을 지온의 추격대가 노린다.']],end:[['브라이트','무사히 빠져나왔다. 하지만 지온의 에이스들이 움직이고 있다는 정보가 들어왔다.']]},
+ {id:'n1',x:1,n:'솔로몬의 흰 늑대',gm:'cmd',dif:3,rw:800,to:['n3'],in:[['신 마츠나가','균열 속에서도 사냥은 계속된다. 흰 늑대의 이빨을 보여 주지.']],end:[['신 마츠나가','훌륭하다… 사냥감에게 물린 건 오랜만이군.']]},
+ {id:'n2',x:1,n:'진홍의 번개',gm:'cmd',dif:3,rw:800,to:['n3'],in:[['조니 라이덴','진홍의 번개가 기록을 하나 더 늘려 주지!']],end:[['조니 라이덴','내 기록에… 패배라는 줄이 생기다니.']]},
+ {id:'n3',x:2,n:'아 바오아 쿠의 거인',gm:'boss',boss:'빅 잠',dif:3,rw:2000,fin:1,to:[],in:[['내레이션','1년 전쟁 최후의 요새에서 거대 MA 빅 잠이 다시 움직인다.'],['아무로','I 필드… 빔이 통하지 않아. 실탄과 근접으로 간다!']],end:[['아무로','1년 전쟁의 기억은… 이제 잠들어도 돼.'],['내레이션','외전 I 완료.']]}]},
+{id:'g2',n:'외전 II: 액시즈의 그림자',req:'w2',d:'제2장 이후, 액시즈를 움직인 자들의 흔적을 쫓는다. 티탄즈의 망령과 지온의 악몽이 기다려요. (제2장 완료 후 개방)',
+ nodes:[
+ {id:'n0',x:0,n:'그리프스의 망령',gm:'ann',dif:3,rw:900,to:['n1','n2'],in:[['카미유','티탄즈…! 이 세계에도 남아 있었어?']],end:[['카미유','망령들이야. 누군가 그들을 깨웠어.']]},
+ {id:'n1',x:1,n:'솔로몬의 악몽',gm:'cmd',dif:4,rw:1200,to:['n3'],in:[['아나벨 가토','나는 돌아왔다! 지온의 이상을 위해!'],['코우','가토…! 이번에도 막겠어!']],end:[['아나벨 가토','이 전장에서도… 그대인가, 코우 우라키.']]},
+ {id:'n2',x:1,n:'퀸 맨사의 진격',gm:'boss',boss:'퀸 맨사',dif:4,rw:1300,to:['n3'],in:[['쥬도','저 거대한 녀석… 하만의 부하인가?'],['내레이션','네오 지온의 거대 MA가 액시즈로 가는 길을 막는다.']],end:[['쥬도','길이 열렸다! 액시즈로 가자!']]},
+ {id:'n3',x:2,n:'나이팅게일의 그림자',gm:'boss',boss:'나이팅게일',dif:4,rw:3000,fin:1,to:[],in:[['샤아','저 기체는… 내가 타지 않은 나이팅게일. 균열이 만든 또 하나의 나인가.'],['아무로','샤아, 저건 네가 아니야. 같이 쓰러뜨리자!']],end:[['샤아','허상이라도… 나 자신을 넘는다는 건 묘한 기분이군.'],['내레이션','외전 II 완료.']]}]});
+const warPrv0=warPrv;warPrv=function(W){if(W&&W.req){const P=WARS.find(x=>x.id==W.req),f=P&&P.nodes.find(n=>n.fin);return !!(f&&warSt(P.id).done[f.id])}return warPrv0(W)};
+const warCur0=warCur;warCur=function(){const W=warCur0();return W&&W.req?WARS.find(x=>x.id=='w3')||W:W};
+try{Object.assign(WROS,{
+ 'w3|n0':{e:['자쿠 워리어','거너 자쿠 워리어','슬래시 자쿠 팬텀','구프 이그나이티드','자쿠 워리어']},
+ 'w3|n2':{e:['비르고','토러스','비르고','리오'],c:['zechs','톨기스','라이트닝 바론']},
+ 'w3|n4':{e:['스타스크림','썬더크래커','스카이워프','사운드웨이브','쇼크웨이브']},
+ 'w3|n5':{e:['진크스 IV','아헤드','진크스 III','스로네 츠바이']},
+ 'w3|n6':{e:['기라 도가','자쿠 III','도벤 울프','큐베레이 Mk-II'],r:['기라 도가','도벤 울프','자쿠 III']},
+ 'w3|n7':{e:['자쿠 워리어','슬래시 자쿠 팬텀','거너 자쿠 워리어'],c:['rau','프로비던스 건담','공간 인식 능력']},
+ 'g1|n0':{e:['자쿠 II','구프','돔','자쿠 II']},
+ 'g1|n1':{e:['자쿠 II','릭 돔','자쿠 II'],c:['matsunaga','신 마츠나가 전용 자쿠 II','솔로몬의 흰 늑대']},
+ 'g1|n2':{e:['겔구그','릭 돔','겔구그'],c:['johnny','조니 라이덴 전용 자쿠 II','진홍의 번개']},
+ 'g2|n0':{e:['하이잭','마라사이','바운드 독','가브스레이','팔라스 아테네']},
+ 'g2|n1':{e:['릭 돔','겔구그','릭 돔'],c:['gato','아나벨 가토 전용 겔구그','솔로몬의 악몽']}})}catch(e){console.error(e)}
+QS.push(['nw5','전역 제3장 완료',()=>warSt('w3').done.n8?1:0,1,8000,0],['nw6','전역 외전 I 완료',()=>warSt('g1').done.n3?1:0,1,3000,0],['nw7','전역 외전 II 완료',()=>warSt('g2').done.n3?1:0,1,5000,0]);
+
+/* ===== 지옥 · 심연 난이도 도전 모드 ===== */
+CHL.push(
+ {id:'hz1',n:'지옥의 호송로',d:'지옥 수송선 호위 승리',gm:'esc',dif:4,ok:p=>true,rw:3500},
+ {id:'hz2',n:'지옥 탈출',d:'지옥 탈출 작전 승리',gm:'run',dif:4,ok:p=>true,rw:3500},
+ {id:'hz3',n:'지옥의 참수 작전',d:'8턴 안에 · 지옥 지휘관 격파 승리',gm:'cmd',dif:4,tl:8,ok:p=>true,rw:4000},
+ {id:'hz4',n:'구세대 지옥행',d:'SR 등급 이하만 · 지옥 섬멸전 승리',gm:'ann',dif:4,ok:p=>p.every(k=>['N','R','SR'].includes(RAR[k])),rw:5000},
+ {id:'hz5',n:'홀로 선 지옥',d:'기체 1기만 · 지옥 보스 레이드 승리',gm:'boss',dif:4,ok:p=>p.length==1,rw:6000},
+ {id:'hz6',n:'지옥의 침략자',d:'DG 세포 침략자 섬멸 (지옥)',gm:'inv',fac:'dg',dif:4,ok:p=>true,rw:4000},
+ {id:'hz7',n:'한 작품의 혼',d:'같은 작품 기체만 (3기 이상) · 지옥 섬멸전 승리',gm:'ann',dif:4,ok:p=>p.length>=3&&p.every(k=>SER[k]==SER[p[0]]),rw:4500},
+ {id:'az1',n:'심연의 방어선',d:'심연 거점 사수 승리',gm:'hold',dif:5,ok:p=>true,rw:7000},
+ {id:'az2',n:'심연의 참수',d:'심연 지휘관 격파 승리',gm:'cmd',dif:5,ok:p=>true,rw:7000},
+ {id:'az3',n:'봉인된 심연',d:'카드 · 필살기 금지 · 심연 서바이벌 클리어',gm:'surv',dif:5,nc:1,nu:1,ok:p=>true,rw:9000},
+ {id:'az4',n:'무결의 심연',d:'아군 격파 시 실패 · 심연 섬멸전 승리',gm:'ann',dif:5,nl:1,ok:p=>true,rw:8000},
+ {id:'az5',n:'사도의 심연',d:'사도 침략자 섬멸 (심연)',gm:'inv',fac:'angel',dif:5,ok:p=>true,rw:7000},
+ {id:'az6',n:'빈사의 심연',d:'HP 50%로 시작 · 심연 거점 점령 승리',gm:'cap',dif:5,hh:.5,ok:p=>true,rw:8000},
+ {id:'az7',n:'신들의 황혼',d:'UR · EX 없이 · 심연 보스 레이드 승리',gm:'boss',dif:5,ok:p=>p.every(k=>!['UR','EX'].includes(RAR[k])),rw:10000});
+
+/* ===== 업적 · 미션 추가 ===== */
+const acI=(k,n)=>{GS();SAVE.ac=SAVE.ac||{};SAVE.ac[k]=(SAVE.ac[k]||0)+(n||1)};const acG=k=>(SAVE.ac||{})[k]||0;
+const ckAC=check;check=function(){const was=S&&S.over;const r=ckAC.apply(this,arguments);try{if(!S||!S.over||was||S.over!='승리!')return r;const me=S.u.filter(u=>u.side==0&&(!ON||!ON.co||!u.own||u.own==ON.role)),ks=me.map(u=>u.k),d=(()=>{try{return dif()}catch(e){return 1}})();
+ const ev=(k)=>{acI(k);mEv(k,1)};
+ if(S.wrn)ev('win_war');if(!ON&&d>=4)ev('win_hell');if(!ON&&d>=5)ev('win_abyss');if(S.gm=='surv')ev('win_surv');if(S.gm=='inv')ev('win_inv');if(S.gm=='esc')ev('win_esc');if(S.gm=='run')ev('win_run');if(S.gm=='hold')ev('win_hold');if(S.gm=='cmd')ev('win_cmd');if(S.gm=='cap')ev('win_cap');
+ if(ks.length==1)ev('win_solo');if(ks.length&&ks.every(k=>SER[k]=='sd'))ev('win_sgk');const nm=ks.map(k=>U[k].n).join('|');if(/유비/.test(nm)&&/관우/.test(nm)&&/장비/.test(nm))ev('win_touen');
+ if(ks.some(k=>RAR[k]=='EX'))ev('win_ex');if(ks.length&&ks.every(k=>RAR[k]=='N'))ev('win_alln');if(S.turn<=3)ev('win_fast');store()}catch(e){console.error(e)}return r};
+MPD.push(['dsv','서바이벌 1회 클리어','win_surv',1,150],['dhl','지옥 이상 난이도 1회 승리','win_hell',1,300],['dwr','전역 모드 1회 승리','win_war',1,180],['dinv2','침략자 섬멸 1회','win_inv',1,150],['dsolo','기체 1기로 1회 승리','win_solo',1,200],['dfast','3턴 안에 1회 승리','win_fast',1,200]);
+MPW.push(['wwr','전역 모드 3회 승리','win_war',3,700],['whl','지옥 이상 3회 승리','win_hell',3,1200],['wsv','서바이벌 3회 클리어','win_surv',3,700],['winv2','침략자 섬멸 3회','win_inv',3,700],['wmix','섬멸전 외 모드 3회 승리','win_mode',3,600],['wab','심연 1회 승리','win_abyss',1,1500]);
+const bondL3=()=>{try{return Object.values(SAVE.bond||{}).filter(c=>bdLv(c)>=3).length}catch(e){return 0}};
+QS.push(
+ ['ac1','지옥 이상 5승',()=>acG('win_hell'),5,2000,0],['ac2','지옥 이상 25승',()=>acG('win_hell'),25,6000,0],['ac3','심연 10승',()=>acG('win_abyss'),10,8000,0],
+ ['ac4','도전 모드 10개 클리어',()=>Object.keys(SAVE.ch||{}).length,10,2000,0],['ac5','도전 모드 30개 클리어',()=>Object.keys(SAVE.ch||{}).length,30,6000,0],
+ ['ac6','지옥·심연 도전 모두 클리어',()=>CHL.filter(c=>c.dif>=4&&(SAVE.ch||{})[c.id]).length,CHL.filter(c=>c.dif>=4).length,15000,0],
+ ['ac7','기체 100종 수집',()=>SAVE.own.length,100,2000,0],['ac8','기체 200종 수집',()=>SAVE.own.length,200,5000,0],['ac9','EX 기체 획득',()=>nOwn('EX'),1,1500,0],
+ ['ac10','인연 Lv3 1쌍',()=>bondL3(),1,1000,0],['ac11','인연 Lv3 5쌍',()=>bondL3(),5,4000,0],['ac12','파일럿 10명 스카우트',()=>Object.keys(SAVE.pn||{}).length,10,1500,0],
+ ['ac13','전역 모드 20승',()=>acG('win_war'),20,3000,0],['ac14','서바이벌 10회 클리어',()=>acG('win_surv'),10,2500,0],['ac15','침략자 섬멸 15회',()=>acG('win_inv'),15,2500,0],
+ ['ac16','호위·탈출·사수·참수 각 3승',()=>Math.min(acG('win_esc'),acG('win_run'),acG('win_hold'),acG('win_cmd')),3,3000,0],
+ ['ac17','일기당천: 기체 1기로 10승',()=>acG('win_solo'),10,3000,0],['ac18','도원결의: 유비·관우·장비 함께 승리',()=>acG('win_touen'),1,1500,0],
+ ['ac19','삼국지 통일: 삼국전 기체만으로 10승',()=>acG('win_sgk'),10,2500,0],['ac20','잡초 군단: N 등급만으로 5승',()=>acG('win_alln'),5,3000,0],
+ ['ac21','전광석화: 3턴 안에 10승',()=>acG('win_fast'),10,2500,0],['ac22','EX 기체와 함께 30승',()=>acG('win_ex'),30,3000,0]);
+
+/* ===== 누적(스택) 능력을 기체 정보에 표시 · 보드 위 상태 아이콘은 숨김 ===== */
+const stList0=stList;stList=function(u){const L=stList0(u);try{if(!u||u.hp<=0)return L;const P=[],a=(i,n,d,c)=>P.push([i,n,d,c||'g']);
+ const o=typeof spxOf=='function'?spxOf(u.k):null,has=e=>typeof spHas=='function'&&spHas(u,e);
+ if(u.spOn&&o)a('◆',o.n+' 활성','특수 패시브가 이 전투 끝까지 켜져 있어요','g');
+ if(has('resolve')&&(u.spRs||0)>0)a('🔥',(o?o.n:'전우의 원수')+' ×'+u.spRs+'/2','아군이 격파될 때마다 쌓여요 — 지금 위력 +'+(25*u.spRs)+'% (최대 2스택)','g');
+ if(has('combo')&&(u.spCn||0)>0)a('🔗','연속 공격 '+Math.min(3,u.spCn)+'/3단','같은 적을 연달아 공격할 때마다 쌓여요 — 그 적에게 위력 +'+(10*Math.min(3,u.spCn))+'%','g');
+ if(u.sprn)a('🌀','나선력 +'+u.sprn+'/5','공격할 때마다 위력 +1씩 쌓여요 (최대 +5)','g');
+ if(u.stk)a('📈',(u.boss?'초반응 ':'누적 강화 ')+'+'+u.stk,'적 턴마다 위력이 쌓여요','b');
+ if(has('awaken')&&u.spAw)a('🌟','위기 각성 발동','HP 50% 이하에서 각성해 위력 +20%','g');
+ if((u.spSt||0)>0&&o&&o.c=='still2'&&!u.spOn)a('⏳','정지 '+u.spSt+'/2라운드','움직이지 않고 2라운드를 버티면 특수 패시브가 켜져요','r');
+ if((u.kc||0)>0)a('💥','격파 '+u.kc,'이번 전투에서 격파한 적 수','r');
+ return P.concat(L)}catch(e){return L}};
+try{(document.head||document.body).insertAdjacentHTML('beforeend','<style id="stkcss">#ul .sts,.sts{display:none!important}</style>')}catch(e){}
 
 
 /* ===== Firebase 판 전용 화면 보강 ===== */
