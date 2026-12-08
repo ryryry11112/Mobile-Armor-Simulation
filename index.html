@@ -4820,7 +4820,7 @@ async function aexSave(name,obj){const t=JSON.stringify(obj);try{const dl=window
 async function assetExport(kind){if(AEX.busy)return;AEX.busy=1;const ids=Object.keys(SHIMG).filter(id=>SHIMG[id]&&(kind=='v'?id.startsWith('v_'):!id.startsWith('v_')));let n=0,fail=0;const out={v:1,img:{},voc:{},q:{}};
  for(const id of ids){try{const u=SHIMG[id];if(kind=='v'){const t=(await (await fetch(u)).text()).trim();const d=/^[A-Za-z0-9+/=]+$/.test(t.slice(0,200))?aexWav(t):null;if(d)out.voc[id.slice(2)]=d;else fail++}else out.img[id]=await aexShrink(u,id.startsWith('__')?512:288)}catch(e){fail++}
   if(++n%8==0||n==ids.length){AEX.msg=(kind=='v'?'🎙 음성':'🖼 이미지')+' 정리 중… '+n+'/'+ids.length;if(mode=='prot')draw()}}
- if(kind!='v'){try{for(const k in IMG){if(!out.img[k]&&typeof IMG[k]=='string'&&IMG[k].startsWith('data:image'))out.img[k]=await aexShrink(IMG[k],288)}}catch(e){}try{for(const k in PQ){const a=JSON.stringify(PQ[k]||[]),b=JSON.stringify((typeof PQ0!='undefined'&&PQ0[k])||[]);if(a!=b)out.q[k]=PQ[k]}}catch(e){}}
+ if(kind!='v'){try{for(const k in IMG){if(!out.img[k]&&typeof IMG[k]=='string'&&IMG[k].startsWith('data:image'))out.img[k]=await aexShrink(IMG[k],288)}try{if(typeof EXIMG!='undefined')for(const k in EXIMG){if(!out.img[k]&&typeof EXIMG[k]=='string'&&EXIMG[k].startsWith('data:image'))out.img[k]=await aexShrink(EXIMG[k],288)}}catch(e){}}catch(e){}try{for(const k in PQ){const a=JSON.stringify(PQ[k]||[]),b=JSON.stringify((typeof PQ0!='undefined'&&PQ0[k])||[]);if(a!=b)out.q[k]=PQ[k]}}catch(e){}}
  const name=kind=='v'?'ms-voice.json':'ms-img.json',ok=await aexSave(name,out);AEX.busy=0;AEX.msg=(ok?'✅ '+name+' 파일을 만들었어요':'⚠ 파일 저장이 거절됐어요 — 다시 눌러 주세요')+' · '+(kind=='v'?Object.keys(out.voc).length+'개 음성':Object.keys(out.img).length+'개 이미지 · 대사 '+Object.keys(out.q).length+'명')+(fail?' · 실패 '+fail:'');if(mode=='prot')draw()}
 const prtAX=protScreen;protScreen=function(){prtAX.apply(this,arguments);try{if(typeof FB!=='undefined')return;const O=$('bot');O.insertAdjacentHTML('beforeend',`<div class="box"><b>🖼 공용 이미지·대사·음성 내보내기 (새 사이트용)</b><br><small>등록한 기체·파일럿·보스 이미지와 대사, 음성을 파일로 만들어요. 받은 ms-img.json · ms-voice.json 을 GitHub의 index.html 옆에 올리면 새 사이트에도 똑같이 나와요.</small>
  <div class="row"><button class="pri" ${AEX.busy?'disabled':''} onclick="assetExport('i')">🖼 이미지·대사 파일 만들기</button><button ${AEX.busy?'disabled':''} onclick="assetExport('v')">🎙 음성 파일 만들기</button></div>${AEX.msg?`<small class="socm">${fEsc(AEX.msg)}</small>`:''}</div>`)}catch(e){}};
@@ -5642,6 +5642,15 @@ let PKMIXINFO=[];
  G.forEach((g,i)=>{const id='mixp'+(i+1);keep.push({id,n:'작품 모음 팩 '+(i+1),d:g.map(s=>(SERN[s]||s)+' '+bySer[s].length).join(' · '),f:k=>g.includes(SER[k])});PKI[id]='🎴'});
  PKMIXINFO=G.map(g=>g.map(s=>[s,bySer[s].length]));
  PACKS.length=0;keep.forEach(p=>PACKS.push(p))}catch(e){console.error(e)}})();
+
+/* ===== EX 이미지 완전 독립: EX는 자기 이미지만 써요 (원본 UR 이미지를 따라가지 않음) ===== */
+var EXIMG={};
+(()=>{try{let raw={};try{raw=JSON.parse(localStorage.getItem('gt_img')||'{}')}catch(e){}
+ Object.keys(U).filter(k=>RAR[k]=='EX').forEach(id=>{const ds=Object.getOwnPropertyDescriptor(IMG,id),b=EXB[id];if(raw[id])EXIMG[id]=raw[id];else if(ds&&'value' in ds&&ds.value)EXIMG[id]=ds.value;
+  Object.defineProperty(IMG,id,{get:()=>EXIMG[id]||SHIMG[id]||undefined,set:v=>{if(v)EXIMG[id]=v;else delete EXIMG[id]},enumerable:false,configurable:true})})}catch(e){console.error(e)}})();
+const exOwn=k=>!!(EXIMG[k]||SHIMG[k]);
+const svEX=sv;sv=function(){try{const o={};for(const k in IMG)o[k]=IMG[k];Object.assign(o,EXIMG);localStorage.setItem('gt_img',JSON.stringify(o))}catch(e){try{svEX()}catch(e2){}}};
+const setImgEX=setImg;setImg=function(k,f){if(RAR[k]=='EX'&&!f){delete EXIMG[k];sv();try{if(DBX)DBX.doc('imgs/'+k).delete().catch(()=>{})}catch(e){}msg='';return draw()}return setImgEX.apply(this,arguments)};
 
 
 /* ===== Firebase 판 전용 화면 보강 ===== */
