@@ -881,7 +881,7 @@ if(ul[7])alive(u.side).forEach(a=>{const h=a.hp;a.hp=Math.min(U[a.k].hp,a.hp+ul[
 shake(1);check();S.busy=PB;draw();await sleep(300)}
 /* ===== 협동 모드 (2인 + AI) ===== */
 var coSel=0;
-const PN=()=>ON&&ON.co?2:(ON?3:3+hgSlots()),CP=()=>ON&&ON.co?9:12;
+const PN=()=>ON&&ON.co?2:(ON?3:3+hgSlots()),CP=()=>ON&&ON.co?9:(ON?12:12+5*hgSlots());
 const setMode=()=>{mode=!S.over&&S.tok==ON.role?'play':'opp'};
 function coTeam(d){const ex=[...d.hp,...d.gp],ks=Object.keys(U).filter(k=>!ex.includes(k)),sh=a=>a.sort(()=>Math.random()-.5),lo=sh(ks.filter(k=>RO.indexOf(RAR[k])<3)).slice(0,4),hi=sh(ks.filter(k=>RO.indexOf(RAR[k])>=3))[0];return[hi,...lo]}
 function startCo(d){R0=mulb(d.seed);FL=false;
@@ -994,7 +994,7 @@ df('V 건담 계보',['빅토리 건담','V2 건담','V2 어설트 버스터 건
 Object.keys(SERN).forEach(s=>df('작품: '+SERN[s],Object.keys(U).filter(k=>SER[k]==s).map(k=>U[k].n)));
 df('지구연방군 전체',Object.keys(U).filter(k=>FAC[k]=='fed').map(k=>U[k].n));df('지온군 전체',Object.keys(U).filter(k=>FAC[k]=='zeon').map(k=>U[k].n))})();
 const synCapB=b=>{if(!b)return 0;const v=b.m.size<=4?6:b.m.size<=9?4:b.m.size<=19?2:b.m.size<=39?1:0;return ON&&ON.co?Math.ceil(v/2):v};
-const capFor=ks=>{const b=ks.length>=Math.min(3,PN())?synBest(ks):null;return (ON&&ON.co?9:12)+synCapB(b)};
+const capFor=ks=>{const b=ks.length>=Math.min(3,PN())?synBest(ks):null;return CP()+synCapB(b)};
 const synBest=ks=>{const need=Math.min(3,ks.length),L=SYN.map(g=>[g,ks.filter(k=>g.m.has(k)).length]).filter(x=>x[1]>=need&&need>=2);L.sort((a,b)=>b[1]-a[1]||a[0].m.size-b[0].m.size);return L.length?L[0][0]:undefined};
 function synInfo(ks){if(ks.length<Math.min(3,PN()))return null;const c=synBest(ks);return c?{c,t:synT(c.m.size)}:null}
 function applySyn(side,own){const us=S.u.filter(u=>u.side==side&&(!own||u.own==own));if(us.length<2)return;const c=synBest(us.map(u=>u.k));if(!c)return;
@@ -3748,7 +3748,7 @@ const gmFX=genMap;genMap=function(mi,th){const m=gmFX(mi,th);try{const g=m.g,H=g
 /* --- 상단 메인 버튼 (메뉴 화면 공통) --- */
 const drawBK=draw;draw=function(){const r=drawBK.apply(this,arguments);try{if(!['menu','play','ai','opp','pick'].includes(mode)){const h=$('top')&&$('top').querySelector&&$('top').querySelector('.hud');if(h&&!h.querySelector('.bk'))h.insertAdjacentHTML('afterbegin',`<button class="bk" onclick="go('menu')">← 메인</button>`)}}catch(e){}return r};
 /* --- 기지 --- */
-const BF={hg:{n:'🏭 격납고',d:['출격 슬롯 +1 (최대 4기)','편성 프리셋 5칸 → 8칸','출격 슬롯 +1 (최대 5기)'],c:[800,1600,3000]},
+const BF={hg:{n:'🏭 격납고',d:['출격 슬롯 +1 (최대 4기) · 코스트 한도 +5','편성 프리셋 5칸 → 8칸','출격 슬롯 +1 (최대 5기) · 코스트 한도 +5'],c:[800,1600,3000]},
  lab:{n:'🔬 연구소',d:['전용 카드 개발 (3기)','개발 가능 8기','개발 무제한'],c:[700,1500,2800]},
  tr:{n:'🏋 훈련장',d:['파일럿 스킬 선택 · 특훈','전투 경험치 ×1.5','세 번째 스킬 (Lv9)'],c:[600,1400,2600]},
  op:{n:'🛰 작전실',d:['전역 적 정보 · 지휘관 추적','전역 거점 보상 +20%','지휘관 격파 보상 +50%'],c:[600,1400,2600]},
