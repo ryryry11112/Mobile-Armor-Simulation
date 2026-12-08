@@ -6307,6 +6307,18 @@ bLines=function(key,lv){const [a,b]=key.split('|');let L;
  else{const A=PV[a],B=PV[b];if(A&&B){const [x,y]=lv==2?[b,a]:[a,b],X=PV[x],Y=PV[y];L=[[x,X[0][lv-1]],[y,Y[1][lv-1]]]}else L=BGEN[lv-1].map(([s,t])=>[s=='A'?a:b,t])}
  return L.map(([s,t])=>[pNm(s),t])};
 
+/* ===== 시너지 중복 적용: 3기 이상 모인 시너지는 전부 적용 · 협동은 두 플레이어 기체를 합쳐 판정 ===== */
+const synAll=ks=>SYN.map(g=>[g,ks.filter(k=>g.m.has(k)).length]).filter(x=>x[1]>=3).map(x=>x[0]).sort((a,b)=>a.m.size-b.m.size);
+applySyn=function(side,own){if(own&&ON&&ON.co){if(own!='h')return;own=null}
+ const us=S.u.filter(u=>u.side==side&&(!own||u.own==own));if(us.length<3)return;const L=synAll(us.map(u=>u.k));if(!L.length)return;
+ us.forEach(u=>{u.ba=0;u.bd=0;u.btn=0;u.syn='';u.bsp=0});const nm={};let ss=0;
+ L.forEach(c=>{const t=synT(c.m.size),b=t[3],mem=us.filter(u=>c.m.has(u.k));mem.forEach(u=>{u.ba+=b.atk||0;u.bd+=b.def||0;u.btn+=b.tn||0;u.sp=Math.min(3,u.sp+(b.sp||0));u.bsp+=b.sp||0;(nm[S.u.indexOf(u)]=nm[S.u.indexOf(u)]||[]).push(`${c.n} [${t[1]}]`)});
+  if(!side&&t[1]=='SS'&&mem.some(u=>!ON||!ON.co||u.own==ON.role))ss=1;S.log.unshift(`⚡ ${side?'상대':'아군'} 시너지: ${c.n} [${t[1]}] ${t[2]} (${mem.length}기)`)});
+ us.forEach(u=>{const n=nm[S.u.indexOf(u)];if(n){const p=[u.ba?'공격+'+u.ba:'',u.bd?'방어+'+u.bd:'',u.btn?'명중 기준-'+u.btn:'',u.bsp?'시작 필살+'+u.bsp:''].filter(Boolean).join(' · ');u.syn=n.join(' + ')+(p?' → '+p:'')}});
+ if(ss){SAVE.syn=(SAVE.syn||0)+1;store()}};
+synInfo=function(ks){if(ks.length<3)return null;const L=synAll(ks);if(!L.length)return null;const T=L.map(c=>synT(c.m.size));
+ return{c:{n:L.map(c=>c.n).join(' + ')},t:[0,T.map(t=>t[1]).join('·'),L.length>1?'모두 적용 — '+T.map(t=>t[2]).join(' / '):T[0][2]]}};
+
 
 /* ===== Firebase 판 전용 화면 보강 ===== */
 const prtFB=protScreen;protScreen=function(){prtFB.apply(this,arguments);try{const O=$('bot'),u=FB.auth&&FB.auth.currentUser;
