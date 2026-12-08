@@ -6099,6 +6099,48 @@ const RDMep=RDM;RDM=function(u,w,t,d){let x=RDMep(u,w,t,d);try{const a=epxOf(u),
 const peEP=phaseEnd;phaseEnd=function(us){try{(us||[]).forEach(u=>{const a=epxOf(u);if(a&&a[1].rg&&u.hp>0){const h=spHeal(u,U[u.k].hp*a[1].rg);if(h)log('  ↳ '+U[u.k].n+' 야전 수리 +'+h)}})}catch(e){}return peEP.apply(this,arguments)};
 const detEP=detHTML;detHTML=function(k,u){let h=detEP.apply(this,arguments);try{const a=u&&epxOf(u);if(a&&h.indexOf('<h4>패시브</h4>')>=0)h=h.replace('<h4>패시브</h4>','<h4>패시브</h4><div class="dr"><span style="color:#f87171">⚠ 적 전용 · '+a[0]+'</span><b>'+a[2]+' <i style="opacity:.8">(최고 난이도 보정)</i></b></div>')}catch(e){}return h};
 
+/* ===== BGM 음향 개선: 리버브·딜레이·사이드체인 펌핑 · 필터 슈퍼소 리드 · 펀치감 있는 드럼 + SF 액션 테마 재작곡 ===== */
+var MFX=null;
+function mfxInit(){if(MFX||!AC||!mg)return;const a=AC;try{
+ const out=a.createDynamicsCompressor();out.threshold.value=-16;out.ratio.value=4;out.attack.value=.004;out.release.value=.18;out.connect(a.destination);
+ const pump=a.createGain();pump.gain.value=1;const hp=a.createBiquadFilter();hp.type='highpass';hp.frequency.value=28;
+ try{mg.disconnect()}catch(e){}mg.connect(hp);hp.connect(pump);pump.connect(out);
+ const len=Math.floor(a.sampleRate*2.4),ir=a.createBuffer(2,len,a.sampleRate);for(let c=0;c<2;c++){const d=ir.getChannelData(c);for(let i=0;i<len;i++)d[i]=(Math.random()*2-1)*Math.pow(1-i/len,3.2)}
+ const rv=a.createConvolver();rv.buffer=ir;const rg=a.createGain();rg.gain.value=.22;pump.connect(rv);rv.connect(rg);rg.connect(out);
+ const dl=a.createDelay(1.5),fb=a.createGain(),dlp=a.createBiquadFilter(),dg=a.createGain();dl.delayTime.value=.3;fb.gain.value=.32;dlp.type='lowpass';dlp.frequency.value=2600;dg.gain.value=.16;
+ pump.connect(dl);dl.connect(dlp);dlp.connect(fb);fb.connect(dl);dlp.connect(dg);dg.connect(out);
+ MFX={out,pump,dl,rg}}catch(e){console.error(e)}}
+const auMX=au;au=function(){const r=auMX.apply(this,arguments);try{if(AC&&mg&&!MFX)mfxInit()}catch(e){}return r};
+function mPump(t,d){try{if(!MFX)return;const g=MFX.pump.gain,n=AC.currentTime+t;g.cancelScheduledValues(n);g.setValueAtTime(.5,n);g.linearRampToValueAtTime(1,n+(d||.2))}catch(e){}}
+/* 필터를 거친 두 겹 신스 — 톱니·사각파는 덜 날카롭고 두껍게 */
+const voMX=vo;vo=function(f,t,d,ty,v,att,dst,det){const a=AC;if(!a||(ty!='sawtooth'&&ty!='square'))return voMX.apply(this,arguments);try{
+ const n=a.currentTime+t,g=a.createGain(),lp=a.createBiquadFilter();lp.type='lowpass';lp.Q.value=1.2;const c0=Math.min(9000,f*9),c1=Math.max(400,Math.min(5000,f*2.6));lp.frequency.setValueAtTime(c0,n);lp.frequency.exponentialRampToValueAtTime(c1,n+Math.max(.05,Math.min(d,.5)));
+ g.gain.setValueAtTime(.0001,n);g.gain.linearRampToValueAtTime(v,n+(att||.01));g.gain.setValueAtTime(v*.85,n+Math.max(att||.01,d*.6));g.gain.exponentialRampToValueAtTime(.0005,n+d);lp.connect(g);g.connect(dst||mg);
+ (det?[det]:[-9,9]).forEach(dt=>{const o=a.createOscillator();o.type=ty;o.frequency.setValueAtTime(f,n);o.detune.setValueAtTime(dt,n);o.connect(lp);o.start(n);o.stop(n+d+.05)})}catch(e){}};
+mKick=function(t,v){v=v||.5;tone(165,t,.24,'sine',v*1.15,mg,42);nz(t,.02,v*.35,'highpass',3000,0,mg);mPump(t,.22)};
+mSnare=function(t,v){v=v||.24;nz(t,.2,v,'bandpass',1900,900,mg,.9);nz(t,.09,v*.6,'highpass',5000,0,mg);tone(210,t,.1,'triangle',.13,mg,140)};
+mHat=function(t,v,op){nz(t,op?.16:.03,(v||.08)*.9,'highpass',9000,0,mg)};
+/* 재작곡: 내 턴 · 적 턴 · 동료 턴 · 필살기 */
+Object.assign(MT,{
+ b:{n:'전선 돌파',d:'아군 턴',bpm:152,key:57,sc:'min',lw:'sawtooth',lv:.05,pad:2,arp:'01213121',
+  A:[[45,'m'],[41,'M'],[48,'M'],[43,'M']],B:[[41,'M'],[43,'M'],[45,'m'],[40,'M']],
+  la:'0:2 2:2 4:4 7:4 6:2 4:2 2:4 4:8 4:4 7:2 9:2 10:4 9:4 7:2 6:2 4:4 7:8 -:4',lb:'11:4 10:2 9:2 7:4 9:4 10:8 9:4 7:4 6:4 7:2 9:2 11:4 9:4 7:8 4:4 -:4',
+  bs:'xxoxxxoxxxoxxfox',k:'x...x...x...x.x.',sn:'....x.......x...',h:'.x.x.x.x.x.x.xxx'},
+ e:{n:'위협 접근',d:'적 턴',bpm:138,key:52,sc:'phr',lw:'sawtooth',lv:.045,pad:2,arp:'02120212',
+  A:[[40,'p'],[41,'p'],[43,'p'],[41,'p']],B:[[40,'p'],[46,'p'],[45,'p'],[43,'p']],
+  la:'0:6 1:2 0:4 -:4 3:6 1:2 0:8 4:6 5:2 4:4 3:4 1:8 0:4 -:4',lb:'7:4 8:4 7:4 5:4 3:8 1:8 0:4 1:4 3:4 5:4 4:8 1:4 -:4',
+  bs:'x.xox.xox.xoxfxo',k:'x..x..x.x..x..x.',sn:'....x.......x..x',h:'x.x.x.x.x.x.x.x.'},
+ al:{n:'협공 전선',d:'동료 턴',bpm:140,key:50,sc:'dor',lw:'square',lv:.045,pad:2,arp:'02130213',
+  A:[[50,'m7'],[55,'M'],[48,'M'],[45,'m']],B:[[46,'M'],[48,'M'],[50,'m'],[52,'M']],
+  la:'4:4 3:2 4:2 7:4 4:4 3:4 1:4 0:8 1:4 3:2 4:2 6:4 7:4 9:8 7:4 -:4',lb:'7:4 9:4 10:4 9:4 7:8 4:8 6:4 7:4 9:4 7:4 4:8 -:8',
+  bs:'x.xxx.xox.xxx.xo',k:'x...x...x...x...',sn:'....x.......x...',h:'.xxx.xxx.xxx.xox'},
+ ex:{n:'결정타',d:'필살기',bpm:174,key:53,sc:'hm',lw:'sawtooth',lv:.055,pad:2,arp:'01210121',oct2:1,
+  A:[[41,'m'],[37,'M'],[39,'M'],[36,'M']],B:[[41,'m'],[44,'M'],[39,'M'],[40,'M']],
+  la:'0:2 2:2 4:2 7:2 9:4 7:2 4:2 5:4 4:2 2:2 1:4 -:4 0:2 2:2 4:2 7:2 11:4 9:2 7:2 8:8 7:4 -:4',lb:'14:4 12:2 11:2 9:4 7:4 8:4 9:2 11:2 12:8 11:2 9:2 8:2 7:2 9:4 11:4 14:12 -:4',
+  bs:'xxoxxxoxxxoxxfox',k:'x.x.x.x.x.x.x.x.',sn:'....x.......x.x.',h:'xxxxxxxxxxxxxxxx'}});
+['b','e','al','ex'].forEach(k=>{const P=MT[k];P.LA=mtParse(P.la);P.LB=mtParse(P.lb)});
+try{if(MS&&MS.k)MS.k=''}catch(e){}
+
 
 /* ===== Firebase 판 전용 화면 보강 ===== */
 const prtFB=protScreen;protScreen=function(){prtFB.apply(this,arguments);try{const O=$('bot'),u=FB.auth&&FB.auth.currentUser;
