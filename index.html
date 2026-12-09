@@ -6947,6 +6947,7 @@ const OP9={
  self:(u,[o])=>{if(o.buff)u.buff+=o.buff;if(o.mv)u.mv2+=o.mv;if(o.def)u.def2=Math.max(u.def2||0,o.def);if(o.ev)u.ev2=Math.max(u.ev2||0,o.ev);if(o.sp)u.sp=Math.min(3,u.sp+o.sp);if(o.heal){const h=u.hp;u.hp=Math.min(U[u.k].hp,u.hp+o.heal);if(u.hp>h)log('💚 '+U[u.k].n+' 회복 +'+(u.hp-h))}return 1},
  team:(u,[o])=>{alive(u.side).forEach(a=>{if(o.buff)a.buff+=o.buff;if(o.def)a.def2=Math.max(a.def2||0,o.def);if(o.heal&&a!==u){a.hp=Math.min(U[a.k].hp,a.hp+o.heal)}});return 1},
  jam:(u,[r,p,a,m])=>{const L=foes(u).filter(e=>dist(u,e)<=r&&e.hp>0);L.forEach(e=>{e.buff=(e.buff||0)-p;if(a)e.aim=(e.aim||0)-a;if(m)e.mv2=(e.mv2||0)-m});return L.length?1:0},
+ cls:(u,[])=>{try{const n=stClr(u,'b');if(n)log('  ✨ '+U[u.k].n+' 디버프 해제 '+n+'개')}catch(e){}return 1},
  burn:(u,[r])=>{const L=foes(u).filter(e=>dist(u,e)<=r&&e.hp>0);L.forEach(e=>e.brn=3);return L.length?1:0}};
 const F9={};const mk9=(id,ic,col,desc,ops)=>{F9[id]=ops;XF[id]=[ic,col,desc]};
 const xr9=xRun;xRun=function(u,fx){const O=F9[fx];if(!O)return xr9(u,fx);let any=0,ok=0,dm=0;for(const [op,...a] of O){const r=OP9[op](u,a);if(['near','low','aoe','multi'].includes(op)){dm=1;if(r)ok=1}if(r)any=1}return dm?ok:any};
@@ -6963,10 +6964,10 @@ let k=kOf9('고단나');if(k){setW(k,[['단나 펀치','ft',1,1,13,2,'P'],['단�
  UPAS['고단나']=['싱글 플라즈마 드라이브',{mel:2,def:1}];
  setC(k,1,'브레이커 슛 연속 킥','🦶','#1e40af','인접한 적 1기에 다리에 모은 에너지로 연속 킥 (피해 4×3)',[['multi',1,4,3]]);
  setC(k,2,'✦ 단나 온!','❤️','#ef4444','합체 코드 — 이번 턴 위력 +3 · 다음 내 턴까지 방어 +2 · HP +6',[['self',{buff:3,def:2,heal:6}]])}
-k=kOf9('고단나 트윈 드라이브 모드');if(k){setW(k,[['브레이커 슛','pk',1,1,15,2,'P'],['카운터 너클','sp',1,2,13,1,'P','slash','#f97316'],['스파이럴 파이어','sp',1,2,12,1,'P','slash','#f97316']]);
- U[k].ult=U[k].ult.slice();U[k].ult[0]='하트 브레이커 → 소울 브레이커';
+k=kOf9('고단나 트윈 드라이브 모드');if(k){setW(k,[['하트 브레이커','ft',1,1,15,2,'P'],['브레이커 슛','pk',1,1,14,1,'P'],['카운터 너클','sp',1,2,13,1,'P','slash','#f97316']]);
+ U[k].ult=U[k].ult.slice();U[k].ult[0]='소울 브레이커';
  UPAS['고단나 트윈 드라이브 모드']=['트윈 플라즈마 드라이브',{atk:1,mel:2,def:1,ult:3}];
- setC(k,1,'하트 브레이커 풀 스로틀','💥','#dc2626','인접한 적 1기에 펀치 후 리볼버 5연발 (피해 4×5)',[['multi',1,4,5]]);
+ setC(k,1,'스파이럴 파이어','🌀','#f97316','몸을 회전시켜 불꽃 방출 — 인접한 적 전체에 피해 7 · 자신에게 걸린 디버프 해제 (구속 탈출)',[['aoe',1,7],['cls']]);
  setC(k,2,'✦ 소울 스핀 크래셔','🌀','#dc2626','2칸 안의 가장 가까운 적에게 회전 점프 킥 피해 13 · 그 주변 적에게 피해 4',[['near',2,13,4]])}
 k=kOf9('네오 옥서');if(k){setW(k,[['그래비티 봄버','bm',1,3,10,0,'P','beam','#a855f7'],['격투 (드롭킥 · 2단 킥)','ft',1,1,9,1,'P']]);
  U[k].ult=U[k].ult.slice();U[k].ult[0]='그래비티 봄버 · 나노 프레셔';U[k].ult[2]=1;U[k].ult[3]=2;
@@ -6986,13 +6987,13 @@ k=kOf9('G 건너');if(k){setW(k,[['윙 캐논','ct',3,6,13,0,'P'],['개틀링 �
 ['고단나','고단나 트윈 드라이브 모드','네오 옥서','코어 건너','G 건너'].forEach(n=>{try{delete PXC[kOf9(n)]}catch(e){}});
 /* 고 옥서와 합체한 트윈 드라이브 모드 (EX) */
 k='ex15';if(U[k]){const old=U[k].n,nn='고단나 풀 트윈 드라이브';
- setW(k,[['브레이커 슛 (푸른 불꽃)','pk',1,1,18,2,'P'],['카운터 너클 (푸른 불꽃)','sp',1,2,16,1,'P','slash','#38bdf8'],['스파이럴 파이어 (푸른 불꽃)','sp',1,3,15,1,'P','slash','#38bdf8']]);
- U[k].ult=U[k].ult.slice();U[k].ult[0]='고단나 트리플 드라이브';
+ setW(k,[['하트 브레이커 풀 스로틀','ft',1,1,18,2,'P'],['브레이커 슛 (푸른 불꽃)','pk',1,1,16,1,'P'],['카운터 너클 (푸른 불꽃)','sp',1,2,15,1,'P','slash','#38bdf8']]);
+ U[k].ult=U[k].ult.slice();U[k].ult[0]='파이어 소울 브레이커';
  [UPAS,SPT2,SPH,BRES].forEach(T=>{try{if(T&&T[old]!=null&&T[nn]==null)T[nn]=T[old]}catch(e){}});
  U[k].n=nn;NAMEK[nn]=k;
  UPAS[nn]=['고 옥서 트윈 드라이브',{atk:2,mel:1,gut:2,ult:4}];
  try{const r=SPT2[nn]||SPH[nn];if(r){r[2]='푸른 불꽃의 트윈 드라이브';r[3]='트리플 드라이브 싱크로'}for(const z in SPXC)delete SPXC[z]}catch(e){}
- setC(k,1,'하트 브레이커 → 파이어 소울 브레이커','🔥','#2563eb','2칸 안의 가장 가까운 적에게 불꽃 킥 피해 14 · 2칸 안의 적 전체 화상',[['near',2,14],['burn',2]]);
+ setC(k,1,'고단나 트리플 드라이브','⚔','#1d4ed8','셀레브레이더 검 형태로 세 플라즈마 드라이브 싱크로 — 3칸 안의 가장 가까운 적을 일도양단 피해 15 · 그 주변 적에게 피해 5',[['near',3,15,5]]);
  setC(k,2,'✦ 셀레브레이더 검 형태 장착','⚡','#1d4ed8','트리플 드라이브 준비 — 이번 턴 위력 +5 · 필살 게이지 +1 · HP +6',[['self',{buff:5,sp:1,heal:6}]]);
  [C[U[k].card],C[k+'c2']].forEach(c=>{if(c&&c.d)c.d=c.d.split('「풀 트윈 드라이브」').join('「푸른 불꽃의 트윈 드라이브」').split('「신혼 합체 극대」').join('「트리플 드라이브 싱크로」')});
  try{delete PXC[k]}catch(e){}}
@@ -7219,7 +7220,8 @@ const atkST9=attack;attack=async function(u,w,t){if(stBlock(u,'atk'))return;cons
 ATKH.push(function(u,w,t,hp0,s,N,ok){try{if(!ok||!t||t.hp>=hp0)return;const pa=STA9;STA9=u;try{
  const ch=Math.round(stSum(u,'ch'));if(ch>0&&t.hp>0){hit(t,ch);log('  ⚔ 연격 추가타 '+ch)}
  const r=wRider9(u,w);if(r&&t.hp>0){const crit=s>=N;if(crit||rnd(100)<r.p)stAdd(t,r.id,r.t,r.m)}
- const sg=SIG9[u.k];if(sg&&sg.via=='h'&&t.hp>0&&rnd(100)<(sg.p||35))sigApply(u,[t],sg)}finally{STA9=pa}}catch(e){console.error(e)}});
+ const sg=SIG9[u.k];if(sg&&sg.via=='h'&&t.hp>0&&rnd(100)<(sg.p||35))sigApply(u,[t],sg);
+ if(sg&&sg.wi!=null&&t.hp>0&&U[u.k].w.indexOf(w)==sg.wi&&(s>=N||rnd(100)<sg.wp))sigApply(u,[t],sg)}finally{STA9=pa}}catch(e){console.error(e)}});
 const ultST9=ult;ult=async function(u,t){if(stBlock(u,'ult'))return;const E=foes(u),h0=new Map(E.map(e=>[e,e.hp]));const pa=STA9;STA9=u;try{return await ultST9.apply(this,arguments)}finally{
  try{const D=E.filter(e=>e.hp<h0.get(e));D.forEach(stConsume);E.forEach(e=>{delete e._cons});const L=D.filter(e=>e.hp>0);const sg=SIG9[u.k];
   if(sg&&sg.via=='u')sigApply(u,L,sg);else{const r=uRider9(u);if(r)L.forEach(e=>stAdd(e,r.id,r.t,r.m))}
@@ -7317,7 +7319,7 @@ const SG={
 '더블오 퀀터 풀세이버':['순수종의 간파','🟩','g',{ev:2,tn:-2,th:3},2,'s','c1',[['@',1,0,'a'],['wkn',1.4,0,'a']]],
 '마이티 스트라이크 프리덤 건담':['마이티 록온 · 다중','🎯','b',{dis:1,fi:2},1,'f','u',[['dis',1.5,0,'a']],{sum:1}],
 '하슈마르':['학살 본능의 표적','🩸','b',{in:25,mv:-1},2,'f','u',[['@',1.4,0,'a']],{sum:1}],
-'고단나 트윈 드라이브 모드':['경화 (하트 브레이커)','🗿','b',{root:1,in:20},1,'f','c1',[['@',1.8,1,'u'],['@',1.8,1,'c']]],
+'고단나 트윈 드라이브 모드':['경화 (하트 브레이커)','🗿','b',{root:1,in:20},1,'f','w',[['@',1.6,1,'u'],['@',1.5,1,'c']],{wi:0,wp:100}],
 '그레이트 골드런':['황금의 결의','🐉','g',{out:25,imm:1},2,'s','c1',[['wkn',1.4,0,'a']]],
 '울트론':['울트론 해킹','🖧','b',{sil:1,tn:2},1,'f','u',[['@',1.4,0,'a']],{sum:1}],
 '콤바트라 V':['초전자 스핀 감전','⚡','b',{stun:1,in:20},1,'f','c1',[['@',1.9,1,'u']]],
@@ -7342,7 +7344,7 @@ const SG={
 '키카이오 최종 각성':['열권 연타 각인','🥊','b',{in:10,fi:3},2,'f','c1',[['@',1.8,1,'u']],{also:[['s','chn',2]]}],
 '빛의 마신 레이어스':['세피로의 가호','💖','g',{bar:10,rg:3,imm:1},2,'t','c1',[]],
 '파이어 제이데커 빅토리':['빅토리 체포','🚓','b',{stun:1,ev:-2},1,'f','c1',[['@',2,1,'u']]],
-'고단나 풀 트윈 드라이브':['경화 (푸른 불꽃)','🗿','b',{root:1,in:25,dot:2},1,'f','c1',[['@',2,1,'u'],['@',1.8,1,'c']]],
+'고단나 풀 트윈 드라이브':['경직 (풀 스로틀)','💥','b',{root:1,ev:-2,in:20},1,'f','w',[['@',1.7,1,'u'],['@',1.5,1,'c']],{wi:0,wp:100}],
 '그레이트 골드런 황금 대합체':['황금 용자의 맹세','🐲','g',{out:35,imm:1,th:3},2,'s','c1',[['wkn',1.5,0,'a']]],
 '울트론 프라임':['네트워크 지배','🖧','b',{sil:1,dis:1,tn:2},1,'f','c2',[['@',1.5,0,'a']],{sum:1}],
 '건담 캘리번 퍼멧 스코어 8':['퍼멧 저주','🧬','b',{dot:4,tn:2,sil:1},2,'f','c1',[['@',1.6,1,'u']]],
@@ -7399,6 +7401,13 @@ const reg=(k,nm,a,key)=>{const [n,ic,kk,c,t,to,via,cb,ex]=a;const id='sg_'+key;s
  const sx=(cb||[]).map(([st,mul,cons,sc])=>({st:st=='@'?id:st,mul,cons:!!cons,sc}));return [o,sx]};
 for(const n in SG){const k=kOf(n);if(!k||!U[k])continue;const [o,cb]=reg(k,n,SG[n],k);SIG9[k]=o;if(cb.length)STCB9[k]=(STCB9[k]||[]).concat(cb);sigN++}
 for(const n in SG2){const k=kOf(n);if(!k||!U[k])continue;const [o]=reg(k,n,SG2[n],k+'_2');SIG9[k+'#2']=o}
+const WIO={'또봇 쿼트란':0,'노이에 질 II 최후의 날':1,'톨기스 III 최후의 결투':1,'랜슬롯 알비온 제로':0,'마이티 스트라이크 프리덤 건담':1,'스트라이크 프리덤 건담 2식':1,'∀ 건담':0};
+for(const n in WIO){const k=kOf(n);if(k&&SIG9[k])SIG9[k].wi=WIO[n]}
+/* 콤보 시동 무장: 적에게 거는 고유 상태는 무장 하나로도 걸 수 있게 (카드는 확정, 무장은 확률) */
+const tok=x=>String(x||'').replace(/[()·—\-]/g,' ').split(/\s+/).filter(w=>w.length>=2);
+for(const k in SIG9){if(k.includes('#'))continue;const o=SIG9[k],u=U[k];if(!u||o.to!='f')continue;
+ if(o.wi!=null&&o.wp==null)o.wp=rr(k)=='EX'?55:45;if(o.wi==null){const T=new Set(tok(STD[o.id].n).concat(tok((C[u.card]||{}).n)));let wi=u.w.findIndex(w=>tok(w[0]).some(x=>T.has(x)));
+  if(wi<0){wi=0;u.w.forEach((w,i)=>{if(w[3]>u.w[wi][3])wi=i})}o.wi=wi;o.wp=rr(k)=='EX'?55:45}}
 /* 등급이 낮은 같은 계열 기체는 공통 콤보만: 디버프 수 · 빙결/경화 파쇄 · 감전 · 화상 유폭은 엔진에서 공통 적용 */
 /* 카드 설명에 고유 효과 문구 추가 */
 const desc=(o)=>{const d=STD[o.id];if(!d)return '';const who=o.to=='f'?'맞은 적':o.to=='s'?'자신':'아군 전체';return ' · '+d.ic+' '+who+'에게 「'+d.n+'」 '+o.t+'페이즈'};
@@ -7410,7 +7419,7 @@ const SN=id=>{const d=STD[id];return d?d.ic+' '+d.n:id};
 const sdST9=showDet;showDet=function(k,ui){const r=sdST9.apply(this,arguments);try{const e=$('det');if(!e||e.hidden)return r;const box=e.firstElementChild||e;if(box.querySelector('.stinfo'))return r;const u=U[k];if(!u)return r;
  const W=(WRD9[k]||[]).map((x,i)=>x&&u.w[i]?'<div>'+u.w[i][0]+' → '+SN(x.id)+' <small>(명중 시 '+x.p+'% · 크리티컬 시 확정)</small></div>':'').join('');
  const UL=URD9[k]&&!(SIG9[k]&&SIG9[k].via=='u')?'<div>필살기 '+u.ult[0]+' → '+SN(URD9[k].id)+'</div>':'';
- const sg=[SIG9[k],SIG9[k+'#2']].filter(Boolean).map(o=>{const d=STD[o.id];const v={u:'필살기',c1:'전용 카드',c2:'돌파 카드',h:'공격 적중 시'}[o.via];const who=o.to=='f'?'맞은 적':o.to=='s'?'자신':'아군 전체';return '<div><b>'+d.ic+' '+d.n+'</b> <small>'+v+' → '+who+' · '+o.t+'페이즈 · '+stDescC(d.c)+(o.sum?' · 판넬 비트 소환':'')+'</small></div>'}).join('');
+ const sg=[SIG9[k],SIG9[k+'#2']].filter(Boolean).map(o=>{const d=STD[o.id];const v=({u:'필살기',c1:'전용 카드',c2:'돌파 카드',h:'공격 적중 시',w:'무장'}[o.via])+(o.wi!=null&&u.w[o.wi]?(o.via=='w'?' 「'+u.w[o.wi][0]+'」 명중 시 '+o.wp+'%':' (확정) · 무장 「'+u.w[o.wi][0]+'」 명중 시 '+o.wp+'%'):'');const who=o.to=='f'?'맞은 적':o.to=='s'?'자신':'아군 전체';return '<div><b>'+d.ic+' '+d.n+'</b> <small>'+v+' → '+who+' · '+o.t+'페이즈 · '+stDescC(d.c)+(o.sum?' · 판넬 비트 소환':'')+'</small></div>'}).join('');
  const cb=(STCB9[k]||[]).filter(x=>x.mul>1).map(x=>'<div>🔗 '+({u:'필살기',c:'카드',w:'무장',a:'모든 공격'}[x.sc])+'가 '+SN(x.st)+' 상태의 적에게 피해 ×'+x.mul+(x.cons?' — 맞히면 상태를 터뜨려 소모':'')+'</div>').join('');
  if(!W&&!UL&&!sg&&!cb)return r;box.insertAdjacentHTML('beforeend','<div class="box stinfo"><b>🧪 상태 효과</b>'+(sg?'<div style="margin:4px 0">'+sg+'</div>':'')+(cb?'<div style="margin:4px 0">'+cb+'</div>':'')+W+UL+'<small style="opacity:.7">공통 콤보: 디버프 1개당 피해 +8% (최대 3개) · 빙결·경화 상태에 근접 공격 ×1.4 · 감전 상태에 빔 ×1.25 · 화상 상태에 실탄 폭발 +3</small></div>')}catch(er){console.error(er)}return r};
 window.__stdata=[sigN,Object.keys(WRD9).length];
