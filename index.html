@@ -7501,6 +7501,38 @@ const drawLB9=draw;draw=function(){const r=drawLB9.apply(this,arguments);try{if(
  [...O.children].forEach(e=>{const t=e.textContent||'',h=e.innerHTML||'';if(e.classList.contains('r4ent')||/🏠 로비/.test(t)||/드래프트 모드로 방 만들기/.test(t)||/mkRoom\(|id="rc"/.test(h)||/^2인 협동 \(AI 상대\)|^1:1 온라인 대전/.test(t.trim()))e.remove()});
  O.insertAdjacentHTML('afterbegin',lobby9())}catch(e){console.error(e)}return r};
 
+/* ===== 설명 다듬기: 카드 · 무장 · 필살기 설명을 보기 좋게 ===== */
+(()=>{try{
+const jo=w=>{const s=String(w).replace(/[\s)\]」』]+$/,'');const c=s.charCodeAt(s.length-1);if(c>=0xAC00&&c<=0xD7A3)return (c-0xAC00)%28?'이':'가';if(/[0-9]$/.test(s))return /[013678]$/.test(s)?'이':'가';return /[a-zA-Z]$/.test(s)?'가':'이'};
+let n=0;for(const k in C){const c=C[k];if(!c||typeof c.d!='string')continue;const o=c.d;
+ c.d=c.d.replace(/「([^」]+)」이 활성화/g,(m,w)=>'「'+w+'」'+jo(w)+' 활성화').replace(/(\d)페이즈/g,'$1턴').replace(/\s{2,}/g,' ').replace(/ · · /g,' · ').trim();if(c.d!==o)n++}
+window.__desc9=n;
+}catch(e){console.error('desc9',e)}})();
+const IC9=[[/필살 게이지/,'★'],[/주사위/,'🎲'],[/EN /,'🔋'],[/판넬|소환|드론/,'🛸'],[/해제|정화/,'✨'],[/흡수/,'🩸'],[/HP \+|회복/,'💚'],[/피해|폭발|일격|연격|연사|사격/,'💥'],[/방어/,'🛡'],[/회피/,'💨'],[/이동 -|느려/,'🐢'],[/이동/,'🚀'],[/위력/,'⚔'],[/명중/,'🎯'],[/크리티컬/,'✴'],[/화상/,'🔥'],[/교란|봉인|재밍/,'📵']];
+const EMO9=/^[←-⯿☀-➿\uD83C-􏰀-\uDFFF✦◆★☠⚡❄]/;
+function fmtCard9(t){t=String(t||'');if(!t)return '';const esc=x=>x.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
+ const i=t.indexOf(' · ◆ ');const main=i>=0?t.slice(0,i):t,tail=i>=0?t.slice(i+3):'';
+ const L=main.split(' · ').filter(Boolean).map(p=>{let ic='•';if(EMO9.test(p))ic='';else{for(const [re,e] of IC9)if(re.test(p)){ic=e;break}}return `<span class="cl9">${ic?`<i>${ic}</i>`:''}${esc(p)}</span>`});
+ let T='';if(tail){const P=tail.split(' · ');const sp=[P[0]],rest=[];P.slice(1).forEach(x=>{if(!rest.length&&/^(HP|이번 턴|필살)/.test(x))sp.push(x);else rest.push(x)});
+  const s=sp.join(' · ').replace(/^◆ 공명: (「[^」]+」)[이가] 활성화돼 있으면 이번 턴 2배/,'◆ 공명 — $1 켜져 있으면 2배').replace(/^◆ 해방: 이번 턴 (「[^」]+」) 2배/,'◆ 해방 — $1 2배');T=`<span class="cl9 sp9">${esc(s)}</span>`+rest.map(x=>`<span class="cl9 mt9"><i>${/🔒/.test(x)?'':'⏱'}</i>${esc(x)}</span>`).join('')}
+ return L.join('')+T}
+function fmtShort9(t){return String(t||'').split(/\s(?=[^\s가-힣A-Za-z0-9(+\-·])/).filter(Boolean).map(x=>`<span class="wt9">${x}</span>`).join('')}
+function fmtTags9(t){return String(t||'').split(' · ').filter(Boolean).map(x=>`<span class="wt9">${x}</span>`).join('')}
+try{const st=document.createElement('style');st.textContent=`.cl9{display:block;line-height:1.35;text-align:left}.cl9 i{font-style:normal;display:inline-block;width:1.25em;text-align:center;margin-right:2px}
+.cl9.mt9{opacity:.7;font-size:.92em}.cl9.sp9{margin-top:3px;padding:2px 6px;border-radius:6px;background:rgba(251,191,36,.14);color:#fcd34d;font-size:.92em}
+.wt9{display:inline-block;margin:2px 4px 0 0;padding:1px 7px;border-radius:99px;background:#1e293b;border:1px solid #334155;font-size:11px;line-height:1.5;white-space:nowrap}
+.cd2 small .cl9{font-size:inherit}.wb.pri .wt9,.pri .wt9{background:rgba(0,0,0,.22);border-color:rgba(0,0,0,.35);color:#1a1000}`;document.head.appendChild(st)}catch(e){}
+/* 상세 정보 (문자열) */
+const detD9=detHTML;detHTML=function(k,u){let h=detD9.apply(this,arguments);try{const d=U[k];if(!d)return h;
+ h=h.replace(/<small class="wt">([\s\S]*?)<\/small>/g,(m,x)=>'<small class="wt">'+fmtTags9(x)+'</small>');
+ h=h.replace(/(EN \d+<\/small><br>)<small>([\s\S]*?)<\/small>/g,(m,a,x)=>a+'<small class="cd9">'+fmtCard9(x.replace(/<[^>]+>/g,''))+'</small>')}catch(e){console.error(e)}return h};
+/* 전투 · 편성 화면 (DOM) */
+const drawD9=draw;draw=function(){const r=drawD9.apply(this,arguments);try{
+ document.querySelectorAll('.cd2 > small:not([data-f9])').forEach(e=>{const t=e.textContent;e.dataset.f9=1;if(t&&t.length>6)e.innerHTML=fmtCard9(t)});
+ document.querySelectorAll('small.wt2:not([data-f9])').forEach(e=>{e.dataset.f9=1;e.innerHTML=fmtShort9(e.textContent)});
+ document.querySelectorAll('small.wt:not([data-f9])').forEach(e=>{e.dataset.f9=1;if(!e.querySelector('.wt9'))e.innerHTML=fmtTags9(e.innerHTML)});
+}catch(e){}return r};
+
 
 /* ===== Firebase 판 전용 화면 보강 ===== */
 const prtFB=protScreen;protScreen=function(){prtFB.apply(this,arguments);try{const O=$('bot'),u=FB.auth&&FB.auth.currentUser;
