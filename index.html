@@ -6941,6 +6941,7 @@ const campBriefHX=campBrief;campBrief=function(){let h=campBriefHX.apply(this,ar
 const nE9=(u,r)=>foes(u).filter(e=>dist(u,e)<=r).sort((a,b)=>dist(u,a)-dist(u,b)||a.hp-b.hp);
 const OP9={
  near:(u,[r,d,sp])=>{const t=nE9(u,r)[0];if(!t)return 0;xHit(u,[t],d);if(sp)xHit(u,foes(u).filter(e=>e!==t&&dist(e,t)==1),sp);return 1},
+ low:(u,[r,d,n])=>{const L=foes(u).filter(e=>dist(u,e)<=r).sort((a,b)=>a.hp-b.hp).slice(0,n);if(!L.length)return 0;xHit(u,L,d);return 1},
  aoe:(u,[r,d])=>{const L=foes(u).filter(e=>dist(u,e)<=r);if(!L.length)return 0;xHit(u,L,d);return 1},
  multi:(u,[r,d,n])=>{const t=nE9(u,r)[0];if(!t)return 0;for(let i=0;i<n&&t.hp>0;i++)xHit(u,[t],d);return 1},
  self:(u,[o])=>{if(o.buff)u.buff+=o.buff;if(o.mv)u.mv2+=o.mv;if(o.def)u.def2=Math.max(u.def2||0,o.def);if(o.ev)u.ev2=Math.max(u.ev2||0,o.ev);if(o.sp)u.sp=Math.min(3,u.sp+o.sp);if(o.heal){const h=u.hp;u.hp=Math.min(U[u.k].hp,u.hp+o.heal);if(u.hp>h)log('💚 '+U[u.k].n+' 회복 +'+(u.hp-h))}return 1},
@@ -6948,7 +6949,7 @@ const OP9={
  jam:(u,[r,p,a,m])=>{const L=foes(u).filter(e=>dist(u,e)<=r&&e.hp>0);L.forEach(e=>{e.buff=(e.buff||0)-p;if(a)e.aim=(e.aim||0)-a;if(m)e.mv2=(e.mv2||0)-m});return L.length?1:0},
  burn:(u,[r])=>{const L=foes(u).filter(e=>dist(u,e)<=r&&e.hp>0);L.forEach(e=>e.brn=3);return L.length?1:0}};
 const F9={};const mk9=(id,ic,col,desc,ops)=>{F9[id]=ops;XF[id]=[ic,col,desc]};
-const xr9=xRun;xRun=function(u,fx){const O=F9[fx];if(!O)return xr9(u,fx);let any=0,ok=0,dm=0;for(const [op,...a] of O){const r=OP9[op](u,a);if(['near','aoe','multi'].includes(op)){dm=1;if(r)ok=1}if(r)any=1}return dm?ok:any};
+const xr9=xRun;xRun=function(u,fx){const O=F9[fx];if(!O)return xr9(u,fx);let any=0,ok=0,dm=0;for(const [op,...a] of O){const r=OP9[op](u,a);if(['near','low','aoe','multi'].includes(op)){dm=1;if(r)ok=1}if(r)any=1}return dm?ok:any};
 const tail9=s=>{const i=(s||'').indexOf(' · ◆');return i>=0?s.slice(i):''};
 const kOf9=n=>NAMEK[n]||Object.keys(U).find(k=>U[k].n==n);
 /* 무장 정의: [이름, 연출키, 최소, 최대, 위력, 명중, P/B, 종류(생략 시 연출키 기본)] */
@@ -6956,28 +6957,53 @@ const setW=(k,L)=>{const u=U[k];if(!u)return;u.w=L.map((x,i)=>{const o=(u.w[i]||
 const setC=(k,which,n,ic,col,desc,ops)=>{const cid=k+'_wf'+which,c=which==1?C[U[k].card]:C[k+'c2'];if(!c)return;mk9(cid,ic,col,desc,ops);c.n=n;c.fx=cid;c.d=desc+tail9(c.d)};
 const ren=(n,ws,ult)=>{const k=kOf9(n);if(!k)return;const u=U[k];if(ws)ws.forEach((x,i)=>{if(x&&u.w[i]){u.w[i]=u.w[i].slice();u.w[i][0]=x}});if(ult&&u.ult){u.ult=u.ult.slice();u.ult[0]=ult}};
 
-/* --- 신혼합체 고단나!! --- */
-let k=kOf9('고단나');if(k){setW(k,[['브레이커 슛','ft',1,1,13,2,'P'],['카운터 너클','sp',1,2,11,1,'P','slash','#f97316'],['스파이럴 파이어','sp',1,2,10,1,'P','slash','#f97316']]);
- U[k].ult=U[k].ult.slice();U[k].ult[0]='하트 브레이커';U[k].ult[4]=Math.max(U[k].ult[4],24);
+/* --- 신혼합체 고단나!! (원작 · 슈퍼로봇대전 K/L 기준) --- */
+let k=kOf9('고단나');if(k){setW(k,[['단나 펀치','ft',1,1,13,2,'P'],['단나 킥','ft',1,2,11,1,'P'],['브레이커 슛','pk',1,1,14,0,'P']]);
+ U[k].ult=U[k].ult.slice();U[k].ult[0]='단나 콤비네이션';U[k].ult[4]=Math.max(U[k].ult[4],24);
  UPAS['고단나']=['싱글 플라즈마 드라이브',{mel:2,def:1}];
- setC(k,1,'하트 브레이커','💥','#1e40af','인접한 적 1기에 펀치 + 리볼버 발사로 피해 12 · 그 적 다음 적 턴까지 이동 -2 (하얗게 굳음)',[['near',1,12],['jam',1,0,0,2]]);
- setC(k,2,'✦ 카운터 너클','🔥','#f97316','2칸 안의 가장 가까운 적에게 불꽃 반격 피해 9 · 자신 다음 내 턴까지 방어 +2',[['near',2,9],['self',{def:2}]])}
-k=kOf9('고단나 트윈 드라이브 모드');if(k){setW(k,[['하트 브레이커','ft',1,1,14,2,'P'],['카운터 너클','sp',1,2,12,1,'P','slash','#f97316'],['트윈 드라이브 내장 화기','ms',3,6,15,1,'P']]);
+ setC(k,1,'브레이커 슛 연속 킥','🦶','#1e40af','인접한 적 1기에 다리에 모은 에너지로 연속 킥 (피해 4×3)',[['multi',1,4,3]]);
+ setC(k,2,'✦ 단나 온!','❤️','#ef4444','합체 코드 — 이번 턴 위력 +3 · 다음 내 턴까지 방어 +2 · HP +6',[['self',{buff:3,def:2,heal:6}]])}
+k=kOf9('고단나 트윈 드라이브 모드');if(k){setW(k,[['브레이커 슛','pk',1,1,15,2,'P'],['카운터 너클','sp',1,2,13,1,'P','slash','#f97316'],['스파이럴 파이어','sp',1,2,12,1,'P','slash','#f97316']]);
  U[k].ult=U[k].ult.slice();U[k].ult[0]='하트 브레이커 → 소울 브레이커';
  UPAS['고단나 트윈 드라이브 모드']=['트윈 플라즈마 드라이브',{atk:1,mel:2,def:1,ult:3}];
- setC(k,1,'하트 브레이커 풀 스로틀','💥','#dc2626','인접한 적 1기에 펀치 후 리볼버 6연발 (피해 3×6)',[['multi',1,3,6]]);
- setC(k,2,'✦ 소울 브레이커','🦶','#dc2626','2칸 안의 가장 가까운 적에게 점프 킥 피해 13 · 그 주변 적에게 피해 4',[['near',2,13,4]])}
-k=kOf9('네오 옥서');if(k){setW(k,[['그래비티 봄버','bm',2,4,10,0,'B','beam','#a855f7'],['옥서 격투','ft',1,1,9,0,'P']]);
- U[k].ult=U[k].ult.slice();U[k].ult[0]='그래비티 봄버 · 최대 출력';
- UPAS['네오 옥서']=['서포트 메카',{def:1,cut:1}];try{delete PXC[k]}catch(e){}
- setC(k,1,'엔젤 월 전개','🛡','#f9a8d4','아군 전체 다음 내 턴까지 방어 +2 · 자신 HP +4',[['team',{def:2}],['self',{heal:4}]]);
- setC(k,2,'✦ 그래비티 봄버','🌀','#a855f7','3칸 안의 적 전체에 피해 6 · 다음 적 턴까지 이동 -1',[['aoe',3,6],['jam',3,0,0,1]])}
-k=kOf9('고단나 (풀 트윈 드라이브)');if(k){setW(k,[['하트 브레이커 풀 스로틀','ft',1,1,17,2,'P'],['디멘션 스나이퍼 (고옥서)','sn',3,6,20,2,'B','beam','#38bdf8'],['엔젤 뷸렛 4연장 기관포','gt',2,5,19,1,'P']]);
- U[k].ult=U[k].ult.slice();U[k].ult[0]='트리플 드라이브 — 셀레브레이더 일도양단';
- UPAS['고단나 (풀 트윈 드라이브)']=['트리플 드라이브 싱크로',{atk:2,gut:2,ult:4}];
- setC(k,1,'파이어 소울 브레이커','🔥','#2563eb','2칸 안의 가장 가까운 적에게 불꽃 킥 피해 14 · 2칸 안의 적 전체 화상',[['near',2,14],['burn',2]]);
- setC(k,2,'✦ 트리플 드라이브','⚡','#1d4ed8','이번 턴 위력 +5 · 필살 게이지 +1 · HP +6',[['self',{buff:5,sp:1,heal:6}]])}
-['고단나','고단나 트윈 드라이브 모드','네오 옥서','고단나 (풀 트윈 드라이브)'].forEach(n=>{try{delete PXC[kOf9(n)]}catch(e){}});
+ setC(k,1,'하트 브레이커 풀 스로틀','💥','#dc2626','인접한 적 1기에 펀치 후 리볼버 5연발 (피해 4×5)',[['multi',1,4,5]]);
+ setC(k,2,'✦ 소울 스핀 크래셔','🌀','#dc2626','2칸 안의 가장 가까운 적에게 회전 점프 킥 피해 13 · 그 주변 적에게 피해 4',[['near',2,13,4]])}
+k=kOf9('네오 옥서');if(k){setW(k,[['그래비티 봄버','bm',1,3,10,0,'P','beam','#a855f7'],['격투 (드롭킥 · 2단 킥)','ft',1,1,9,1,'P']]);
+ U[k].ult=U[k].ult.slice();U[k].ult[0]='그래비티 봄버 · 나노 프레셔';U[k].ult[2]=1;U[k].ult[3]=2;
+ UPAS['네오 옥서']=['엔젤 월',{def:1,cut:1}];
+ setC(k,1,'엔젤 월 전개','🛡','#f9a8d4','방어 장벽 — 아군 전체 다음 내 턴까지 방어 +2 · 자신 HP +4',[['team',{def:2}],['self',{heal:4}]]);
+ setC(k,2,'✦ 그래비티 봄버 · 중력 구속','🌀','#a855f7','3칸 안의 적 전체에 중력탄 피해 6 · 다음 적 턴까지 이동 -2',[['aoe',3,6],['jam',3,0,0,2]])}
+k=kOf9('코어 건너');if(k){const u=U[k];if(u.w.length<3)u.w.push(u.w[1].slice());
+ setW(k,[['스나이퍼 슛','sn',3,7,10,4,'B','beam','#38bdf8'],['빔 라이플','r',2,3,7,1,'B'],['스파이럴 스팅거','vl',1,1,9,2,'P','gat']]);
+ u.ult=u.ult.slice();u.ult[0]='스나이퍼 슛 — 스나이퍼 엔진 최대 출력';
+ UPAS['코어 건너']=['스나이퍼 엔진',{hit:1,rng:1}];
+ setC(k,1,'스나이퍼 슛 정밀 저격','🎯','#38bdf8','7칸 안에서 HP가 가장 낮은 적에게 피해 9',[['low',7,9,1]]);
+ setC(k,2,'✦ 스파이럴 스팅거','🔩','#f59e0b','인접한 적 1기를 붙잡고 영거리 연사 (피해 4×3) · 그 적 다음 적 턴까지 위력 -1',[['multi',1,4,3],['jam',1,1,0,0]])}
+k=kOf9('G 건너');if(k){setW(k,[['윙 캐논','ct',3,6,13,0,'P'],['개틀링 암','gt',1,3,10,1,'P']]);
+ const u=U[k];u.ult=u.ult.slice();u.ult[0]='스트롱 버스터';u.ult[1]='s';u.ult[2]=3;u.ult[3]=6;u.ult[4]=Math.max(u.ult[4],20);u.ult[5]='beam';u.ult[8]='us';
+ UPAS['G 건너']=['배틀 유닛 (중장갑)',{def:2}];
+ const c1=C[u.card],c2=C[k+'c2'];if(c1)c1.n='윙 캐논 일제 포격';if(c2)c2.n='✦ 배틀 유닛 방어 태세'}
+['고단나','고단나 트윈 드라이브 모드','네오 옥서','코어 건너','G 건너'].forEach(n=>{try{delete PXC[kOf9(n)]}catch(e){}});
+/* 고 옥서와 합체한 트윈 드라이브 모드 (EX) — 이름도 원작 표기로 */
+k='ex15';if(U[k]){const old=U[k].n,nn='고단나 트윈 드라이브 모드 (고 옥서)';
+ setW(k,[['브레이커 슛 (푸른 불꽃)','pk',1,1,18,2,'P'],['카운터 너클 (고 옥서)','sp',1,2,16,1,'P','slash','#38bdf8'],['스파이럴 파이어 (고 옥서)','sp',1,3,15,1,'P','slash','#38bdf8']]);
+ U[k].ult=U[k].ult.slice();U[k].ult[0]='고단나 트리플 드라이브';
+ [UPAS,SPT2,SPH,BRES].forEach(T=>{try{if(T&&T[old]!=null&&T[nn]==null)T[nn]=T[old]}catch(e){}});
+ U[k].n=nn;NAMEK[nn]=k;
+ UPAS[nn]=['고 옥서 트윈 드라이브',{atk:2,mel:1,gut:2,ult:4}];
+ try{const r=SPT2[nn]||SPH[nn];if(r){r[2]='푸른 불꽃의 트윈 드라이브';r[3]='트리플 드라이브 싱크로'}for(const z in SPXC)delete SPXC[z]}catch(e){}
+ setC(k,1,'하트 브레이커 → 파이어 소울 브레이커','🔥','#2563eb','2칸 안의 가장 가까운 적에게 불꽃 킥 피해 14 · 2칸 안의 적 전체 화상',[['near',2,14],['burn',2]]);
+ setC(k,2,'✦ 셀레브레이더 검 형태 장착','⚡','#1d4ed8','트리플 드라이브 준비 — 이번 턴 위력 +5 · 필살 게이지 +1 · HP +6',[['self',{buff:5,sp:1,heal:6}]]);
+ [C[U[k].card],C[k+'c2']].forEach(c=>{if(c&&c.d)c.d=c.d.split('「풀 트윈 드라이브」').join('「푸른 불꽃의 트윈 드라이브」').split('「신혼 합체 극대」').join('「트리플 드라이브 싱크로」')});
+ try{delete PXC[k]}catch(e){}}
+/* ◆ 특수 패시브 이름 */
+[['네오 옥서','중력 구속 (이동력 다운)','두 파일럿의 오크사'],['코어 건너','스나이퍼 엔진 관제','시즈루의 집중'],['G 건너','스트롱 버스터 충전','배틀 유닛 퍼지']].forEach(([n,a,b])=>{try{const kk=kOf9(n);const o=spxOf(kk);if(!o)return;if(!SPT2[n]&&!SPH[n])SPT2[n]=[o.e,o.a,a,b,o.c,''];[SPT2[n],SPH[n]].forEach(r=>{if(r){r[2]=a;r[3]=b}});for(const z in SPXC)delete SPXC[z];const w=spxOf(kk);[C[U[kk].card],C[kk+'c2']].forEach(c=>{if(c&&c.d)c.d=c.d.split('「'+o.n+'」').join('「'+w.n+'」').split('「'+o.an+'」').join('「'+w.an+'」')})}catch(e){console.error(e)}});
+/* 파일럿: 원작 인물 추가 · 탑승 기체 보완 */
+try{const P=id=>PIL.find(p=>p.id==id);const ad=(p,ns)=>{if(p)ns.forEach(n=>{if(!p.u.includes(n))p.u.push(n)})};
+ ['go','anna'].forEach(id=>{const p=P(id);if(p){p.u=p.u.filter(n=>n!='고단나 (풀 트윈 드라이브)');ad(p,['고단나 트윈 드라이브 모드 (고 옥서)'])}});
+ if(!P('mira'))PIL.push({id:'mira',n:'미라 아커만',t:1,sk:'옛 파트너의 각오',s:{atk:1,mel:1},u:['네오 옥서','고단나 트윈 드라이브 모드']});
+ if(!P('shizuru'))PIL.push({id:'shizuru',n:'후지무라 시즈루',t:1,sk:'스나이퍼 엔진 관제',s:{hit:2},u:['코어 건너','G 건너']});
+ if(!P('tetsuya'))PIL.push({id:'tetsuya',n:'코지 테츠야',t:0,sk:'G 건너 메인 파일럿',s:{atk:1,def:1},u:['G 건너']})}catch(e){}
 
 /* --- 작품별 이름 교정 (위력·사거리는 그대로) --- */
 ren('아비스 건담',['고속 어뢰','M107 발라에나 빔포','빔 랜스'],'칼리돈 복상 빔포 일제 사격');
