@@ -1599,7 +1599,7 @@ const now=Date.now(),rs=LBL.filter(r=>!r.guest&&now-(r.ts||0)<150000).sort((a,b)
 const ni=O.querySelector?O.querySelector('#nkin'):null;if(ni&&'value'in ni)ni.value=nick()}
 const go0=go;
 /* ===== 기체 개조 · 레이드 재출격 · 동기화 따라잡기 ===== */
-const lagging=()=>!!(ON&&ON.started&&ON.buf&&ON.buf[ON.next]);
+const lagging=()=>!!(ON&&ON.started&&ON.buf&&Object.keys(ON.buf).length>8);
 SAVE.lv=SAVE.lv||{};
 const LV=k=>(SAVE.lv&&SAVE.lv[k])||0,LA=[0,1,1,2,2,3,3,4,4,5,5],LD=[0,0,1,1,1,1,2,2,2,2,3],LH=[0,0,0,0,1,1,1,1,2,2,2];
 function applyLv(u,l){l=Math.max(0,Math.min(10,l|0));u.lvn=l;u.la=LA[l];u.ld=LD[l];u.lh=LH[l]}
@@ -4871,7 +4871,7 @@ function lbInfo(T){try{GS();const own=new Set(SAVE.own||[]),K=Object.keys(U).fil
  if(T=='gr'){const R=['EX','UR','SSR','SR','R','N'];return `<div class="lb-info" style="--c:#2dd4bf"><h4>📊 전력 현황 <small>등급별 보유</small></h4><div class="ibs">`+R.map(r=>lbBar(`<span class="rar r-${r}" style="--rc:${LRC[r]}">${r}</span>`,K.filter(k=>RAR[k]==r&&own.has(k)).length,K.filter(k=>RAR[k]==r).length,LRC[r])).join('')+`</div><p class="itip">💡 돌파 ★5까지 올린 기체가 또 나오면 🧩 부품 조각을 줘요 · 기지 연구소를 올리면 무장 튜닝이 열려요</p><em class="ibg">🔧</em></div>`}
  if(T=='co'){const g={};K.forEach(k=>{const s=SER[k];if(!s)return;const a=g[s]||(g[s]=[0,0]);a[1]++;if(own.has(k))a[0]++});const L=Object.entries(g).sort((a,b)=>b[1][0]/b[1][1]-a[1][0]/a[1][1]||b[1][1]-a[1][1]);
   return `<div class="lb-info" style="--c:#60a5fa"><h4>🗂 작품별 수집률 <small>${K.filter(k=>own.has(k)).length}/${K.length}기</small></h4><div class="ibs two">`+L.map(([s,[a,b]])=>lbBar(fEsc(SERN[s]||s),a,b,a>=b?'#fbbf24':'#60a5fa')).join('')+`</div><em class="ibg">📚</em></div>`}
- if(T=='on')return `<div class="lb-info" style="--c:#22d3ee"><h4>🤝 친구와 함께 하는 법</h4><ol class="isteps"><li><b>방 만들기</b><small>🤝 협동 또는 ⚔ 온라인 대전에서 방을 만들어요</small></li><li><b>코드 알려주기</b><small>화면에 뜬 방 코드를 친구에게 보내요</small></li><li><b>참가 · 출격</b><small>친구가 코드로 들어오면 기체를 고르고 시작해요</small></li></ol><p class="itip">💡 👥 친구 화면에서 친구 코드로 친구를 추가하면 버튼 한 번으로 협동·대전 초대를 보낼 수 있어요 · 1:1 대전은 코인 토스로 선공을 정하고, 후공 쪽은 카드 +1과 🛡 후공 보호를 받아요 · 4인 레이드는 🤝 협동, 2:2 팀전·드래프트는 ⚔ 온라인 대전 안에 있어요</p><em class="ibg">🌐</em></div>`;
+ if(T=='on')return `<div class="lb-info" style="--c:#22d3ee"><h4>🤝 친구와 함께 하는 법</h4><ol class="isteps"><li><b>방 만들기</b><small>🤝 협동 또는 ⚔ 온라인 대전에서 방을 만들어요</small></li><li><b>코드 알려주기</b><small>화면에 뜬 방 코드를 친구에게 보내요</small></li><li><b>참가 · 출격</b><small>친구가 코드로 들어오면 기체를 고르고 시작해요</small></li></ol><p class="itip">💡 👥 친구 화면에서 친구 코드로 친구를 추가하면 버튼 한 번으로 협동·대전 초대를 보낼 수 있어요 · 1:1 대전은 코인 토스로 선공을 정하고, 후공 쪽은 카드 +1과 🛡 후공 보호를 받아요 · 2인 협동 · 4인 협동 레이드 · 1:1 대전 · 2:2 팀전 모두 하나의 온라인 로비에서 열려요</p><em class="ibg">🌐</em></div>`;
  if(T=='et'){let pl=0;try{pl=PIL.length}catch(e){}return `<div class="lb-info" style="--c:#94a3b8"><h4>ℹ 게임 정보</h4><div class="igrid"><div><b>${K.length}</b><small>전체 기체</small></div><div><b>${Object.keys(SERN).length}</b><small>참전 작품</small></div><div><b>${pl}</b><small>파일럿</small></div><div><b>${(typeof PACKS!='undefined'?PACKS.length:0)}</b><small>가챠 팩</small></div></div><p class="itip">💡 전투 중 ⚡ 버튼으로 연출 속도를 바꿀 수 있어요 · 용어가 헷갈리면 📘 용어 사전을 찾아보세요</p><em class="ibg">⚙</em></div>`}}catch(e){console.error(e)}return ''}
 const mnLB=mnTB;menuHTML=function(){const h=mnLB.apply(this,arguments);try{GS();const B=h.match(/<button[^>]*>[\s\S]*?<\/button>/g)||[];const f=(re,c)=>pB(B.find(b=>re.test(b)&&(!c||b.includes(c)))||'');
  const rj=(h.match(/<div class="box"><b>🔁[\s\S]*?<\/div><\/div>/)||[''])[0],rw=f(/onclick="go\('quest'\)"/,'📥'),rwN=rw?+((rw.t.match(/(\d+)개/)||[])[1]||0):0,T=LBT.some(x=>x[0]==SAVE.set.mt&&x[0]!='ga')?SAVE.set.mt:'go';
@@ -5677,7 +5677,7 @@ const bpkPH=bgPick;bgPick=function(m){try{if((m=='b'||m=='e')&&S&&S.u&&!S.over&&
  if(mode=='ai')return 'e'}}catch(e){}return bpkPH(m)};
 const ultBG=ult;ult=async function(u,t){try{if(u&&u.side==0&&S&&!S.over){EXEU=Date.now()+8000;bgm(want);clearTimeout(EXT);EXT=setTimeout(()=>{EXEU=0;bgm(want)},8100)}}catch(e){}return ultBG.apply(this,arguments)};
 /* 동료 행동을 다시 보여줄 때 밀린 게 있으면 빨리 재생 (전투 결과에는 영향 없음) */
-const spdmCO=SPDM;SPDM=function(){try{if(ON&&ON.started){if(REMF){const n=Object.keys(ON.buf||{}).length;return n>0?.25:.5}return SPDV[spdCur()]||1}}catch(e){}return spdmCO()};
+const spdmCO=SPDM;SPDM=function(){try{if(ON&&ON.started){if(REMF){const n=Object.keys(ON.buf||{}).length;return n>8?.5:(SPDV[spdCur()]||1)}return SPDV[spdCur()]||1}}catch(e){}return spdmCO()};
 /* 협동: 전투가 끝나면 10초 뒤 함께 로비로 */
 const drawLB2=draw;draw=function(){const r=drawLB2.apply(this,arguments);try{
  if(ON&&ON.co&&ON.started&&S&&S.over&&S.onc==ON.code){const O=$('bot');
@@ -7463,6 +7463,43 @@ const drawSX=draw;draw=function(){const r=drawSX.apply(this,arguments);try{if(!S
  document.querySelectorAll('.wb').forEach((b,i)=>{if(b.querySelector('.sx-chip')||!u.w[i])return;let h='';if(sg&&sg.wi===i)h+=CHI(sg.id,sg.wp+'%');if(WR[i])h+=CHI(WR[i].id,WR[i].p+'%');if(h){const t=b.firstElementChild||b;t.insertAdjacentHTML('beforeend',h)}})}catch(e){}return r};
 window.__stdata=[sigN,Object.keys(WRD9).length];
 }catch(e){console.error('stdata',e)}})();
+
+/* ===== 온라인: 입장 동기화 (지연 해결) · 4인 레이드 정규화 · 통합 로비 ===== */
+/* 1. 입장 대기: 두 사람 모두 전장에 들어올 때까지 행동 잠금 → 늦게 들어온 쪽이 빨리 감기로 따라잡을 일이 없음 */
+function wtOv9(on,txt){try{let e=document.getElementById('wt9');if(!on){if(e)e.remove();return}if(!e){e=document.createElement('div');e.id='wt9';e.style.cssText='position:fixed;inset:0;z-index:9999;background:rgba(2,6,23,.72);display:flex;align-items:center;justify-content:center;flex-direction:column;gap:10px;color:#e2e8f0;font-weight:800;font-size:18px;text-align:center;backdrop-filter:blur(2px)';document.body.appendChild(e)}e.innerHTML='<div style="font-size:34px">📡</div><div>'+txt+'</div><small style="font-weight:400;opacity:.75">모두 전장에 들어오면 동시에 시작해요</small>'}catch(e){}}
+function wtGate9(){if(!ON||ON.rj||ON.wtd9)return;const o=ON;o.wtd9=1;o.wt9=1;const role=o.role||(o.host?'h':'g');wtOv9(1,'동료가 전장에 들어오는 중…');
+ const done=why=>{if(ON!==o||!o.wt9)return;o.wt9=0;wtOv9(0);try{banner(why=='to'?'⚠ 동료 응답 지연 — 먼저 시작해요':'⚔ 작전 개시!','#38bdf8')}catch(e){}draw()};
+ try{o.ref.update({['rdy_'+role]:Date.now()}).catch(()=>{})}catch(e){}
+ try{o.unsub.push(o.ref.onSnapshot(s=>{const d=s.data()||{};if(d.rdy_h&&d.rdy_g)done('ok')}))}catch(e){done('ok')}
+ setTimeout(()=>done('to'),25000)}
+const scW9=startCo;startCo=function(d){const r=scW9.apply(this,arguments);try{wtGate9()}catch(e){}return r};
+const spW9=startPvp;startPvp=function(d){const r=spW9.apply(this,arguments);try{wtGate9()}catch(e){}return r};
+const lvW9=leaveOn;leaveOn=function(){wtOv9(0);return lvW9.apply(this,arguments)};
+/* 2. 4인 협동 레이드 정규화: 베타 표기 제거 · 로비에 계속 보이게 */
+const r4LbW9=r4Lobby;r4Lobby=function(){const r=r4LbW9.apply(this,arguments);try{['top','bot'].forEach(id=>{const e=$(id);if(e&&e.innerHTML&&e.innerHTML.includes('(베타)'))e.innerHTML=e.innerHTML.split(' (베타)').join('')})}catch(e){}return r};
+setInterval(()=>{try{if(R4&&R4.host&&R4.st=='lobby'&&R4.ref)R4.ref.update({ts:Date.now(),np:Object.keys(R4.pl||{}).length,tb:R4.tb?1:0}).catch(()=>{})}catch(e){}},20000);
+const r4MkW9=r4Make;r4Make=async function(tb){const r=await r4MkW9.apply(this,arguments);try{if(R4&&R4.host)R4.ref.update({ts:Date.now(),np:1,tb:tb?1:0}).catch(()=>{})}catch(e){}return r};
+/* 3. 통합 로비: 2인 협동 · 4인 협동 레이드 · 1:1 대전 · 2:2 팀전을 한 화면에서 */
+async function joinAny9(c){c=(c||'').trim().toUpperCase();if(c.length!=5){msg='코드는 5자리예요';return draw()}if(!DBX){msg=PERM;return draw()}
+ try{const s=await DBX.doc('rooms/'+c).get();if(!s.exists){msg='없는 방이에요';return draw()}const d=s.data()||{};if(d.r4)return r4Join(c);coSel=d.co?1:0;return joinRoom(c)}catch(e){msg=PERM;draw()}}
+function rmType9(r){if(r.r4)return r.tb?['⚔','2:2 팀전','#f87171']:['👥','4인 협동 레이드','#a78bfa'];if(r.co){const g=r.cgm||'ann';let m=(typeof GMN!='undefined'&&GMN[g])||({giant:'거대 보스',wk:'토벌 보스',op:'특수 작전',surv:'서바이벌'})[g]||g;if(g=='boss'&&r.bi>=0&&BOSS[r.bi])m+=' · '+BOSS[r.bi].u;return ['🤝','2인 협동 · '+m,'#34d399']}return ['🌐','1:1 대전'+(r.draft?' · 드래프트':''),'#38bdf8']}
+function lobby9(){const now=Date.now(),L=(typeof LBL!='undefined'?LBL:[]).filter(r=>now-(r.ts||0)<150000&&(r.r4?(r.np||1)<4:!r.guest)).sort((a,b)=>(b.ts||0)-(a.ts||0));
+ const card=(ic,t,d,on,c)=>`<button class="lb9" style="--c:${c}" onclick="${on}"><span class="i">${ic}</span><b>${t}</b><small>${d}</small></button>`;
+ let h=`<div class="box lb9w"><b>🌐 온라인 로비</b> <small>모드를 골라 방을 만들거나, 열린 방에 바로 들어가요${msg?` · <b style="color:#fbbf24">${fEsc(String(msg))}</b>`:''}</small>
+ <div class="lb9g">${card('🤝','2인 협동','둘이서 AI 상대 · 섬멸·보스·작전',"coSel=1;mkRoom(1)",'#34d399')}${card('👥','4인 협동 레이드','2~4명 · 1인 2기 · 동시 행동 보스전',"coSel=1;r4Make(0)",'#a78bfa')}${card('🌐','1:1 대전','실력 대결 · 시즌 레이팅',"coSel=0;mkRoom(0)",'#38bdf8')}${card('⚔','2:2 팀전','2명 또는 4명 · 두 팀 대결',"coSel=0;r4Make(1)",'#f87171')}</div>
+ <label style="display:block;margin-top:6px"><input type="checkbox" ${SAVE.set.draft?'checked':''} onchange="SAVE.set.draft=this.checked;store()"> <small>🎲 1:1 대전을 드래프트 모드로 만들기 (같은 12기 풀을 번갈아 고름)</small></label>
+ <div class="row" style="margin-top:6px"><input id="rc9" maxlength="5" placeholder="방 코드 5자리" style="flex:1;padding:8px;border-radius:8px;border:1px solid var(--line);background:var(--card);color:var(--fg);text-transform:uppercase"><button class="pri" onclick="joinAny9(($('rc9')||{}).value)">코드로 입장</button></div></div>`;
+ h+=`<div class="box"><b>🏠 열린 방 ${L.length}개</b> <small>방 종류가 색으로 구분돼요 · 누르면 바로 입장</small>`+(L.length?L.map(r=>{const[t0,t1,c]=rmType9(r);return `<div class="lb9r" style="--c:${c}"><span class="tg">${t0} ${fEsc(t1)}</span><span class="nm">👑 ${fEsc(String(r.hn||'플레이어'))}${r.r4?` · <b>${r.np||1}/4명</b>`:' · <b>1/2명</b>'}<br><small>방 코드 ${r.id} · ${Math.max(0,Math.round((now-(r.ts||now))/1000))}초 전</small></span><button class="pri" onclick="${r.r4?`r4Join('${r.id}')`:`coSel=${r.co?1:0};joinRoom('${r.id}')`}">입장</button></div>`}).join(''):'<div style="padding:8px 0"><small>지금 열린 방이 없어요. 위에서 방을 만들어 보세요</small></div>')+'</div>';
+ return h}
+try{const st=document.createElement('style');st.textContent=`.lb9g{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:8px;margin-top:8px}
+.lb9{display:flex;flex-direction:column;align-items:flex-start;gap:2px;padding:10px 12px;border-radius:14px;border:2px solid var(--c);background:linear-gradient(140deg,color-mix(in srgb,var(--c) 22%,#0b1630),#0b1630 70%);text-align:left;color:#e2e8f0}
+.lb9 .i{font-size:22px}.lb9 small{opacity:.8;font-size:11.5px}
+.lb9r{display:flex;align-items:center;gap:10px;padding:8px;margin-top:6px;border-radius:12px;border-left:5px solid var(--c);background:#0b1426}
+.lb9r .tg{flex:0 0 auto;font-weight:800;font-size:12.5px;padding:4px 9px;border-radius:99px;background:color-mix(in srgb,var(--c) 25%,#0b1426);color:var(--c);border:1px solid var(--c)}.lb9r .nm{flex:1}`;document.head.appendChild(st)}catch(e){}
+const drawLB9=draw;draw=function(){const r=drawLB9.apply(this,arguments);try{if(mode!='mp'||ON||R4||!DBX)return r;const O=$('bot'),T=$('top');if(!O||!O.querySelectorAll||O.querySelector('.lb9w'))return r;
+ if(T&&T.innerHTML)T.innerHTML=T.innerHTML.replace('온라인 대전','🌐 온라인 로비');
+ [...O.children].forEach(e=>{const t=e.textContent||'',h=e.innerHTML||'';if(e.classList.contains('r4ent')||/🏠 로비/.test(t)||/드래프트 모드로 방 만들기/.test(t)||/mkRoom\(|id="rc"/.test(h)||/^2인 협동 \(AI 상대\)|^1:1 온라인 대전/.test(t.trim()))e.remove()});
+ O.insertAdjacentHTML('afterbegin',lobby9())}catch(e){console.error(e)}return r};
 
 
 /* ===== Firebase 판 전용 화면 보강 ===== */
