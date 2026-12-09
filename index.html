@@ -4255,7 +4255,7 @@ const mnTB=menuHTML;menuHTML=function(){const h=mnTB.apply(this,arguments);try{G
 /* 전투 중 선택 기체 정보 보강 */
 const drawF1=draw;draw=function(){const r=drawF1.apply(this,arguments);try{const O=$('bot');if(!O||!O.querySelector||!S||!['play','ai','opp'].includes(mode))return r;
  if(sel&&sel.hp>0){const ps=O.querySelector('.ps > div');if(ps&&!ps.querySelector('.uchip')){const L=(typeof stList=='function'?stList(sel):[]).slice(0,10);
-  ps.insertAdjacentHTML('beforeend',`<div class="uchip"><span class="${sel.moved?'off':''}">🦶 ${sel.moved?'이동 완료':'이동 가능'}</span><span class="${sel.acted?'off':''}">⚔ ${sel.acted?'행동 완료':'행동 가능'}</span>`+L.map(x=>`<span class="st ${x[3]||''}" title="${fEsc(x[1]+': '+x[2])}">${x[0]} ${fEsc(String(x[1]).slice(0,8))}</span>`).join('')+'</div>');
+  ps.insertAdjacentHTML('beforeend',`<div class="uchip"><span class="${sel.moved?'off':''}">🦶 ${sel.moved?'이동 완료':'이동 가능'}</span><span class="${sel.acted?'off':''}">⚔ ${sel.acted?'행동 완료':'행동 가능'}</span>`+L.map(x=>`<span class="st ${x[3]||''}" title="${fEsc(x[1]+': '+x[2])}">${x[0]} ${fEsc(String(x[1]).slice(0,18))}</span>`).join('')+'</div>');
   if(sel.wt){const wb=O.querySelectorAll('.wb')[sel.wt.i];if(wb&&!wb.querySelector('.wtm'))wb.insertAdjacentHTML('afterbegin',`<span class="wtm">🔧${({p:'위력',h:'명중',r:'사거리'})[sel.wt.s]} Lv${sel.wt.l}</span> `)}}}
 }catch(e){console.error(e)}return r};
 /* 결과 화면 보강: 피해 막대 · 보상 등장 · 리플레이 버튼 */
@@ -7241,7 +7241,7 @@ function sigApply(u,foesHit,sg){const id=sg.id,m=sg.m||1;
  if(sg.cls){const n=stClr(u,'b');if(n)log('  ✨ '+U[u.k].n+' 디버프 해제 '+n+'개')}}
 /* 상태 표시 */
 const stlST9=stList;stList=function(u){const L=stlST9.apply(this,arguments);try{if(u&&u.st)for(const id in u.st){const e=u.st[id],d=STD[id];if(!d||!(e.t>0))continue;
- L.push([d.ic,d.n+(e.b>0?' '+e.b:'')+(e.n>0?' ×'+e.n:''),d.d+' ('+e.t+'페이즈 남음)'+(e.m>1.05?' · 위력 ×'+(Math.round(e.m*10)/10):''),d.k=='b'?'b':'g'])}}catch(e){}return L};
+ L.push([d.ic,d.n+(e.b>0?' 🔰'+e.b:'')+(e.n>0?' ×'+e.n:'')+' · '+e.t+'턴',d.d+' ('+e.t+'페이즈 남음)'+(e.m>1.05?' · 위력 ×'+(Math.round(e.m*10)/10):''),d.k=='b'?'b':'g'])}}catch(e){}return L};
 function stDescC(c){const a=[];const P=(v,s)=>a.push(s.replace('#',Math.abs(v)));
  if(c.out)P(c.out,c.out>0?'주는 피해 +#%':'주는 피해 -#%');if(c.in)P(c.in,c.in>0?'받는 피해 +#%':'받는 피해 -#%');if(c.fi)P(c.fi,'받는 피해 +#');if(c.dot)P(c.dot,'매 페이즈 피해 #');if(c.rg)P(c.rg,'매 페이즈 HP +#');
  if(c.tn)P(c.tn,c.tn>0?'명중 -#':'명중 +#');if(c.ev)P(c.ev,c.ev>0?'회피 +#':'회피 -#');if(c.far)P(c.far,'원거리 회피 +#');if(c.mv)P(c.mv,c.mv>0?'이동 +#':'이동 -#');
@@ -7249,7 +7249,7 @@ function stDescC(c){const a=[];const P=(v,s)=>a.push(s.replace('#',Math.abs(v)))
  if(c.stl)P(c.stl,'흡수 #%');if(c.spg)a.push('필살 게이지 매 페이즈 +'+c.spg);if(c.nul)P(c.nul,'피해 무효 #회');if(c.prc)a.push('관통');if(c.ch)P(c.ch,'연격 추가타 #');if(c.imm)a.push('디버프 면역');if(c.spr)a.push('인접 아군에게 확산');if(c.tau)a.push('도발');return a.join(' · ')}
 /* 살펴보는 적(또는 기체)의 상태도 보이게 */
 const drawST9=draw;draw=function(){const r=drawST9.apply(this,arguments);try{if(!S||!S.u||!['play','ai','opp'].includes(mode)||typeof ins=='undefined'||!ins||ins.hp<=0)return r;const L=stList(ins).filter(x=>x[3]=='b'||x[3]=='g');if(!L.length)return r;const idx=S.u.indexOf(ins);
- document.querySelectorAll('button[onclick^="showDet(\''+ins.k+'\','+idx+')"]').forEach(b=>{const p=b.parentElement;if(!p||p.querySelector('.uchip.ins9'))return;p.insertAdjacentHTML('beforeend','<div class="uchip ins9">'+L.slice(0,10).map(x=>`<span class="st ${x[3]||''}" title="${fEsc(x[1]+': '+x[2])}">${x[0]} ${fEsc(String(x[1]).slice(0,10))}</span>`).join('')+'</div>')})}catch(e){}return r};
+ document.querySelectorAll('button[onclick^="showDet(\''+ins.k+'\','+idx+')"]').forEach(b=>{const p=b.parentElement;if(!p||p.querySelector('.uchip.ins9'))return;p.insertAdjacentHTML('beforeend','<div class="uchip ins9">'+L.slice(0,10).map(x=>`<span class="st ${x[3]||''}" title="${fEsc(x[1]+': '+x[2])}">${x[0]} ${fEsc(String(x[1]))}</span>`).join('')+'</div>')})}catch(e){}return r};
 
 /* ===== 상태 효과 배치: 무장 부가 효과(전 기체) · 필살기 부가 효과 · UR/EX 고유 상태와 콤보 ===== */
 (()=>{try{
@@ -7416,12 +7416,51 @@ for(const k in SIG9){if(k.includes('#'))continue;const o=SIG9[k],u=U[k];if(!u)co
  const add=(cid,oo)=>{const c=C[cid];if(c&&c.d&&!c._st9){c._st9=1;const i=c.d.indexOf(' · ◆');const t=desc(oo);c.d=i>=0?c.d.slice(0,i)+t+c.d.slice(i):c.d+t}};
  if(o.via=='c1')add(u.card,o);if(o.via=='c2')add(k+'c2',o);const o2=SIG9[k+'#2'];if(o2){if(o2.via=='c1')add(u.card,o2);if(o2.via=='c2')add(k+'c2',o2)}}
 const SN=id=>{const d=STD[id];return d?d.ic+' '+d.n:id};
-const sdST9=showDet;showDet=function(k,ui){const r=sdST9.apply(this,arguments);try{const e=$('det');if(!e||e.hidden)return r;const box=e.firstElementChild||e;if(box.querySelector('.stinfo'))return r;const u=U[k];if(!u)return r;
- const W=(WRD9[k]||[]).map((x,i)=>x&&u.w[i]?'<div>'+u.w[i][0]+' → '+SN(x.id)+' <small>(명중 시 '+x.p+'% · 크리티컬 시 확정)</small></div>':'').join('');
- const UL=URD9[k]&&!(SIG9[k]&&SIG9[k].via=='u')?'<div>필살기 '+u.ult[0]+' → '+SN(URD9[k].id)+'</div>':'';
- const sg=[SIG9[k],SIG9[k+'#2']].filter(Boolean).map(o=>{const d=STD[o.id];const v=({u:'필살기',c1:'전용 카드',c2:'돌파 카드',h:'공격 적중 시',w:'무장'}[o.via])+(o.wi!=null&&u.w[o.wi]?(o.via=='w'?' 「'+u.w[o.wi][0]+'」 명중 시 '+o.wp+'%':' (확정) · 무장 「'+u.w[o.wi][0]+'」 명중 시 '+o.wp+'%'):'');const who=o.to=='f'?'맞은 적':o.to=='s'?'자신':'아군 전체';return '<div><b>'+d.ic+' '+d.n+'</b> <small>'+v+' → '+who+' · '+o.t+'페이즈 · '+stDescC(d.c)+(o.sum?' · 판넬 비트 소환':'')+'</small></div>'}).join('');
- const cb=(STCB9[k]||[]).filter(x=>x.mul>1).map(x=>'<div>🔗 '+({u:'필살기',c:'카드',w:'무장',a:'모든 공격'}[x.sc])+'가 '+SN(x.st)+' 상태의 적에게 피해 ×'+x.mul+(x.cons?' — 맞히면 상태를 터뜨려 소모':'')+'</div>').join('');
- if(!W&&!UL&&!sg&&!cb)return r;box.insertAdjacentHTML('beforeend','<div class="box stinfo"><b>🧪 상태 효과</b>'+(sg?'<div style="margin:4px 0">'+sg+'</div>':'')+(cb?'<div style="margin:4px 0">'+cb+'</div>':'')+W+UL+'<small style="opacity:.7">공통 콤보: 디버프 1개당 피해 +8% (최대 3개) · 빙결·경화 상태에 근접 공격 ×1.4 · 감전 상태에 빔 ×1.25 · 화상 상태에 실탄 폭발 +3</small></div>')}catch(er){console.error(er)}return r};
+const CHI=(id,extra)=>{const d=STD[id];if(!d)return '';return `<span class="sx-chip ${d.k}" title="${fEsc(d.n+': '+(stDescC(d.c)||d.d))}">${d.ic} ${d.n}${extra?` <i>${extra}</i>`:''}</span>`};
+const EFF=c=>{const L=[],P=(ic,t)=>L.push(`<span class="sx-eff">${ic} ${t}</span>`);
+ if(c.stun)P('⛔','행동 불가');if(c.root)P('📌','이동 불가');if(c.sil)P('🔇','필살기·카드 봉인');if(c.dis)P('🚫','근접 무장 봉인');if(c.tau)P('🗯','도발');
+ if(c.in)P(c.in>0?'🔻':'🔰',(c.in>0?'받는 피해 +':'받는 피해 -')+Math.abs(c.in)+'%');if(c.fi)P('🔻','받는 피해 +'+c.fi);if(c.out)P(c.out>0?'⚔':'🔻',(c.out>0?'주는 피해 +':'주는 피해 -')+Math.abs(c.out)+'%');
+ if(c.dot)P('☠','매 턴 피해 '+c.dot);if(c.rg)P('💚','매 턴 HP +'+c.rg);if(c.tn)P(c.tn>0?'🌫':'🎯',(c.tn>0?'명중 -':'명중 +')+Math.abs(c.tn));if(c.ev)P(c.ev>0?'💨':'🎯',(c.ev>0?'회피 +':'회피 -')+Math.abs(c.ev));if(c.far)P('🫥','원거리 회피 +'+c.far);
+ if(c.mv)P(c.mv>0?'🚀':'🐢',(c.mv>0?'이동 +':'이동 ')+c.mv);if(c.bar)P('🔰','배리어 '+c.bar);if(c.th)P('↪','반격 '+c.th);if(c.stl)P('🩸','흡수 '+c.stl+'%');if(c.spg)P('★','필살 게이지 +'+c.spg+'/턴');
+ if(c.nul)P('✨','피해 무효 '+c.nul+'회');if(c.prc)P('🗡','관통');if(c.ch)P('⚔','추가타 '+c.ch);if(c.imm)P('🧘','디버프 면역');if(c.spr)P('🦠','주변 확산');return L.join('')};
+const WHO={f:'🎯 맞은 적',s:'🙋 자신',t:'👥 아군 전체'},VIA={u:'필살기',c1:'전용 카드',c2:'돌파 카드',h:'공격 적중',w:'무장'},SC={u:'필살기',c:'카드',w:'무장',a:'모든 공격'};
+if(!document.getElementById('sxcss')){const st=document.createElement('style');st.id='sxcss';st.textContent=`
+.sx-box{margin-top:10px;padding:10px;border-radius:14px;border:1px solid #334155;background:linear-gradient(160deg,#0f1b33,#0a1222)}
+.sx-h{font-weight:800;font-size:14px;margin-bottom:6px;display:flex;align-items:center;gap:6px}
+.sx-card{border-radius:12px;padding:8px 10px;margin:6px 0;background:#0b1426;border:1px solid #1e3a5f}
+.sx-card.b{border-color:#7f1d1d;background:linear-gradient(135deg,#2a0f14,#0b1426 70%)}.sx-card.g{border-color:#14532d;background:linear-gradient(135deg,#0d2418,#0b1426 70%)}
+.sx-top{display:flex;align-items:center;gap:8px}.sx-ic{font-size:26px;line-height:1}.sx-nm{font-weight:800;font-size:14px}.sx-tag{font-size:11px;padding:1px 7px;border-radius:99px;margin-left:4px}
+.sx-tag.b{background:#7f1d1d;color:#fecaca}.sx-tag.g{background:#14532d;color:#bbf7d0}.sx-sub{font-size:11.5px;color:#94a3b8;margin-top:2px}
+.sx-effs{display:flex;flex-wrap:wrap;gap:4px;margin-top:6px}.sx-eff{font-size:11.5px;padding:2px 7px;border-radius:8px;background:#1e293b;color:#e2e8f0}
+.sx-flow{display:flex;flex-wrap:wrap;align-items:center;gap:5px;margin-top:7px;font-size:12px}.sx-step{padding:3px 8px;border-radius:8px;background:#1e293b;border:1px solid #334155}
+.sx-step.hot{background:#7c2d12;border-color:#f97316;color:#fed7aa;font-weight:700}.sx-arr{color:#64748b}
+.sx-chip{display:inline-flex;align-items:center;gap:3px;font-size:11.5px;padding:1px 7px;border-radius:99px;margin-left:6px;vertical-align:middle;white-space:nowrap}
+.sx-chip.b{background:#3f1d24;color:#fecdd3;border:1px solid #9f1239}.sx-chip.g{background:#12301f;color:#bbf7d0;border:1px solid #15803d}.sx-chip i{font-style:normal;opacity:.8;font-size:10.5px}
+.sx-rows div{display:flex;justify-content:space-between;align-items:center;gap:6px;padding:3px 0;border-bottom:1px dashed #1e293b;font-size:12.5px}
+.sx-tip{font-size:11px;color:#94a3b8;margin-top:6px}.sx-tip summary{cursor:pointer}`;document.head.appendChild(st)}
+const sdST9=showDet;showDet=function(k,ui){const r=sdST9.apply(this,arguments);try{const e=$('det');if(!e||e.hidden)return r;const box=e.firstElementChild||e;if(box.querySelector('.sx-box'))return r;const u=U[k];if(!u)return r;
+ /* 무장 · 필살기 이름 옆에 효과 칩 */
+ const WR=WRD9[k]||[],sg=SIG9[k];
+ box.querySelectorAll('b').forEach(b=>{const t=(b.textContent||'').trim();const i=u.w.findIndex(w=>w[0]==t);if(i>=0&&!b.dataset.sx){b.dataset.sx=1;let h='';if(sg&&sg.wi===i)h+=CHI(sg.id,sg.wp+'%');if(WR[i])h+=CHI(WR[i].id,WR[i].p+'%');if(h)b.insertAdjacentHTML('afterend',h)}
+  else if(t==u.ult[0]&&!b.dataset.sx){b.dataset.sx=1;let h='';if(sg&&sg.via=='u')h+=CHI(sg.id,'확정');else if(URD9[k])h+=CHI(URD9[k].id,'확정');(STCB9[k]||[]).filter(x=>x.mul>1&&(x.sc=='u'||x.sc=='a')).forEach(x=>{h+=`<span class="sx-chip b" title="콤보">💥 ${STD[x.st]?STD[x.st].n:''} ×${x.mul}</span>`});if(h)b.insertAdjacentHTML('afterend',h)}});
+ /* 고유 상태 카드 */
+ let H='';[SIG9[k],SIG9[k+'#2']].filter(Boolean).forEach(o=>{const d=STD[o.id];if(!d)return;
+  const how=[];if(o.via=='w'&&o.wi!=null)how.push(`무장 「${u.w[o.wi][0]}」 명중 ${o.wp}%`);else{how.push(VIA[o.via]+' 사용 시 확정');if(o.wi!=null&&u.w[o.wi])how.push(`무장 「${u.w[o.wi][0]}」 명중 ${o.wp}%`)}
+  H+=`<div class="sx-card ${d.k}"><div class="sx-top"><span class="sx-ic">${d.ic}</span><div><div><span class="sx-nm">${d.n}</span><span class="sx-tag ${d.k}">${d.k=='b'?'디버프':'버프'} · ${o.t}턴</span></div><div class="sx-sub">${how.join(' · ')} → ${WHO[o.to]}${o.sum?' · 🛸 판넬 소환':''}</div></div></div><div class="sx-effs">${EFF(d.c)}</div>`;
+  const cb=(STCB9[k]||[]).filter(x=>x.st==o.id&&x.mul>1);
+  if(cb.length&&o.to=='f'){const st=o.via=='w'&&o.wi!=null?'⚔ '+u.w[o.wi][0]:'🃏 '+(o.via=='c1'?(C[u.card]||{}).n:o.via=='c2'?(C[k+'c2']||{}).n:VIA[o.via]);
+   H+=`<div class="sx-flow"><span class="sx-step">${st}</span><span class="sx-arr">➜</span><span class="sx-step">${d.ic} ${d.n}</span><span class="sx-arr">➜</span>`+cb.map(x=>`<span class="sx-step hot">💥 ${x.sc=='u'?'★ '+u.ult[0]:SC[x.sc]} ×${x.mul}${x.cons?' (터뜨림)':''}</span>`).join('<span class="sx-arr">/</span>')+`</div>`}
+  H+='</div>'});
+ const cbo=(STCB9[k]||[]).filter(x=>x.mul>1&&!(SIG9[k]&&x.st==SIG9[k].id)&&!(SIG9[k+'#2']&&x.st==SIG9[k+'#2'].id));
+ if(cbo.length)H+=`<div class="sx-card"><div class="sx-nm">🔗 약점 공략</div><div class="sx-effs">`+cbo.map(x=>`<span class="sx-eff">${SC[x.sc]} → ${STD[x.st]?STD[x.st].ic+' '+STD[x.st].n:''} 상태의 적에게 ×${x.mul}</span>`).join('')+`</div></div>`;
+ const rows=WR.map((x,i)=>x&&u.w[i]?`<div><span>⚔ ${u.w[i][0]}</span>${CHI(x.id,'명중 '+x.p+'% · 크리 확정')}</div>`:'').join('')+(URD9[k]&&!(sg&&sg.via=='u')?`<div><span>★ ${u.ult[0]}</span>${CHI(URD9[k].id,'확정')}</div>`:'');
+ if(rows)H+=`<div class="sx-card"><div class="sx-nm">⚔ 공격에 붙는 효과</div><div class="sx-rows">${rows}</div></div>`;
+ if(!H)return r;
+ H+=`<details class="sx-tip"><summary>공통 콤보 보기</summary>🔻 디버프 1개당 피해 +8% (최대 3개) · ❄🗿 빙결·경화 상태에 근접 ×1.4 · ⚡ 감전 상태에 빔 ×1.25 · 🔥 화상 상태에 실탄·미사일 +3</details>`;
+ box.insertAdjacentHTML('beforeend',`<div class="sx-box"><div class="sx-h">🧪 상태 효과</div>${H}</div>`)}catch(er){console.error(er)}return r};
+/* 전투 중 무장 버튼에 효과 칩 */
+const drawSX=draw;draw=function(){const r=drawSX.apply(this,arguments);try{if(!S||!['play','ai','opp'].includes(mode)||typeof sel=='undefined'||!sel||sel.hp<=0)return r;const k=sel.k,u=U[k],WR=WRD9[k]||[],sg=SIG9[k];
+ document.querySelectorAll('.wb').forEach((b,i)=>{if(b.querySelector('.sx-chip')||!u.w[i])return;let h='';if(sg&&sg.wi===i)h+=CHI(sg.id,sg.wp+'%');if(WR[i])h+=CHI(WR[i].id,WR[i].p+'%');if(h){const t=b.firstElementChild||b;t.insertAdjacentHTML('beforeend',h)}})}catch(e){}return r};
 window.__stdata=[sigN,Object.keys(WRD9).length];
 }catch(e){console.error('stdata',e)}})();
 
