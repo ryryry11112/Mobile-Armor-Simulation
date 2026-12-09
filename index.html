@@ -414,7 +414,7 @@ function setImg(k,f){if(!f){delete IMG[k];sv();return draw()}const r=new FileRea
 function sv(){try{localStorage.setItem('gt_img',JSON.stringify(IMG))}catch(e){}}
 /* ---------- 전투 규칙 ---------- */
 const dn=w=>Math.min(14,6+Math.ceil(w[3]/2));
-const need=(u,w,t)=>{const g=FNC.includes(w[7]);return Math.min(9,Math.max(2,4+Math.floor(U[t.k].eva/2)+(g?0:(ter(t.x,t.y)=='c'?1:0)+(ter(t.x,t.y)=='n'&&dist(u,t)>=3?2:0)+tEva(t))+(t.ev2||0)-Math.floor(((U[u.k].hit||0)+w[4])/2)-(u.btn||0)-(u.aim||0)-(u.lh||0)-(ter(u.x,u.y)=='m'?1:0)-envMod(u)+envMod(t)+(u.sup?1:0)-(A0(u)=='snp'&&dist(u,t)>=4?1:0)+(A0(t)=='spd'&&dist(u,t)>=3?1:0)-(PX(u).hit||0)+(PX(t).eva||0)-(ter(u.x,u.y)=='o'?1:0)-(u.kh||0)+(t.ke||0)))};
+const need=(u,w,t)=>{const g=FNC.includes(w[7]);return Math.min(9,Math.max(2,4+Math.floor(U[t.k].eva/2)+(g?0:(ter(t.x,t.y)=='c'?1:0)+(ter(t.x,t.y)=='n'&&dist(u,t)>=3?2:0)+tEva(t))+(t.ev2||0)-Math.floor(((U[u.k].hit||0)+w[4])/2)-(u.btn||0)-(u.aim||0)-(u.lh||0)-(ter(u.x,u.y)=='m'?1:0)-envMod(u)+envMod(t)+(u.sup?1:0)-(A0(u)=='snp'&&dist(u,t)>=4?1:0)+(A0(t)=='spd'&&dist(u,t)>=3?1:0)-(PX(u).hit||0)+(PX(t).eva||0)-(ter(u.x,u.y)=='o'?1:0)-(u.kh||0)+(t.ke||0)+(typeof stNd=='function'?stNd(u,w,t):0)))};
 const pct=(u,w,t)=>(11-need(u,w,t))*10;const dOf=(u,w,t,s)=>{if(s<1)return 0;const tu=ter(u.x,u.y),pw=w[3]+(tu=='m'?1:0)-(tu=='w'&&w[5]=='beam'&&ADP[u.k]!='aq'?2:0),raw=Math.round(pw*s/(dn(w)*.6))+u.buff+(u.ba||0)+(u.la||0)+(u.ka||0)+(A0(u)=='mel'&&MELC.includes(w[7])?1:0)+PAB(u,w);return RDM(u,w,t,Math.max(1,Math.max(Math.ceil(raw*.4),raw-Math.max(0,Math.floor(U[t.k].def*(wHeat(w)?.6:1))-(MELC.includes(w[7])?1:0))-(t.bd||0)-(t.ld||0)-(t.kd||0)-t.def2)-(A0(t)=='hvy'?1:0)))};
 const dm=(u,w,t)=>dOf(u,w,t,Math.round(dn(w)*(11-need(u,w,t))/10));
 function reach(u){const m=u.moved?0:U[u.k].mov+u.mv2,seen={[u.x+','+u.y]:0},q=[[u.x,u.y]];
@@ -1658,7 +1658,7 @@ function wState(u,i){const w=U[u.k].w[i];if(!w)return{ok:false,why:''};const c=w
 if(AMC.includes(c)&&((u.am&&u.am[i])||0)>=3)return{ok:false,why:'탄약 소진'};
 if(HOT.includes(c)&&u.cd&&u.cd[i]&&S.turn<u.cd[i])return{ok:false,why:'과열: 다음 라운드에 사용 가능'};
 if(SNC.includes(c)&&u.moved&&!u.acted)return{ok:false,why:'고정 사격: 이동한 턴에는 사용 불가'};return{ok:true}}
-const wOK=(u,w,mv)=>{const i=U[u.k].w.indexOf(w),c=w[7];if(AMC.includes(c)&&((u.am&&u.am[i])||0)>=3)return false;if(HOT.includes(c)&&u.cd&&u.cd[i]&&S.turn<u.cd[i])return false;if(SNC.includes(c)&&mv)return false;return true};
+const wOK=(u,w,mv)=>{if(typeof stWOK=='function'&&!stWOK(u,w))return false;const i=U[u.k].w.indexOf(w),c=w[7];if(AMC.includes(c)&&((u.am&&u.am[i])||0)>=3)return false;if(HOT.includes(c)&&u.cd&&u.cd[i]&&S.turn<u.cd[i])return false;if(SNC.includes(c)&&mv)return false;return true};
 function useW(u,w){const i=U[u.k].w.indexOf(w);if(i<0)return;const c=w[7];if(AMC.includes(c)){u.am=u.am||{};u.am[i]=(u.am[i]||0)+1}if(HOT.includes(c)){u.cd=u.cd||{};u.cd[i]=S.turn+2}}
 function wTags(u,x,i){const c=x[7];return (x[8]=='B'?'⚡빔 · ':'🔩물리 · ')+wTag0(u,x,i)+(PCOMP(c)?' · '+PCOMP(c):'')}
 function wTag0(u,x,i){const c=x[7];return SUPC.includes(c)?'🎯 견제: 맞히면 상대 다음 공격 명중↓':AMC.includes(c)?`🚀 탄수 ${3-((u.am&&u.am[i])||0)}/3`:HOT.includes(c)?'🔥 과열: 쏜 다음 라운드 사용 불가'+(SNC.includes(c)?' · 이동 후 불가':''):SNC.includes(c)?'📍 고정 사격: 이동 후 사용 불가':MELC.includes(c)?'🗡 관통: 상대 방어 -1':FNC.includes(c)?'🛰 유도: 지형 회피 보너스 무시':'♾ 제한 없음'}
@@ -7098,6 +7098,323 @@ if(typeof EXB!='undefined')for(const k in EXB){const b=EXB[k];if(!U[k]||!U[b])co
 /* 5. 2기 이하 그룹은 판정 대상 아님 → 그래도 남은 단독 기체는 작품 그룹 없이 남겨 둠 */
 window.__syn3=SYN.length;
 }catch(e){console.error('syn3',e)}})();
+
+/* ===== 상태 효과 엔진: 버프 · 디버프 · 상태이상 · 콤보 ===== */
+/* 구성 요소: out 주는 피해% · in 받는 피해% · fi 받는 피해+ · dot 지속 피해 · rg 재생 · tn 명중 저하 · ev 회피 · far 원거리 회피 · mv 이동
+   stun 행동 불가 · root 이동 불가 · sil 필살기·카드 봉인 · dis 근접 무장 봉인 · bar 배리어 · th 반격 피해 · stl 흡수% · spg 필살 게이지/턴
+   nul 피해 무효 횟수 · prc 관통 · ch 연격 추가타 · imm 디버프 면역 · spr 감염 확산 · tau 도발 */
+var STD={},STA9=null,STQ9=0;
+const STC9=['stun','root','sil','dis'];
+function stDef(id,n,ic,k,c,t,d){STD[id]={id,n,ic,k,c,t,d}}
+/* 공통 디버프 */
+stDef('shk','감전','⚡','b',{dot:1,tn:1},1,'페이즈가 끝날 때 피해 · 명중 저하');
+stDef('frz','빙결','❄','b',{stun:1,in:15},1,'행동 불가 · 받는 피해 +15% · 근접 공격을 맞으면 깨지며 추가 피해');
+stDef('par','마비','💫','b',{stun:1},1,'행동 불가');
+stDef('rot','포박','🪢','b',{root:1,ev:-1},1,'이동 불가 · 회피 저하');
+stDef('grv','중력 붕괴','🌀','b',{mv:-2,ev:-1},1,'이동 -2 · 회피 저하');
+stDef('mrk','록온 표식','🎯','b',{fi:2},2,'받는 피해 +2 (저격·추적 공격 표식)');
+stDef('brk','장갑 파쇄','🔩','b',{in:15},2,'받는 피해 +15%');
+stDef('wkn','무장 손상','🔧','b',{out:-20},1,'주는 피해 -20%');
+stDef('bld','센서 교란','📡','b',{tn:2},1,'명중 크게 저하');
+stDef('sil','전자 재밍','📵','b',{sil:1},1,'필살기·전용 카드 사용 불가');
+stDef('dis','무장 봉인','⛓','b',{dis:1},1,'근접 무장 사용 불가');
+stDef('cor','부식','🧪','b',{dot:2,in:10},2,'페이즈마다 피해 · 받는 피해 +10%');
+stDef('inf','감염','🦠','b',{dot:2,spr:1},2,'페이즈마다 피해 · 인접 아군에게 번짐');
+stDef('vul','취약','💢','b',{in:25},1,'받는 피해 +25%');
+stDef('fer','위압','😱','b',{out:-15,tn:1},1,'주는 피해 -15% · 명중 저하');
+stDef('sup','제압','🔫','b',{mv:-1,tn:1},1,'이동 -1 · 명중 저하');
+stDef('hrd','경화','🗿','b',{root:1,in:20},1,'몸이 굳어 이동 불가 · 받는 피해 +20%');
+stDef('brn','화상','🔥','b',{},2,'라운드마다 피해 3 (기존 화상)');
+stDef('cut','절상','🩹','b',{dot:1,in:10},2,'칼날에 장갑이 갈라져 매 페이즈 피해 · 받는 피해 +10%');
+stDef('stg','충격 경직','💥','b',{mv:-1,ev:-1,tn:1},1,'강한 충격으로 이동·회피·명중 저하');
+stDef('tau','도발','🗯','b',{tau:1},1,'도발한 기체가 아닌 적을 공격하면 피해 절반');
+/* 공통 버프 */
+stDef('rgn','재생','💚','g',{rg:3},2,'페이즈가 끝날 때 HP 회복');
+stDef('bar','배리어','🔰','g',{bar:6},2,'피해를 대신 흡수하는 장벽');
+stDef('ctr','반격 태세','↪','g',{th:3},1,'공격받으면 공격자에게 반격 피해');
+stDef('hst','가속','💨','g',{mv:2,ev:1},1,'이동 +2 · 회피 상승');
+stDef('foc','집중','🎯','g',{tn:-2},1,'명중 크게 상승');
+stDef('rag','격앙','😡','g',{out:25,in:10},2,'주는 피해 +25% · 받는 피해 +10%');
+stDef('aeg','완전 방어','✨','g',{nul:1},1,'다음 피해 1회 무효');
+stDef('chn','연격','⚔','g',{ch:3},1,'공격이 맞으면 추가타');
+stDef('stl','흡수','🩸','g',{stl:30},1,'준 피해의 일부를 HP로 흡수');
+stDef('imm','정신 집중','🧘','g',{imm:1},1,'새 디버프·상태이상에 걸리지 않음');
+stDef('prc','관통','🗡','g',{prc:1,out:10},1,'배리어·피해 무효 무시 · 주는 피해 +10%');
+stDef('awk','각성','🌟','g',{out:20,spg:1},2,'주는 피해 +20% · 필살 게이지 매 페이즈 +1');
+stDef('stt','은폐','🫥','g',{far:3},1,'3칸 이상 떨어진 공격을 크게 회피');
+stDef('cci','상태 저항','🛡','g',{imm:1},1,'방금 행동 불가에서 풀려 새 디버프에 걸리지 않음');
+
+const RSV9={N:.6,R:.8,SR:1,SSR:1.2,UR:1.4,EX:1.6},RCH9={N:16,R:20,SR:24,SSR:28,UR:32,EX:36};
+const rk9=u=>(typeof RAR!='undefined'&&RAR[u.k])||'SR';
+function stH(u,id){return !!(u&&u.st&&u.st[id]&&u.st[id].t>0)}
+function stSum(u,c){if(!u||!u.st)return 0;let s=0;for(const id in u.st){const e=u.st[id],d=STD[id];if(!d||!(e.t>0))continue;const v=d.c[c];if(v)s+=v*(e.m||1)}return s}
+function stHas(u,c){if(!u||!u.st)return false;for(const id in u.st){const e=u.st[id],d=STD[id];if(d&&e.t>0&&d.c[c])return true}return false}
+function stDebuffs(u){if(!u||!u.st)return 0;let n=0;for(const id in u.st){const d=STD[id];if(d&&d.k=='b'&&u.st[id].t>0)n++}return n}
+function stAdd(t,id,turns,m,src){const d=STD[id];if(!t||!d||t.hp<=0||t.drn)return false;t.st=t.st||{};
+ if(d.k=='b'){if(stHas(t,'imm')){log('  🧘 '+U[t.k].n+' 상태 저항 — '+d.n+' 무효');return false}
+  const cc=STC9.some(c=>d.c[c]);if(cc&&(t.boss||t.gp||t.anc)){log('  🛡 '+U[t.k].n+' 보스 저항 — '+d.n+' 대신 취약');id='vul';turns=1}}
+ const D=STD[id];let tt=Math.max(1,turns||D.t||1);if(STA9&&STA9.side===t.side)tt+=1;
+ const o=t.st[id],mm=Math.max(.5,m||1);
+ if(o&&o.t>0){o.t=Math.max(o.t,tt);o.m=Math.max(o.m||1,mm)}else t.st[id]={t:tt,m:mm,s:src!=null?src:-1};
+ if(D.c.bar){const e=t.st[id];e.b=Math.max(e.b||0,Math.round(D.c.bar*mm))}
+ if(D.c.nul){const e=t.st[id];e.n=Math.max(e.n||0,D.c.nul)}
+ if(id=='tau'&&STA9)t.st[id].s=S.u.indexOf(STA9);
+ try{const e=uel(t);if(e)fl(e,D.ic+' '+D.n,D.k=='b'?'m':'g')}catch(e){}
+ log('  '+D.ic+' '+U[t.k].n+' '+D.n+(t.st[id].m>1.05?' (강화)':''));return true}
+function stClr(u,k){if(!u||!u.st)return 0;let n=0;for(const id in u.st){const d=STD[id];if(d&&(!k||d.k==k)&&u.st[id].t>0){delete u.st[id];n++}}return n}
+/* 페이즈 종료 처리 (기체마다 자기 페이즈가 끝날 때 1회) */
+function stTickU(u){if(!u||u.hp<=0||!u.st||u.drn)return;const key=S.turn+':'+u.side;if(u.stk9===key)return;u.stk9=key;
+ const nm=U[u.k].n;let dot=0,rg=0,sp=0;
+ for(const id in u.st){const e=u.st[id],d=STD[id];if(!d||!(e.t>0))continue;dot+=(d.c.dot||0)*(e.m||1);rg+=(d.c.rg||0)*(e.m||1);sp+=(d.c.spg||0)}
+ dot=Math.round(dot);rg=Math.round(rg);
+ if(dot>0){hit(u,dot);log('  ☠ '+nm+' 지속 피해 '+dot)}
+ if(rg>0&&u.hp>0){const h=u.hp;u.hp=Math.min(U[u.k].hp,u.hp+rg);if(u.hp>h)log('  💚 '+nm+' 재생 +'+(u.hp-h))}
+ if(sp>0&&u.hp>0)u.sp=Math.min(3,(u.sp||0)+sp);
+ if(u.hp>0&&stHas(u,'spr')){const e=Object.keys(u.st).find(id=>STD[id]&&STD[id].c.spr&&u.st[id].t>=2);if(e)alive(u.side).filter(a=>a!==u&&dist(a,u)==1&&!stH(a,e)).slice(0,1).forEach(a=>{log('  🦠 감염 확산 → '+U[a.k].n);stAdd(a,e,1,u.st[e].m)})}
+ let wasCC=false;for(const id in u.st){const e=u.st[id],d=STD[id];if(!d){delete u.st[id];continue}e.t--;if(e.t<=0){if(STC9.some(c=>d.c[c])&&(d.c.stun))wasCC=true;delete u.st[id]}}
+ if(wasCC&&u.hp>0){u.st.cci={t:1,m:1,s:-1}}}
+const peST9=phaseEnd;phaseEnd=function(us){try{if(S&&!S.over)(us||[]).forEach(stTickU)}catch(e){console.error(e)}return peST9.apply(this,arguments)};
+const bpST9=bossPlan;bossPlan=function(){try{if(S&&!S.over)alive(1).forEach(stTickU)}catch(e){console.error(e)}return bpST9.apply(this,arguments)};
+/* 명중: 공격자 명중 저하 · 목표 회피 (need 식에 연결) */
+function stNd(u,w,t){try{if(!S||!u||!t)return 0;let x=stSum(u,'tn')+stSum(t,'ev');if(dist(u,t)>=3)x+=stSum(t,'far');return Math.round(x)}catch(e){return 0}}
+/* 근접 무장 봉인 */
+function stWOK(u,w){try{if(stHas(u,'dis')&&typeof MELC!='undefined'&&MELC.includes(w[7]))return false}catch(e){}return true}
+/* 이동 */
+const reachST9=reach;reach=function(u){try{if(u&&(stHas(u,'stun')||stHas(u,'root')))return [[u.x,u.y]];const dm=Math.round(stSum(u,'mv'));if(u&&dm){u.mv2=(u.mv2||0)+dm;try{return reachST9.apply(this,arguments)}finally{u.mv2-=dm}}}catch(e){}return reachST9.apply(this,arguments)};
+/* 행동 제한 */
+function stBlock(u,what){if(!u)return false;if(stHas(u,'stun')){const n=Object.keys(u.st||{}).find(id=>STD[id]&&STD[id].c.stun&&u.st[id].t>0);if(!u.side||ON)try{tip('💫 '+U[u.k].n+' — '+(STD[n]||{}).n+' 상태라 행동할 수 없어요')}catch(e){}log('  '+((STD[n]||{}).ic||'💫')+' '+U[u.k].n+' 행동 불가 ('+(STD[n]||{}).n+')');u.acted=u.moved=1;return true}
+ if((what=='ult'||what=='card')&&stHas(u,'sil')){if(!u.side||ON)try{tip('📵 전자 재밍 — 필살기·전용 카드를 쓸 수 없어요')}catch(e){}return true}return false}
+const aiST9=ai;ai=async function(u){if(u&&u.hp>0&&stHas(u,'stun')){stBlock(u,'ai');try{draw()}catch(e){}return}return aiST9.apply(this,arguments)};
+/* 피해: 공격자 쪽 보정 (예측치에도 반영) */
+function stOut(u,t,d,kind,w){if(!u||!t)return d;let x=d,m=1+stSum(u,'out')/100;
+ if(stHas(u,'tau')){const e=Object.keys(u.st).find(id=>STD[id]&&STD[id].c.tau&&u.st[id].t>0),src=e!=null?S.u[u.st[e].s]:null;if(src&&src.hp>0&&src!==t)m*=.5}
+ const nd=stDebuffs(t);if(nd)m*=1+Math.min(3,nd)*.08;
+ try{const mel=w&&typeof MELC!='undefined'&&MELC.includes(w[7]);
+  if(mel&&(stH(t,'frz')||stH(t,'hrd')))m*=1.4;
+  if(w&&w[5]=='beam'&&stH(t,'shk'))m*=1.25;
+  if(w&&w[5]=='msl'&&(t.brn>0))x+=3;
+  const cb=STCB9[u.k];if(cb)cb.forEach(r=>{if((r.sc=='a'||r.sc==kind)&&stH(t,r.st)){m*=r.mul;if(r.cons&&STA9===u)t._cons=r.st}})}catch(e){}
+ return Math.max(1,Math.round(x*m))}
+var STCB9={};
+const RDMST9=RDM;RDM=function(u,w,t,d){const x=RDMST9.apply(this,arguments);try{return stOut(u,t,x,'w',w)}catch(e){return x}};
+const RDUST9=RDU;RDU=function(u,t,d){const x=RDUST9.apply(this,arguments);try{return stOut(u,t,x,'u',null)}catch(e){return x}};
+const xHitST9=xHit;xHit=function(u,arr,n){try{if(u&&arr&&arr.length&&typeof n=='number'){const out=[];let r=0;arr.forEach(e=>{const nn=stOut(u,e,n,'c',null);r=xHitST9.call(this,u,[e],nn)||r;stConsume(e)});return r}}catch(e){console.error(e)}return xHitST9.apply(this,arguments)};
+function stConsume(t){if(t&&t._cons){const id=t._cons;delete t._cons;if(t.st&&t.st[id]){delete t.st[id];log('  💥 콤보! '+U[t.k].n+' — '+(STD[id]||{}).n+' 폭발')}}}
+/* 피해: 받는 쪽 보정 (모든 피해) */
+var STHG9=0;
+const hitST9=hit;hit=function(t,a){if(STHG9||!t||!S||t.hp<=0)return hitST9.apply(this,arguments);let x=a;try{
+ const att=STA9&&STA9!==t?STA9:null,prc=att&&stHas(att,'prc');
+ if(t.st){const nk=Object.keys(t.st).find(id=>t.st[id].n>0&&t.st[id].t>0);if(nk&&!prc&&x>0){t.st[nk].n--;if(t.st[nk].n<=0)delete t.st[nk];log('  ✨ '+U[t.k].n+' 피해 무효');return}}
+ if(x>0){x=Math.round(x*(1+stSum(t,'in')/100)+stSum(t,'fi'))}
+ if(t.st&&x>0&&!prc)for(const id in t.st){const e=t.st[id];if(e.b>0&&e.t>0){const ab=Math.min(e.b,x);e.b-=ab;x-=ab;log('  🔰 '+U[t.k].n+' 배리어가 '+ab+' 흡수'+(e.b<=0?' (소멸)':''));if(e.b<=0)delete t.st[id];if(x<=0)break}}
+ if(att&&x>0&&stH(t,'frz')&&typeof MELC!='undefined'&&STW9&&MELC.includes(STW9[7])){delete t.st.frz;x+=3;log('  ❄ 빙결 파쇄 +3')}
+}catch(e){console.error(e)}
+ const r=hitST9.call(this,t,Math.max(0,x));
+ try{const att=STA9&&STA9!==t?STA9:null;if(att&&x>0&&att.hp>0){const th=Math.round(stSum(t,'th'));if(th>0&&t.hp>=0&&dist(att,t)<=2){STHG9=1;try{hitST9.call(this,att,th)}finally{STHG9=0}log('  ↪ 반격! '+U[t.k].n+' → '+U[att.k].n+' '+th)}
+  const sl=stSum(att,'stl');if(sl>0){const g=Math.max(1,Math.round(x*sl/100)),h=att.hp;att.hp=Math.min(U[att.k].hp,att.hp+g);if(att.hp>h)log('  🩸 '+U[att.k].n+' 흡수 +'+(att.hp-h))}}}catch(e){console.error(e)}
+ return r};
+/* 공격 흐름: 현재 공격자 기록 · 무장 부가 효과 · 연격 */
+var STW9=null;
+const atkST9=attack;attack=async function(u,w,t){if(stBlock(u,'atk'))return;const pa=STA9,pw=STW9,h0=t?t.hp:0;STA9=u;STW9=w;try{return await atkST9.apply(this,arguments)}finally{STA9=pa;STW9=pw;if(t){if(t.hp<h0)stConsume(t);else delete t._cons}}};
+ATKH.push(function(u,w,t,hp0,s,N,ok){try{if(!ok||!t||t.hp>=hp0)return;const pa=STA9;STA9=u;try{
+ const ch=Math.round(stSum(u,'ch'));if(ch>0&&t.hp>0){hit(t,ch);log('  ⚔ 연격 추가타 '+ch)}
+ const r=wRider9(u,w);if(r&&t.hp>0){const crit=s>=N;if(crit||rnd(100)<r.p)stAdd(t,r.id,r.t,r.m)}
+ const sg=SIG9[u.k];if(sg&&sg.via=='h'&&t.hp>0&&rnd(100)<(sg.p||35))sigApply(u,[t],sg)}finally{STA9=pa}}catch(e){console.error(e)}});
+const ultST9=ult;ult=async function(u,t){if(stBlock(u,'ult'))return;const E=foes(u),h0=new Map(E.map(e=>[e,e.hp]));const pa=STA9;STA9=u;try{return await ultST9.apply(this,arguments)}finally{
+ try{const D=E.filter(e=>e.hp<h0.get(e));D.forEach(stConsume);E.forEach(e=>{delete e._cons});const L=D.filter(e=>e.hp>0);const sg=SIG9[u.k];
+  if(sg&&sg.via=='u')sigApply(u,L,sg);else{const r=uRider9(u);if(r)L.forEach(e=>stAdd(e,r.id,r.t,r.m))}
+  if(sg&&sg.sum)try{droneDeploy(u,L[0]||E[0]||u)}catch(e){}}catch(e){console.error(e)}STA9=pa}};
+const castST9=cast;cast=function(u,key0){if(stBlock(u,'card'))return false;const isU=U[u.k]&&(key0==U[u.k].card||key0==u.k+'c2');const E=foes(u),h0=new Map(E.map(e=>[e,e.hp]));const pa=STA9;STA9=u;let r;try{r=castST9.apply(this,arguments)}finally{STA9=pa}
+ try{if(r&&isU){const D=E.filter(e=>e.hp<h0.get(e));D.forEach(stConsume);E.forEach(e=>{delete e._cons});const sg=SIG9[u.k],via=key0==U[u.k].card?'c1':'c2';const p2=STA9;STA9=u;try{if(sg&&sg.via==via)sigApply(u,D.filter(e=>e.hp>0),sg);const s2=SIG9[u.k+'#2'];if(s2&&s2.via==via)sigApply(u,D.filter(e=>e.hp>0),s2)}finally{STA9=p2}}}catch(e){console.error(e)}return r};
+/* 기체 고유 상태 · 무장 부가 효과 테이블 (아래 블록에서 채움) */
+var SIG9={},WRD9={},URD9={};
+function wRider9(u,w){const L=WRD9[u.k];if(!L)return null;const i=U[u.k].w.indexOf(w);return i>=0?L[i]:null}
+function uRider9(u){return URD9[u.k]||null}
+function sigApply(u,foesHit,sg){const id=sg.id,m=sg.m||1;
+ if(sg.to=='f'){foesHit.forEach(e=>stAdd(e,id,sg.t,m))}
+ else if(sg.to=='s')stAdd(u,id,sg.t,m);
+ else if(sg.to=='t')alive(u.side).forEach(a=>stAdd(a,id,sg.t,m));
+ if(sg.also)sg.also.forEach(([who,gid,gt])=>{if(who=='s')stAdd(u,gid,gt);else if(who=='t')alive(u.side).forEach(a=>stAdd(a,gid,gt));else foesHit.forEach(e=>stAdd(e,gid,gt))});
+ if(sg.heal&&u.hp>0){const h=u.hp;u.hp=Math.min(U[u.k].hp,u.hp+sg.heal);if(u.hp>h)log('  💚 '+U[u.k].n+' +'+(u.hp-h))}
+ if(sg.cls){const n=stClr(u,'b');if(n)log('  ✨ '+U[u.k].n+' 디버프 해제 '+n+'개')}}
+/* 상태 표시 */
+const stlST9=stList;stList=function(u){const L=stlST9.apply(this,arguments);try{if(u&&u.st)for(const id in u.st){const e=u.st[id],d=STD[id];if(!d||!(e.t>0))continue;
+ L.push([d.ic,d.n+(e.b>0?' '+e.b:'')+(e.n>0?' ×'+e.n:''),d.d+' ('+e.t+'페이즈 남음)'+(e.m>1.05?' · 위력 ×'+(Math.round(e.m*10)/10):''),d.k=='b'?'b':'g'])}}catch(e){}return L};
+function stDescC(c){const a=[];const P=(v,s)=>a.push(s.replace('#',Math.abs(v)));
+ if(c.out)P(c.out,c.out>0?'주는 피해 +#%':'주는 피해 -#%');if(c.in)P(c.in,c.in>0?'받는 피해 +#%':'받는 피해 -#%');if(c.fi)P(c.fi,'받는 피해 +#');if(c.dot)P(c.dot,'매 페이즈 피해 #');if(c.rg)P(c.rg,'매 페이즈 HP +#');
+ if(c.tn)P(c.tn,c.tn>0?'명중 -#':'명중 +#');if(c.ev)P(c.ev,c.ev>0?'회피 +#':'회피 -#');if(c.far)P(c.far,'원거리 회피 +#');if(c.mv)P(c.mv,c.mv>0?'이동 +#':'이동 -#');
+ if(c.stun)a.push('행동 불가');if(c.root)a.push('이동 불가');if(c.sil)a.push('필살기·카드 봉인');if(c.dis)a.push('근접 무장 봉인');if(c.bar)P(c.bar,'배리어 #');if(c.th)P(c.th,'반격 피해 #');
+ if(c.stl)P(c.stl,'흡수 #%');if(c.spg)a.push('필살 게이지 매 페이즈 +'+c.spg);if(c.nul)P(c.nul,'피해 무효 #회');if(c.prc)a.push('관통');if(c.ch)P(c.ch,'연격 추가타 #');if(c.imm)a.push('디버프 면역');if(c.spr)a.push('인접 아군에게 확산');if(c.tau)a.push('도발');return a.join(' · ')}
+/* 살펴보는 적(또는 기체)의 상태도 보이게 */
+const drawST9=draw;draw=function(){const r=drawST9.apply(this,arguments);try{if(!S||!S.u||!['play','ai','opp'].includes(mode)||typeof ins=='undefined'||!ins||ins.hp<=0)return r;const L=stList(ins).filter(x=>x[3]=='b'||x[3]=='g');if(!L.length)return r;const idx=S.u.indexOf(ins);
+ document.querySelectorAll('button[onclick^="showDet(\''+ins.k+'\','+idx+')"]').forEach(b=>{const p=b.parentElement;if(!p||p.querySelector('.uchip.ins9'))return;p.insertAdjacentHTML('beforeend','<div class="uchip ins9">'+L.slice(0,10).map(x=>`<span class="st ${x[3]||''}" title="${fEsc(x[1]+': '+x[2])}">${x[0]} ${fEsc(String(x[1]).slice(0,10))}</span>`).join('')+'</div>')})}catch(e){}return r};
+
+/* ===== 상태 효과 배치: 무장 부가 효과(전 기체) · 필살기 부가 효과 · UR/EX 고유 상태와 콤보 ===== */
+(()=>{try{
+const RX=[
+ [/DG|감염|세포|바이러스|나노머신/,'inf',2],
+ [/부식|용해|산성/,'cor',2],
+ [/빙결|냉각|아이스|프리즈|얼음|빙/,'frz',1],
+ [/중력|그래비티|그라비|그라비톤/,'grv',1],
+ [/재밍|ECM|EMP|해킹|전자전|교란|스텔스 필드/,'sil',1],
+ [/와이어|체인|포박|앵커|넷$|윕|거미줄|히트 로드|하켄|채찍|그래플|스크류 웹|포획/,'rot',1],
+ [/전기|스턴|일렉|썬더|번개|라이트닝|전자포|쇼크|플라즈마|초전자|뇌/,'shk',1],
+ [/화염|네이팜|파이어|불꽃|플레임|버너|화상|태양|열선|히트 (호크|소드|사벨|나이프|쇼텔)|브레스트|폭렬|홍련|염/,'brn',2],
+ [/음파|소닉|사운드|하울링/,'bld',1],
+ [/저격|스나이퍼|정밀|록온|스마트 건|롱 레인지/,'mrk',2],
+ [/판넬|비트|드라군|인컴|팽|올 ?레인지|C 판넬|클로 비트|드론/,'sup',1],
+ [/개틀링|머신건|발칸|기관포|기관총|탄막|서브머신건/,'sup',1],
+ [/해머|메이스|철구|분쇄|크러시|크러셔|박치기|태클/,'stg',1],
+ [/파일 ?벙커|너클|펀치|주먹|권|드릴/,'brk',2],
+ [/액스|도끼|토마호크|낫|사이즈|대검|쇼텔|카타나|태도|도$|잔바/,'cut',2],
+ [/바주카|미사일|로켓|런처|그레네이드|폭탄|어뢰/,'vul',1],
+ [/소드|검|블레이드|칼날/,'cut',2],
+ [/사벨|나기나타|창|랜스|극/,'wkn',1]];
+const keys=Object.keys(U).filter(k=>k[0]!='_');const rr=k=>(typeof RAR!='undefined'&&RAR[k])||'SR';
+const RSV={N:.6,R:.8,SR:1,SSR:1.2,UR:1.4,EX:1.6},RCH={N:16,R:20,SR:24,SSR:28,UR:32,EX:36};
+const match=n=>{for(const [re,id,t] of RX)if(re.test(n))return [id,t];return null};
+keys.forEach(k=>{const u=U[k];if(!u.w)return;const r=rr(k);WRD9[k]=u.w.map(w=>{const m=match(w[0]);if(!m)return null;return {id:m[0],t:m[1],p:RCH[r],m:RSV[r]}});
+ if(u.ult){let m=match(u.ult[0]);if(!m&&(r=='SSR'))m=u.ult[5]=='slash'?['brk',2]:u.ult[5]=='msl'?['sup',1]:['vul',1];if(m)URD9[k]={id:m[0],t:m[1],m:RSV[r]}}});
+/* 화상은 기존 화상 시스템과 연결 */
+const sAdd0=stAdd;stAdd=function(t,id,turns,m,src){if(id=='brn'){if(!t||t.hp<=0||t.drn)return false;if(stHas(t,'imm'))return false;t.brn=Math.max(t.brn||0,(turns||2)+(m>1.3?1:0));try{const e=uel(t);if(e)fl(e,'🔥 화상','m')}catch(e){}log('  🔥 '+U[t.k].n+' 화상');return true}return sAdd0.apply(this,arguments)};
+/* UR · EX 고유 상태: [상태 이름, 아이콘, b|g, 구성, 페이즈, 대상 f적/s자신/t아군, 발동 u필살기/c1전용카드/c2돌파카드/h공격 시, 콤보[[상태,배율,소모,범위 u/c/w/a]], 추가] */
+const SG={
+'ZZ 건담':['하이 메가 과부하','🔆','b',{in:20,tn:1},2,'f','c1',[['@',1.5,1,'u']]],
+'GP03 덴드로비움':['컨테이너 포화','📦','b',{mv:-2,in:15},1,'f','u',[['sup',1.3,0,'a']]],
+'Hi-ν 건담':['핀 판넬 포위망','🔺','b',{ev:-2,fi:2},2,'f','c1',[['@',1.6,1,'u']],{sum:1}],
+'윙 제로 EW':['제로의 예측','👁','g',{tn:-3,ev:2},2,'s','c1',[['mrk',1.3,0,'a']]],
+'더블오 퀀터':['GN 입자 동조','🟢','b',{out:-25,sil:1},1,'f','c1',[['@',1.6,1,'u']]],
+'스트라이크 프리덤 건담':['불살의 조준','🎯','b',{dis:1,mv:-1},1,'f','u',[['dis',1.4,0,'w']],{sum:1}],
+'건담 바르바토스 루푸스 렉스':['악마의 낙인','😈','b',{in:25,root:1},1,'f','c1',[['@',1.7,1,'u']]],
+'건담 캘리번':['퍼멧 링크 침식','🧬','b',{dot:3,tn:1},2,'f','u',[['@',1.4,0,'c']]],
+'마스터 건담':['동방불패의 기','🐉','g',{th:5,out:20},2,'s','c1',[['brk',1.4,0,'a']]],
+'건담 더블 X':['마이크로웨이브 조준','📡','b',{fi:4,ev:-1},1,'f','c1',[['@',1.8,1,'u']]],
+'∀ 건담':['월광접 · 문명 매장','🦋','b',{out:-30,sil:1,dot:2},2,'f','u',[['@',1.5,0,'a']]],
+'턴 X':['월광접 · 분해','🦋','b',{in:30,dis:1},1,'f','c1',[['@',1.7,1,'u']]],
+'스타 빌드 스트라이크 건담':['플라프스키 흡수','🌈','g',{bar:10,out:15},2,'s','c1',[['vul',1.3,0,'a']]],
+'G-셀프 퍼펙트 팩':['포톤 배터리 과충전','🔋','g',{bar:8,spg:1},2,'s','c1',[]],
+'Ex-S 건담':['ALICE 회피 제어','🤖','g',{ev:2,far:2,nul:1},1,'s','c1',[['mrk',1.3,0,'a']]],
+'V2 어설트 버스터 건담':['광의 날개 잔광','🪽','b',{in:20,mv:-1},1,'f','u',[['@',1.4,0,'w']]],
+'건담 AGE-FX':['C 판넬 결속','🔷','b',{root:1,fi:2},1,'f','c1',[['@',1.6,1,'u']]],
+'Ξ 건담':['미노프스키 기류','🌪','g',{mv:2,far:2},2,'s','c2',[['sup',1.3,0,'a']]],
+'건담 지쿠악스':['엔디미온 공명','💠','b',{tn:2,sil:1},1,'f','u',[['@',1.4,0,'a']]],
+'마징카이저':['마신의 위압','👹','b',{out:-25,tn:1},2,'f','c1',[['@',1.5,1,'u']]],
+'그렌라간':['나선 회전','🌀','g',{out:20,spg:1},2,'s','c1',[['brk',1.4,0,'a']]],
+'천원돌파 그렌라간':['천원돌파','🌌','g',{out:40,imm:1,spg:1},2,'s','c1',[['@',1,0,'a'],['brk',1.5,1,'u']]],
+'건버스터':['근성 각성','🔥','g',{rg:4,th:4},2,'s','c2',[['vul',1.4,0,'a']]],
+'랜슬롯 알비온':['블레이즈 루미너스','🔰','g',{bar:10,ev:1},2,'s','c1',[['wkn',1.3,0,'a']]],
+'VF-31 지크프리드':['왈큐레의 노래','🎤','g',{out:15,ev:1,rg:2},2,'t','c1',[]],
+'이데온':['이데의 분노','☄','b',{in:35,dot:3},2,'f','c1',[['@',1.6,1,'u']]],
+'가오가이가':['골디온 해머 광자 변환','🔨','b',{in:30,root:1},1,'f','c1',[['@',2,1,'u']]],
+'골디버스':['암흑 침식','🌑','b',{dot:3,spr:1,out:-15},2,'f','u',[['@',1.4,0,'a']]],
+'또봇 쿼트란':['천하장사의 일격','💪','b',{in:25,mv:-2},1,'f','c1',[['@',1.6,1,'u']]],
+'쿄류진':['가브티라 각인','🦖','b',{in:20,fi:2},2,'f','c1',[['@',1.7,1,'u']]],
+'합체 레이어스':['세 마법의 봉인','🔮','b',{sil:1,dis:1},1,'f','c1',[['@',1.6,1,'u']]],
+'파이어 제이데커':['체포 영장','🚓','b',{root:1,ev:-2},1,'f','c1',[['@',1.7,1,'u']]],
+'진 겟타 로보':['겟타선 방사','☢','b',{dot:4,in:15},2,'f','u',[['@',1.4,0,'a']]],
+'제네식 가오가이가':['제네식 광자화','🌟','b',{in:40,stun:1},1,'f','c1',[['@',2,1,'u']]],
+'지옹':['뉴타입 감응 조준','🧠','b',{ev:-2,fi:2},2,'f','c1',[['@',1.5,1,'u']]],
+'더블오 퀀터 풀세이버':['순수종의 간파','🟩','g',{ev:2,tn:-2,th:3},2,'s','c1',[['@',1,0,'a'],['wkn',1.4,0,'a']]],
+'마이티 스트라이크 프리덤 건담':['마이티 록온 · 다중','🎯','b',{dis:1,fi:2},1,'f','u',[['dis',1.5,0,'a']],{sum:1}],
+'하슈마르':['학살 본능의 표적','🩸','b',{in:25,mv:-1},2,'f','u',[['@',1.4,0,'a']],{sum:1}],
+'고단나 트윈 드라이브 모드':['경화 (하트 브레이커)','🗿','b',{root:1,in:20},1,'f','c1',[['@',1.8,1,'u'],['@',1.8,1,'c']]],
+'그레이트 골드런':['황금의 결의','🐉','g',{out:25,imm:1},2,'s','c1',[['wkn',1.4,0,'a']]],
+'울트론':['울트론 해킹','🖧','b',{sil:1,tn:2},1,'f','u',[['@',1.4,0,'a']],{sum:1}],
+'콤바트라 V':['초전자 스핀 감전','⚡','b',{stun:1,in:20},1,'f','c1',[['@',1.9,1,'u']]],
+'다이탄 3':['태양 에너지 조사','☀','b',{dot:3,in:15},2,'f','c1',[['@',1.6,1,'u']]],
+'마징가 ZERO':['마신 염상','🔥','b',{dot:4,out:-20},2,'f','u',[['@',1.4,0,'a']]],
+'겟타 아크':['겟타선 폭주','☢','g',{out:30,in:15,spg:1},2,'s','c2',[['brk',1.4,0,'a']]],
+'에반게리온 13호기':['가짜 시성','🔘','b',{in:30,sil:1},2,'f','u',[['@',1.4,0,'a']]],
+'ν 건담 HWS':['헤비 웨폰 탄막','🛡','g',{bar:10,th:2},2,'s','c1',[['sup',1.3,0,'a']],{sum:1}],
+'노이에 질 II':['I 필드 전개','🔰','g',{bar:12},2,'s','c1',[['rot',1.4,0,'a']]],
+'톨기스 III':['결투 신청','⚔','b',{tau:1,in:15},2,'f','c1',[['@',1.5,0,'a']]],
+'퍼펙트 지옹':['올레인지 포위','🖐','b',{ev:-2,mv:-1},2,'f','c1',[['@',1.5,1,'u']]],
+'FA-ZZ 건담':['풀 아머 장갑','🛡','g',{in:-25,th:3},2,'s','c1',[['vul',1.4,0,'u']]],
+'ν 건담 액시즈 쇼크':['사이코 프레임의 빛','🌈','g',{bar:10,imm:1,rg:3},2,'t','c1',[]],
+'GP03 덴드로비움 풀 웨폰':['I 필드 요새','🔰','g',{bar:14,in:-10},2,'s','c2',[['sup',1.4,0,'a']]],
+'윙 건담 제로 완전 동조':['제로 시스템 완전 예측','👁','g',{tn:-4,ev:3,nul:1},1,'s','c1',[['mrk',1.5,0,'a']]],
+'더블오 퀀터 ELS 대화':['양자화','🟢','g',{nul:2,ev:2},1,'s','c1',[['@',1,0,'a'],['sil',1.5,0,'a']]],
+'스트라이크 프리덤 건담 2식':['불살 · 무력화 사격','🎯','b',{dis:1,sil:1,mv:-1},1,'f','u',[['dis',1.6,0,'a']],{sum:1}],
+'바르바토스 루푸스 렉스 아뢰야식 해방':['악마의 포식','😈','b',{in:35,root:1,dot:2},1,'f','c1',[['@',1.9,1,'u']]],
+'갓 건담 하이퍼 모드':['석파천경 · 명경지수','✋','b',{stun:1,in:25},1,'f','c1',[['@',2,1,'u']]],
+'에반게리온 초호기 폭주':['AT 필드 침식','🟪','b',{in:30,out:-20},2,'f','c2',[['@',1.6,1,'c'],['@',1.6,1,'u']]],
+'마징 엠페러 G':['마신 황제의 위압','👑','b',{out:-30,tn:2,mv:-1},2,'f','u',[['@',1.5,0,'a']]],
+'키카이오 최종 각성':['열권 연타 각인','🥊','b',{in:10,fi:3},2,'f','c1',[['@',1.8,1,'u']],{also:[['s','chn',2]]}],
+'빛의 마신 레이어스':['세피로의 가호','💖','g',{bar:10,rg:3,imm:1},2,'t','c1',[]],
+'파이어 제이데커 빅토리':['빅토리 체포','🚓','b',{stun:1,ev:-2},1,'f','c1',[['@',2,1,'u']]],
+'고단나 풀 트윈 드라이브':['경화 (푸른 불꽃)','🗿','b',{root:1,in:25,dot:2},1,'f','c1',[['@',2,1,'u'],['@',1.8,1,'c']]],
+'그레이트 골드런 황금 대합체':['황금 용자의 맹세','🐲','g',{out:35,imm:1,th:3},2,'s','c1',[['wkn',1.5,0,'a']]],
+'울트론 프라임':['네트워크 지배','🖧','b',{sil:1,dis:1,tn:2},1,'f','c2',[['@',1.5,0,'a']],{sum:1}],
+'건담 캘리번 퍼멧 스코어 8':['퍼멧 저주','🧬','b',{dot:4,tn:2,sil:1},2,'f','c1',[['@',1.6,1,'u']]],
+'건담 더블 X 풀 차지':['풀 차지 조준','📡','b',{fi:5,ev:-2,root:1},1,'f','c1',[['@',2,1,'u']]],
+'스타 빌드 스트라이크 건담 RG 시스템':['RG 흡수 증폭','🌈','g',{bar:14,out:25},2,'s','c1',[['vul',1.4,0,'a']]],
+'G-셀프 퍼펙트 팩 풀 버스트':['포톤 트르피','🔋','g',{bar:12,nul:1},2,'t','c1',[]],
+'Ex-S 건담 ALICE 각성':['ALICE의 수호','🤖','g',{nul:2,far:3,ev:2},1,'s','c2',[['mrk',1.5,0,'a']]],
+'V2 어설트 버스터 건담 광의 날개':['광의 날개 절단','🪽','b',{in:30,dis:1},1,'f','c2',[['@',1.7,1,'u']]],
+'건담 AGE-FX 버스트':['FX 버스트 결속','🔷','b',{root:1,in:25},1,'f','c1',[['@',1.8,1,'u']]],
+'Ξ 건담 미노프스키 크래프트':['미노프스키 질풍','🌪','g',{mv:3,far:3,ev:1},2,'s','c1',[['sup',1.4,0,'a']]],
+'건담 지쿠악스 오메가 사이코뮤':['키라키라','✨','g',{tn:-3,out:25,nul:1},2,'s','c1',[['@',1,0,'a'],['sil',1.5,0,'a']]],
+'랜슬롯 알비온 제로':['나이트 오브 제로의 검','⚔','b',{in:30,dis:1},1,'f','c1',[['@',1.8,1,'u']]],
+'VF-31 지크프리드 델타 오버드라이브':['노래의 힘','🎶','g',{out:25,ev:2,rg:3},2,'t','c1',[]],
+'또봇 쿼트란 기가 합체':['기가 합체 압살','💪','b',{in:30,mv:-3},1,'f','c2',[['@',1.7,1,'u']]],
+'쿄류진 맥시멈 합체':['맥시멈 브레이브','🦖','g',{out:35,ch:3},2,'s','c1',[['brk',1.5,0,'a']]],
+'ν 건담 HWS 최종 결전':['핀 판넬 배리어 · 최종','🔺','g',{bar:14,th:3},2,'s','c1',[['@',1,0,'a'],['sup',1.4,0,'a']],{sum:1}],
+'노이에 질 II 최후의 날':['붉은 혜성의 포위','☄','b',{ev:-2,root:1},1,'f','c2',[['@',1.8,1,'u']]],
+'톨기스 III 최후의 결투':['라이트닝 카운트의 결투','⚔','b',{tau:1,in:25},2,'f','c1',[['@',1.7,1,'u']]],
+'옵티머스 프라임':['오토봇 단결','🛡','g',{in:-15,out:10},2,'t','c1',[]],
+'메가트론':['퓨전 캐논 낙인','🔥','b',{in:25,dot:2},2,'f','c1',[['@',1.6,1,'u']]],
+'데바스테이터':['콘스트럭티콘 압살','🏗','b',{in:25,mv:-2},1,'f','c1',[['@',1.6,1,'u']]],
+'슈퍼 그랑죠':['대지의 초마법 봉인','🪨','b',{root:1,in:20},1,'f','c1',[['@',1.7,1,'u']]],
+'조조 건담':['염봉 · 천옥개의 화염','🦅','b',{dot:3,out:-15},2,'f','c1',[['@',1.6,1,'u'],['@',1.3,0,'c']]],
+'여포 톨기스':['비장의 패기','🔥','g',{out:35,ch:3,th:3},2,'s','c1',[['vul',1.5,0,'a']]],
+'카미키 버닝 건담':['차원패왕류 혈맥 각인','👊','b',{fi:3,in:10},2,'f','c1',[['@',1.7,1,'u']],{also:[['s','chn',1]]}],
+'옵티머스 프라임 리더십 매트릭스':['매트릭스의 빛','💠','g',{out:20,in:-15,imm:1},2,'t','c1',[]],
+'슈퍼 그랑죠 빛의 3마법전사':['빛의 3마법 결계','🌈','g',{bar:10,out:15},2,'t','c1',[]],
+'상열제 유비 건담':['천룡의 위광','🐲','g',{out:30,imm:1,rg:3},2,'t','c1',[['wkn',1.4,0,'a']]],
+'카미키 버닝 건담 극의':['극의 · 성권 각인','👊','b',{fi:4,in:15},2,'f','c1',[['@',2,1,'u']],{also:[['s','chn',2]]}],
+'홍련 성천팔극식':['휘파 염절 · 복사파','☢','b',{dot:4,in:20},2,'f','c1',[['@',1.7,1,'u']]],
+'ν 건담 에테르':['에테르 사이코 필드','🌌','g',{bar:12,ev:1},2,'t','u',[]],
+'윙 제로 아포칼립스':['종말 예측','👁','b',{ev:-2,fi:3},2,'f','c1',[['@',1.7,1,'u']]],
+'건담 프로메테우스':['훔친 불꽃','🔥','b',{dot:4,out:-15},2,'f','c1',[['@',1.6,1,'u']]]};
+/* 두 번째 고유 효과 (일부 기체): 방어 · 반격 · 회피 · 소환 패턴 */
+const SG2={
+'고단나 트윈 드라이브 모드':['트윈 드라이브 과열','🔥','g',{out:25,in:10},2,'s','c2'],
+'더블오 퀀터':['양자 순간이동','🟢','g',{nul:1,ev:2},1,'s','c2'],
+'마스터 건담':['마스터 클로스 반격','↪','g',{th:6},1,'s','c2'],
+'건담 바르바토스 루푸스 렉스':['아뢰야식 폭주','😈','g',{out:30,stl:30},2,'s','c2'],
+'천원돌파 그렌라간':['나선력 무한','🌀','g',{rg:4,ch:4},2,'s','c2'],
+'에반게리온 초호기 폭주':['S2 기관 포식','🩸','g',{stl:40,rg:3},2,'s','c1'],
+'갓 건담 하이퍼 모드':['명경지수','🧘','g',{imm:1,tn:-3,ev:2},2,'s','c2'],
+'이데온':['이데 배리어','🔰','g',{bar:16},2,'s','c2'],
+'가오가이가':['프로텍트 쉐이드','🛡','g',{bar:8,th:3},2,'s','c2'],
+'제네식 가오가이가':['제네식 프로텍트','🛡','g',{bar:12,th:4},2,'s','c2'],
+'톨기스 III':['초고속 기동','💨','g',{ev:3,mv:2},1,'s','c2'],
+'톨기스 III 최후의 결투':['결투의 각오','⚔','g',{out:30,th:4},2,'s','c2'],
+'조조 건담':['천봉의 패기','🦅','g',{out:25,imm:1},2,'s','c2'],
+'상열제 유비 건담':['용휘보 강림','🐉','g',{out:35,ch:3},2,'s','c2'],
+'여포 톨기스':['천하무쌍','👹','g',{imm:1,in:-20},2,'s','c2']};
+let sigN=0;
+const kOf=n=>NAMEK[n]||Object.keys(U).find(k=>U[k].n==n);
+const reg=(k,nm,a,key)=>{const [n,ic,kk,c,t,to,via,cb,ex]=a;const id='sg_'+key;stDef(id,n,ic,kk,c,t,'고유 · '+U[k].n);const o={id,to,via,t,m:1};if(ex)Object.assign(o,ex);
+ const sx=(cb||[]).map(([st,mul,cons,sc])=>({st:st=='@'?id:st,mul,cons:!!cons,sc}));return [o,sx]};
+for(const n in SG){const k=kOf(n);if(!k||!U[k])continue;const [o,cb]=reg(k,n,SG[n],k);SIG9[k]=o;if(cb.length)STCB9[k]=(STCB9[k]||[]).concat(cb);sigN++}
+for(const n in SG2){const k=kOf(n);if(!k||!U[k])continue;const [o]=reg(k,n,SG2[n],k+'_2');SIG9[k+'#2']=o}
+/* 등급이 낮은 같은 계열 기체는 공통 콤보만: 디버프 수 · 빙결/경화 파쇄 · 감전 · 화상 유폭은 엔진에서 공통 적용 */
+/* 카드 설명에 고유 효과 문구 추가 */
+const desc=(o)=>{const d=STD[o.id];if(!d)return '';const who=o.to=='f'?'맞은 적':o.to=='s'?'자신':'아군 전체';return ' · '+d.ic+' '+who+'에게 「'+d.n+'」 '+o.t+'페이즈'};
+const cbd=k=>(STCB9[k]||[]).filter(r=>r.mul>1).map(r=>{const d=STD[r.st];return (r.sc=='u'?'필살기':r.sc=='c'?'카드':r.sc=='w'?'무장':'모든 공격')+'가 「'+(d?d.n:r.st)+'」 상태의 적에게 ×'+r.mul+(r.cons?' (소모)':'')}).join(' · ');
+for(const k in SIG9){if(k.includes('#'))continue;const o=SIG9[k],u=U[k];if(!u)continue;
+ const add=(cid,oo)=>{const c=C[cid];if(c&&c.d&&!c._st9){c._st9=1;const i=c.d.indexOf(' · ◆');const t=desc(oo);c.d=i>=0?c.d.slice(0,i)+t+c.d.slice(i):c.d+t}};
+ if(o.via=='c1')add(u.card,o);if(o.via=='c2')add(k+'c2',o);const o2=SIG9[k+'#2'];if(o2){if(o2.via=='c1')add(u.card,o2);if(o2.via=='c2')add(k+'c2',o2)}}
+const SN=id=>{const d=STD[id];return d?d.ic+' '+d.n:id};
+const sdST9=showDet;showDet=function(k,ui){const r=sdST9.apply(this,arguments);try{const e=$('det');if(!e||e.hidden)return r;const box=e.firstElementChild||e;if(box.querySelector('.stinfo'))return r;const u=U[k];if(!u)return r;
+ const W=(WRD9[k]||[]).map((x,i)=>x&&u.w[i]?'<div>'+u.w[i][0]+' → '+SN(x.id)+' <small>(명중 시 '+x.p+'% · 크리티컬 시 확정)</small></div>':'').join('');
+ const UL=URD9[k]&&!(SIG9[k]&&SIG9[k].via=='u')?'<div>필살기 '+u.ult[0]+' → '+SN(URD9[k].id)+'</div>':'';
+ const sg=[SIG9[k],SIG9[k+'#2']].filter(Boolean).map(o=>{const d=STD[o.id];const v={u:'필살기',c1:'전용 카드',c2:'돌파 카드',h:'공격 적중 시'}[o.via];const who=o.to=='f'?'맞은 적':o.to=='s'?'자신':'아군 전체';return '<div><b>'+d.ic+' '+d.n+'</b> <small>'+v+' → '+who+' · '+o.t+'페이즈 · '+stDescC(d.c)+(o.sum?' · 판넬 비트 소환':'')+'</small></div>'}).join('');
+ const cb=(STCB9[k]||[]).filter(x=>x.mul>1).map(x=>'<div>🔗 '+({u:'필살기',c:'카드',w:'무장',a:'모든 공격'}[x.sc])+'가 '+SN(x.st)+' 상태의 적에게 피해 ×'+x.mul+(x.cons?' — 맞히면 상태를 터뜨려 소모':'')+'</div>').join('');
+ if(!W&&!UL&&!sg&&!cb)return r;box.insertAdjacentHTML('beforeend','<div class="box stinfo"><b>🧪 상태 효과</b>'+(sg?'<div style="margin:4px 0">'+sg+'</div>':'')+(cb?'<div style="margin:4px 0">'+cb+'</div>':'')+W+UL+'<small style="opacity:.7">공통 콤보: 디버프 1개당 피해 +8% (최대 3개) · 빙결·경화 상태에 근접 공격 ×1.4 · 감전 상태에 빔 ×1.25 · 화상 상태에 실탄 폭발 +3</small></div>')}catch(er){console.error(er)}return r};
+window.__stdata=[sigN,Object.keys(WRD9).length];
+}catch(e){console.error('stdata',e)}})();
 
 
 /* ===== Firebase 판 전용 화면 보강 ===== */
