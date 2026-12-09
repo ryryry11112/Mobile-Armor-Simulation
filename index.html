@@ -7145,10 +7145,25 @@ stDef('awk','각성','🌟','g',{out:20,spg:1},2,'주는 피해 +20% · 필살 �
 stDef('stt','은폐','🫥','g',{far:3},1,'3칸 이상 떨어진 공격을 크게 회피');
 stDef('cci','상태 저항','🛡','g',{imm:1},1,'방금 행동 불가에서 풀려 새 디버프에 걸리지 않음');
 
+function stDefX(id,n,ic,k,c,t,mx,d,o){stDef(id,n,ic,k,c,t,d);Object.assign(STD[id],{mx},o||{})}
+/* 스택형 디버프 · 상태이상 (중첩될수록 강해지고, 최대 중첩에서 폭발) */
+stDefX('crk','장갑 균열','🧱','b',{in:5},2,5,'맞을수록 갈라짐 — 중첩당 받는 피해 +5% · 5중첩이면 장갑 붕괴',{dec:1,bu:{n:'장갑 붕괴',d:6,a:[['brk',2]]}});
+stDefX('shs','정전기 축적','🔋','b',{tn:.4},2,3,'중첩당 명중 저하 · 3중첩이면 방전해 마비',{dec:1,bu:{n:'방전',d:4,a:[['par',1]]}});
+stDefX('fst','냉각 누적','🧊','b',{mv:-1,ev:-.4},2,3,'중첩당 이동 -1 · 3중첩이면 빙결',{dec:1,bu:{n:'완전 동결',d:0,a:[['frz',1]]}});
+stDefX('tox','침식','☣','b',{dot:1},3,6,'중첩당 매 턴 피해 +1 (최대 6중첩)',{});
+stDefX('aim','조준 누적','🎯','b',{fi:1},2,5,'중첩당 받는 피해 +1 (최대 5중첩)',{dec:1});
+stDefX('oht','과열','♨','b',{out:-6},2,4,'중첩당 주는 피해 -6% · 4중첩이면 오버히트로 마비',{dec:1,bu:{n:'오버히트',d:3,a:[['par',1]]}});
+stDefX('wnd','상처 누적','🩸','b',{dot:.5,in:3},2,6,'중첩당 지속 피해 · 받는 피해 +3%',{dec:1});
+/* 스택형 버프 */
+stDefX('fry','투지','🔥','g',{out:6},2,5,'공격을 맞힐수록 쌓임 — 중첩당 주는 피해 +6%',{dec:1});
+stDefX('gdu','장갑 경화','🛡','g',{in:-5},2,4,'맞을수록 단단해짐 — 중첩당 받는 피해 -5%',{dec:1});
+stDefX('fcs','조준 집중','🎯','g',{tn:-.5},2,4,'공격할수록 정밀해짐 — 중첩당 명중 상승',{dec:1});
+stDefX('mom','가속 누적','💨','g',{mv:1,ev:.4},2,3,'공격할수록 빨라짐 — 중첩당 이동 +1 · 회피 상승',{dec:1});
+stDefX('spl','나선력','🌀','g',{out:5,rg:.5},3,10,'싸울수록 차오르는 나선력 — 중첩당 주는 피해 +5% · 재생',{});
 const RSV9={N:.6,R:.8,SR:1,SSR:1.2,UR:1.4,EX:1.6},RCH9={N:16,R:20,SR:24,SSR:28,UR:32,EX:36};
 const rk9=u=>(typeof RAR!='undefined'&&RAR[u.k])||'SR';
 function stH(u,id){return !!(u&&u.st&&u.st[id]&&u.st[id].t>0)}
-function stSum(u,c){if(!u||!u.st)return 0;let s=0;for(const id in u.st){const e=u.st[id],d=STD[id];if(!d||!(e.t>0))continue;const v=d.c[c];if(v)s+=v*(e.m||1)}return s}
+function stSum(u,c){if(!u||!u.st)return 0;let s=0;for(const id in u.st){const e=u.st[id],d=STD[id];if(!d||!(e.t>0))continue;const v=d.c[c];if(v)s+=v*(e.m||1)*(d.mx?(e.x||1):1)}return s}
 function stHas(u,c){if(!u||!u.st)return false;for(const id in u.st){const e=u.st[id],d=STD[id];if(d&&e.t>0&&d.c[c])return true}return false}
 function stDebuffs(u){if(!u||!u.st)return 0;let n=0;for(const id in u.st){const d=STD[id];if(d&&d.k=='b'&&u.st[id].t>0)n++}return n}
 function stAdd(t,id,turns,m,src){const d=STD[id];if(!t||!d||t.hp<=0||t.drn)return false;t.st=t.st||{};
@@ -7156,7 +7171,9 @@ function stAdd(t,id,turns,m,src){const d=STD[id];if(!t||!d||t.hp<=0||t.drn)retur
   const cc=STC9.some(c=>d.c[c]);if(cc&&(t.boss||t.gp||t.anc)){log('  🛡 '+U[t.k].n+' 보스 저항 — '+d.n+' 대신 취약');id='vul';turns=1}}
  const D=STD[id];let tt=Math.max(1,turns||D.t||1);if(STA9&&STA9.side===t.side)tt+=1;
  const o=t.st[id],mm=Math.max(.5,m||1);
- if(o&&o.t>0){o.t=Math.max(o.t,tt);o.m=Math.max(o.m||1,mm)}else t.st[id]={t:tt,m:mm,s:src!=null?src:-1};
+ if(o&&o.t>0){o.t=Math.max(o.t,tt);o.m=Math.max(o.m||1,mm);if(D.mx)o.x=Math.min(D.mx,(o.x||1)+1)}else t.st[id]={t:tt,m:mm,s:src!=null?src:-1,x:D.mx?1:undefined};
+ if(D.mx){const e=t.st[id];try{const el=uel(t);if(el)fl(el,D.ic+' '+D.n+' ×'+e.x,D.k=='b'?'m':'g')}catch(er){}if(!STQ9)log('  '+D.ic+' '+U[t.k].n+' '+D.n+' ×'+e.x+(e.x>=D.mx?' (최대)':''));
+  if(D.bu&&e.x>=D.mx){const B=D.bu;delete t.st[id];log('  💥 '+D.n+' '+D.mx+'중첩 — '+B.n+'!');try{banner&&0}catch(er){}if(B.d>0&&t.hp>0){const pa=STA9;try{hit(t,Math.round(B.d*mm))}finally{STA9=pa}}if(B.a&&t.hp>0)B.a.forEach(([gid,gt])=>stAdd(t,gid,gt,mm))}return true}
  if(D.c.bar){const e=t.st[id];e.b=Math.max(e.b||0,Math.round(D.c.bar*mm))}
  if(D.c.nul){const e=t.st[id];e.n=Math.max(e.n||0,D.c.nul)}
  if(id=='tau'&&STA9)t.st[id].s=S.u.indexOf(STA9);
@@ -7172,7 +7189,7 @@ function stTickU(u){if(!u||u.hp<=0||!u.st||u.drn)return;const key=S.turn+':'+u.s
  if(rg>0&&u.hp>0){const h=u.hp;u.hp=Math.min(U[u.k].hp,u.hp+rg);if(u.hp>h)log('  💚 '+nm+' 재생 +'+(u.hp-h))}
  if(sp>0&&u.hp>0)u.sp=Math.min(3,(u.sp||0)+sp);
  if(u.hp>0&&stHas(u,'spr')){const e=Object.keys(u.st).find(id=>STD[id]&&STD[id].c.spr&&u.st[id].t>=2);if(e)alive(u.side).filter(a=>a!==u&&dist(a,u)==1&&!stH(a,e)).slice(0,1).forEach(a=>{log('  🦠 감염 확산 → '+U[a.k].n);stAdd(a,e,1,u.st[e].m)})}
- let wasCC=false;for(const id in u.st){const e=u.st[id],d=STD[id];if(!d){delete u.st[id];continue}e.t--;if(e.t<=0){if(STC9.some(c=>d.c[c])&&(d.c.stun))wasCC=true;delete u.st[id]}}
+ let wasCC=false;for(const id in u.st){const e=u.st[id],d=STD[id];if(!d){delete u.st[id];continue}if(d.mx&&d.dec&&e.x>1){e.x-=d.dec;e.t=Math.max(e.t,1);continue}e.t--;if(e.t<=0){if(STC9.some(c=>d.c[c])&&(d.c.stun))wasCC=true;delete u.st[id]}}
  if(wasCC&&u.hp>0){u.st.cci={t:1,m:1,s:-1}}}
 const peST9=phaseEnd;phaseEnd=function(us){try{if(S&&!S.over)(us||[]).forEach(stTickU)}catch(e){console.error(e)}return peST9.apply(this,arguments)};
 const bpST9=bossPlan;bossPlan=function(){try{if(S&&!S.over)alive(1).forEach(stTickU)}catch(e){console.error(e)}return bpST9.apply(this,arguments)};
@@ -7194,7 +7211,7 @@ function stOut(u,t,d,kind,w){if(!u||!t)return d;let x=d,m=1+stSum(u,'out')/100;
   if(mel&&(stH(t,'frz')||stH(t,'hrd')))m*=1.4;
   if(w&&w[5]=='beam'&&stH(t,'shk'))m*=1.25;
   if(w&&w[5]=='msl'&&(t.brn>0))x+=3;
-  const cb=STCB9[u.k];if(cb)cb.forEach(r=>{if((r.sc=='a'||r.sc==kind)&&stH(t,r.st)){m*=r.mul;if(r.cons&&STA9===u)t._cons=r.st}})}catch(e){}
+  const cb=STCB9[u.k];if(cb)cb.forEach(r=>{if((r.sc=='a'||r.sc==kind)&&stH(t,r.st)){m*=r.ps?1+r.ps*(t.st[r.st].x||1):r.mul;if(r.cons&&STA9===u)t._cons=r.st}})}catch(e){}
  return Math.max(1,Math.round(x*m))}
 var STCB9={};
 const RDMST9=RDM;RDM=function(u,w,t,d){const x=RDMST9.apply(this,arguments);try{return stOut(u,t,x,'w',w)}catch(e){return x}};
@@ -7218,9 +7235,11 @@ const hitST9=hit;hit=function(t,a){if(STHG9||!t||!S||t.hp<=0)return hitST9.apply
 var STW9=null;
 const atkST9=attack;attack=async function(u,w,t){if(stBlock(u,'atk'))return;const pa=STA9,pw=STW9,h0=t?t.hp:0;STA9=u;STW9=w;try{return await atkST9.apply(this,arguments)}finally{STA9=pa;STW9=pw;if(t){if(t.hp<h0)stConsume(t);else delete t._cons}}};
 ATKH.push(function(u,w,t,hp0,s,N,ok){try{if(!ok||!t||t.hp>=hp0)return;const pa=STA9;STA9=u;try{
+ STQ9=1;try{const ro=typeof A0=='function'?A0(u):'';if(!u.drn){if(ro=='mel')stAdd(u,'fry',2);else if(ro=='snp')stAdd(u,'fcs',2);else if(ro=='spd')stAdd(u,'mom',2)}const rt=typeof A0=='function'?A0(t):'';if(rt=='hvy'&&t.hp>0)stAdd(t,'gdu',2)}catch(er){}STQ9=0;
  const ch=Math.round(stSum(u,'ch'));if(ch>0&&t.hp>0){hit(t,ch);log('  ⚔ 연격 추가타 '+ch)}
  const r=wRider9(u,w);if(r&&t.hp>0){const crit=s>=N;if(crit||rnd(100)<r.p)stAdd(t,r.id,r.t,r.m)}
  const sg=SIG9[u.k];if(sg&&sg.via=='h'&&t.hp>0&&rnd(100)<(sg.p||35))sigApply(u,[t],sg);
+ {const sb=SIG9[u.k+'#s'];if(sb){STQ9=1;try{stAdd(u,sb.id,sb.t)}finally{STQ9=0}}}
  if(sg&&sg.wi!=null&&t.hp>0&&U[u.k].w.indexOf(w)==sg.wi&&(s>=N||rnd(100)<sg.wp))sigApply(u,[t],sg)}finally{STA9=pa}}catch(e){console.error(e)}});
 const ultST9=ult;ult=async function(u,t){if(stBlock(u,'ult'))return;const E=foes(u),h0=new Map(E.map(e=>[e,e.hp]));const pa=STA9;STA9=u;try{return await ultST9.apply(this,arguments)}finally{
  try{const D=E.filter(e=>e.hp<h0.get(e));D.forEach(stConsume);E.forEach(e=>{delete e._cons});const L=D.filter(e=>e.hp>0);const sg=SIG9[u.k];
@@ -7241,7 +7260,7 @@ function sigApply(u,foesHit,sg){const id=sg.id,m=sg.m||1;
  if(sg.cls){const n=stClr(u,'b');if(n)log('  ✨ '+U[u.k].n+' 디버프 해제 '+n+'개')}}
 /* 상태 표시 */
 const stlST9=stList;stList=function(u){const L=stlST9.apply(this,arguments);try{if(u&&u.st)for(const id in u.st){const e=u.st[id],d=STD[id];if(!d||!(e.t>0))continue;
- L.push([d.ic,d.n+(e.b>0?' 🔰'+e.b:'')+(e.n>0?' ×'+e.n:'')+' · '+e.t+'턴',d.d+' ('+e.t+'페이즈 남음)'+(e.m>1.05?' · 위력 ×'+(Math.round(e.m*10)/10):''),d.k=='b'?'b':'g'])}}catch(e){}return L};
+ L.push([d.ic,d.n+(d.mx?' ×'+(e.x||1)+'/'+d.mx:'')+(e.b>0?' 🔰'+e.b:'')+(e.n>0?' ×'+e.n:'')+' · '+e.t+'턴',d.d+' ('+e.t+'페이즈 남음)'+(e.m>1.05?' · 위력 ×'+(Math.round(e.m*10)/10):''),d.k=='b'?'b':'g'])}}catch(e){}return L};
 function stDescC(c){const a=[];const P=(v,s)=>a.push(s.replace('#',Math.abs(v)));
  if(c.out)P(c.out,c.out>0?'주는 피해 +#%':'주는 피해 -#%');if(c.in)P(c.in,c.in>0?'받는 피해 +#%':'받는 피해 -#%');if(c.fi)P(c.fi,'받는 피해 +#');if(c.dot)P(c.dot,'매 페이즈 피해 #');if(c.rg)P(c.rg,'매 페이즈 HP +#');
  if(c.tn)P(c.tn,c.tn>0?'명중 -#':'명중 +#');if(c.ev)P(c.ev,c.ev>0?'회피 +#':'회피 -#');if(c.far)P(c.far,'원거리 회피 +#');if(c.mv)P(c.mv,c.mv>0?'이동 +#':'이동 -#');
@@ -7254,28 +7273,29 @@ const drawST9=draw;draw=function(){const r=drawST9.apply(this,arguments);try{if(
 /* ===== 상태 효과 배치: 무장 부가 효과(전 기체) · 필살기 부가 효과 · UR/EX 고유 상태와 콤보 ===== */
 (()=>{try{
 const RX=[
- [/DG|감염|세포|바이러스|나노머신/,'inf',2],
- [/부식|용해|산성/,'cor',2],
- [/빙결|냉각|아이스|프리즈|얼음|빙/,'frz',1],
+ [/DG|감염|세포|바이러스/,'inf',2],
+ [/나노|부식|용해|산성|독/,'tox',3],
+ [/빙결|냉각|아이스|프리즈|얼음|빙/,'fst',2],
  [/중력|그래비티|그라비|그라비톤/,'grv',1],
  [/재밍|ECM|EMP|해킹|전자전|교란|스텔스 필드/,'sil',1],
  [/와이어|체인|포박|앵커|넷$|윕|거미줄|히트 로드|하켄|채찍|그래플|스크류 웹|포획/,'rot',1],
- [/전기|스턴|일렉|썬더|번개|라이트닝|전자포|쇼크|플라즈마|초전자|뇌/,'shk',1],
+ [/전기|스턴|일렉|썬더|번개|라이트닝|전자포|쇼크|초전자|뇌/,'shs',2],
+ [/플라즈마|메가 입자|하이퍼 메가|버스터 라이플|새틀라이트/,'oht',2],
  [/화염|네이팜|파이어|불꽃|플레임|버너|화상|태양|열선|히트 (호크|소드|사벨|나이프|쇼텔)|브레스트|폭렬|홍련|염/,'brn',2],
  [/음파|소닉|사운드|하울링/,'bld',1],
- [/저격|스나이퍼|정밀|록온|스마트 건|롱 레인지/,'mrk',2],
+ [/저격|스나이퍼|정밀|록온|스마트 건|롱 레인지/,'aim',2],
  [/판넬|비트|드라군|인컴|팽|올 ?레인지|C 판넬|클로 비트|드론/,'sup',1],
- [/개틀링|머신건|발칸|기관포|기관총|탄막|서브머신건/,'sup',1],
+ [/개틀링|머신건|발칸|기관포|기관총|탄막|서브머신건/,'crk',2],
  [/해머|메이스|철구|분쇄|크러시|크러셔|박치기|태클/,'stg',1],
  [/파일 ?벙커|너클|펀치|주먹|권|드릴/,'brk',2],
- [/액스|도끼|토마호크|낫|사이즈|대검|쇼텔|카타나|태도|도$|잔바/,'cut',2],
+ [/액스|도끼|토마호크|낫|사이즈|대검|쇼텔|카타나|태도|도$|잔바|클로|손톱|네일/,'wnd',2],
  [/바주카|미사일|로켓|런처|그레네이드|폭탄|어뢰/,'vul',1],
  [/소드|검|블레이드|칼날/,'cut',2],
  [/사벨|나기나타|창|랜스|극/,'wkn',1]];
 const keys=Object.keys(U).filter(k=>k[0]!='_');const rr=k=>(typeof RAR!='undefined'&&RAR[k])||'SR';
 const RSV={N:.6,R:.8,SR:1,SSR:1.2,UR:1.4,EX:1.6},RCH={N:16,R:20,SR:24,SSR:28,UR:32,EX:36};
 const match=n=>{for(const [re,id,t] of RX)if(re.test(n))return [id,t];return null};
-keys.forEach(k=>{const u=U[k];if(!u.w)return;const r=rr(k);WRD9[k]=u.w.map(w=>{const m=match(w[0]);if(!m)return null;return {id:m[0],t:m[1],p:RCH[r],m:RSV[r]}});
+keys.forEach(k=>{const u=U[k];if(!u.w)return;const r=rr(k);WRD9[k]=u.w.map(w=>{const m=match(w[0]);if(!m)return null;const sx=STD[m[0]]&&STD[m[0]].mx;return {id:m[0],t:m[1],p:sx?Math.min(85,RCH[r]+30):RCH[r],m:RSV[r]}});
  if(u.ult){let m=match(u.ult[0]);if(!m&&(r=='SSR'))m=u.ult[5]=='slash'?['brk',2]:u.ult[5]=='msl'?['sup',1]:['vul',1];if(m)URD9[k]={id:m[0],t:m[1],m:RSV[r]}}});
 /* 화상은 기존 화상 시스템과 연결 */
 const sAdd0=stAdd;stAdd=function(t,id,turns,m,src){if(id=='brn'){if(!t||t.hp<=0||t.drn)return false;if(stHas(t,'imm'))return false;t.brn=Math.max(t.brn||0,(turns||2)+(m>1.3?1:0));try{const e=uel(t);if(e)fl(e,'🔥 화상','m')}catch(e){}log('  🔥 '+U[t.k].n+' 화상');return true}return sAdd0.apply(this,arguments)};
@@ -7401,6 +7421,29 @@ const reg=(k,nm,a,key)=>{const [n,ic,kk,c,t,to,via,cb,ex]=a;const id='sg_'+key;s
  const sx=(cb||[]).map(([st,mul,cons,sc])=>({st:st=='@'?id:st,mul,cons:!!cons,sc}));return [o,sx]};
 for(const n in SG){const k=kOf(n);if(!k||!U[k])continue;const [o,cb]=reg(k,n,SG[n],k);SIG9[k]=o;if(cb.length)STCB9[k]=(STCB9[k]||[]).concat(cb);sigN++}
 for(const n in SG2){const k=kOf(n);if(!k||!U[k])continue;const [o]=reg(k,n,SG2[n],k+'_2');SIG9[k+'#2']=o}
+/* 스택형 고유 상태: [이름, 최대 중첩, 감소, 폭발{n,d,a}, 콤보 중첩당 배율] */
+const SGX={
+'키카이오 최종 각성':[5,0,{n:'열권 폭발',d:12,a:[['stg',1]]},.15],
+'카미키 버닝 건담 극의':[5,0,{n:'성권 폭발',d:10,a:[['brk',2]]},.15],
+'카미키 버닝 건담':[4,0,{n:'혈맥 폭발',d:7,a:[['stg',1]]},.12],
+'진 겟타 로보':[5,0,null,.1],
+'Hi-ν 건담':[3,1,{n:'포위 완성',d:4,a:[['rot',1]]},.2],
+'건담 바르바토스 루푸스 렉스':[3,1,{n:'악마의 일격',d:10,a:[['vul',1]]},.25],
+'바르바토스 루푸스 렉스 아뢰야식 해방':[3,1,{n:'포식',d:14,a:[['rot',1]]},.3],
+'울트론':[3,1,{n:'시스템 장악',d:0,a:[['sil',1],['dis',1]]},.15],
+'울트론 프라임':[3,1,{n:'네트워크 완전 지배',d:4,a:[['par',1]]},.18],
+'골디버스':[4,0,{n:'암흑 폭발',d:8,a:[]},.12],
+'건담 캘리번 퍼멧 스코어 8':[4,0,{n:'퍼멧 오버플로',d:8,a:[['sil',1]]},.15],
+'메가트론':[3,1,{n:'퓨전 폭발',d:8,a:[['brk',2]]},.2],
+'홍련 성천팔극식':[4,0,{n:'복사파 폭주',d:9,a:[]},.15],
+'에반게리온 13호기':[3,1,{n:'가짜 시성 완성',d:6,a:[['sil',1]]},.2]};
+for(const n in SGX){const k=kOf(n);const o=k&&SIG9[k];if(!o)continue;const [mx,dec,bu,ps]=SGX[n];Object.assign(STD[o.id],{mx,dec},bu?{bu}:{});
+ const c=STD[o.id].c;for(const q in c){if(typeof c[q]=='number'&&!['stun','root','sil','dis','tau','spr','imm','prc'].includes(q)){const v=c[q]/Math.max(1,mx*.6);c[q]=['tn','ev','mv','far'].includes(q)?Math.round(v*10)/10:(v>0?Math.max(1,Math.round(v)):Math.min(-1,Math.round(v)))}}
+ ['stun','root','sil','dis'].forEach(q=>delete c[q]);
+ (STCB9[k]||[]).forEach(r=>{if(r.st==o.id){r.ps=ps;r.cons=true}});STD[o.id].d='고유 · 중첩형 (최대 '+mx+')'+(bu?' · '+mx+'중첩이면 '+bu.n:'')}
+/* 스택형 고유 버프 (공격할 때마다 쌓임) */
+const SGB={'그렌라간':['spl',10],'천원돌파 그렌라간':['spl',10],'마스터 건담':['fry',5],'여포 톨기스':['fry',5],'갓 건담 하이퍼 모드':['fry',5],'라젠간':['spl',10],'아크 그렌라간':['spl',10]};
+for(const n in SGB){const k=kOf(n);if(!k)continue;SIG9[k+'#s']={id:SGB[n][0],to:'s',via:'h',p:100,t:3,m:1}}
 const WIO={'또봇 쿼트란':0,'노이에 질 II 최후의 날':1,'톨기스 III 최후의 결투':1,'랜슬롯 알비온 제로':0,'마이티 스트라이크 프리덤 건담':1,'스트라이크 프리덤 건담 2식':1,'∀ 건담':0};
 for(const n in WIO){const k=kOf(n);if(k&&SIG9[k])SIG9[k].wi=WIO[n]}
 /* 콤보 시동 무장: 적에게 거는 고유 상태는 무장 하나로도 걸 수 있게 (카드는 확정, 무장은 확률) */
@@ -7444,12 +7487,12 @@ const sdST9=showDet;showDet=function(k,ui){const r=sdST9.apply(this,arguments);t
  box.querySelectorAll('b').forEach(b=>{const t=(b.textContent||'').trim();const i=u.w.findIndex(w=>w[0]==t);if(i>=0&&!b.dataset.sx){b.dataset.sx=1;let h='';if(sg&&sg.wi===i)h+=CHI(sg.id,sg.wp+'%');if(WR[i])h+=CHI(WR[i].id,WR[i].p+'%');if(h)b.insertAdjacentHTML('afterend',h)}
   else if(t==u.ult[0]&&!b.dataset.sx){b.dataset.sx=1;let h='';if(sg&&sg.via=='u')h+=CHI(sg.id,'확정');else if(URD9[k])h+=CHI(URD9[k].id,'확정');(STCB9[k]||[]).filter(x=>x.mul>1&&(x.sc=='u'||x.sc=='a')).forEach(x=>{h+=`<span class="sx-chip b" title="콤보">💥 ${STD[x.st]?STD[x.st].n:''} ×${x.mul}</span>`});if(h)b.insertAdjacentHTML('afterend',h)}});
  /* 고유 상태 카드 */
- let H='';[SIG9[k],SIG9[k+'#2']].filter(Boolean).forEach(o=>{const d=STD[o.id];if(!d)return;
+ let H='';[SIG9[k],SIG9[k+'#2'],SIG9[k+'#s']].filter(Boolean).forEach(o=>{const d=STD[o.id];if(!d)return;
   const how=[];if(o.via=='w'&&o.wi!=null)how.push(`무장 「${u.w[o.wi][0]}」 명중 ${o.wp}%`);else{how.push(VIA[o.via]+' 사용 시 확정');if(o.wi!=null&&u.w[o.wi])how.push(`무장 「${u.w[o.wi][0]}」 명중 ${o.wp}%`)}
-  H+=`<div class="sx-card ${d.k}"><div class="sx-top"><span class="sx-ic">${d.ic}</span><div><div><span class="sx-nm">${d.n}</span><span class="sx-tag ${d.k}">${d.k=='b'?'디버프':'버프'} · ${o.t}턴</span></div><div class="sx-sub">${how.join(' · ')} → ${WHO[o.to]}${o.sum?' · 🛸 판넬 소환':''}</div></div></div><div class="sx-effs">${EFF(d.c)}</div>`;
+  H+=`<div class="sx-card ${d.k}"><div class="sx-top"><span class="sx-ic">${d.ic}</span><div><div><span class="sx-nm">${d.n}</span><span class="sx-tag ${d.k}">${d.k=='b'?'디버프':'버프'} · ${d.mx?'최대 '+d.mx+'중첩':o.t+'턴'}</span></div><div class="sx-sub">${how.join(' · ')} → ${WHO[o.to]}${o.sum?' · 🛸 판넬 소환':''}</div></div></div><div class="sx-effs">${d.mx?'<span class="sx-eff">📚 중첩당</span>':''}${EFF(d.c)}${d.bu?`<span class="sx-eff" style="background:#7c2d12;color:#fed7aa">💥 ${d.mx}중첩 → ${d.bu.n}${d.bu.d?' (피해 '+d.bu.d+')':''}${(d.bu.a||[]).map(([g])=>STD[g]?' + '+STD[g].ic+STD[g].n:'').join('')}</span>`:''}</div>`;
   const cb=(STCB9[k]||[]).filter(x=>x.st==o.id&&x.mul>1);
   if(cb.length&&o.to=='f'){const st=o.via=='w'&&o.wi!=null?'⚔ '+u.w[o.wi][0]:'🃏 '+(o.via=='c1'?(C[u.card]||{}).n:o.via=='c2'?(C[k+'c2']||{}).n:VIA[o.via]);
-   H+=`<div class="sx-flow"><span class="sx-step">${st}</span><span class="sx-arr">➜</span><span class="sx-step">${d.ic} ${d.n}</span><span class="sx-arr">➜</span>`+cb.map(x=>`<span class="sx-step hot">💥 ${x.sc=='u'?'★ '+u.ult[0]:SC[x.sc]} ×${x.mul}${x.cons?' (터뜨림)':''}</span>`).join('<span class="sx-arr">/</span>')+`</div>`}
+   H+=`<div class="sx-flow"><span class="sx-step">${st}</span><span class="sx-arr">➜</span><span class="sx-step">${d.ic} ${d.n}</span><span class="sx-arr">➜</span>`+cb.map(x=>`<span class="sx-step hot">💥 ${x.sc=='u'?'★ '+u.ult[0]:SC[x.sc]} ${x.ps?'중첩당 +'+Math.round(x.ps*100)+'%':'×'+x.mul}${x.cons?' (터뜨림)':''}</span>`).join('<span class="sx-arr">/</span>')+`</div>`}
   H+='</div>'});
  const cbo=(STCB9[k]||[]).filter(x=>x.mul>1&&!(SIG9[k]&&x.st==SIG9[k].id)&&!(SIG9[k+'#2']&&x.st==SIG9[k+'#2'].id));
  if(cbo.length)H+=`<div class="sx-card"><div class="sx-nm">🔗 약점 공략</div><div class="sx-effs">`+cbo.map(x=>`<span class="sx-eff">${SC[x.sc]} → ${STD[x.st]?STD[x.st].ic+' '+STD[x.st].n:''} 상태의 적에게 ×${x.mul}</span>`).join('')+`</div></div>`;
