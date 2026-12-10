@@ -8471,6 +8471,11 @@ function blPilClean(){try{if(typeof SAVE=='undefined'||!SAVE)return;let ch=0,ref
  if(SAVE.pl)for(const k in SAVE.pl)if(BLPRM9[SAVE.pl[k]]!=null){delete SAVE.pl[k];ch=1}
  if(ch){if(ref){SAVE.pts=(SAVE.pts||0)+ref;msg='🎖️ 블리치 파일럿이 삭제되어 스카우트 포인트 '+ref+'을(를) 돌려드렸어요'}try{store()}catch(e){}}}catch(e){}}
 const drPIL=draw;draw=function(){blPilClean();return drPIL.apply(this,arguments)};
+/* 7) 이미지 관리: 보스 전용 · 숨겨진 기체도 모두 등록 가능 (붕옥 아이젠 · 진 유하바하 · 사도 · ELS 등) */
+const admHID9=admFill;admFill=function(){admHID9.apply(this,arguments);try{const b=$('adml');if(!b||b.querySelector('.hidimg'))return;const ks=new Set(Object.keys(U)),q=(admQ||'').trim().toLowerCase(),has=k=>!!(IMG[k]||SHIMG[k]);
+ const done=new Set(['__opax','__opamp','__opang','__opbz','__opq']),L=Object.getOwnPropertyNames(U).filter(k=>!ks.has(k)&&k!=='__boss'&&U[k]&&U[k].n&&!/^__m_|^__g[bp]_/.test(k)&&!done.has(k)&&!(FAMB9[k]&&FAMB9[k]!==k))
+  .filter(k=>!q||String(U[k].n).toLowerCase().includes(q)||'보스 전용'.includes(q)).filter(k=>!admOnly||!has(k));
+ if(L.length)b.insertAdjacentHTML('beforeend',`<div class="box hidimg"><b>👹 보스 전용 · 숨겨진 기체</b> <small>뽑기에 나오지 않는 보스·특수 적 기체예요 · ${L.filter(has).length}/${L.length} 등록</small>${admGrid(L)}</div>`)}catch(e){console.error(e)}};
 
 
 /* ===== Firebase 판 전용 화면 보강 ===== */
