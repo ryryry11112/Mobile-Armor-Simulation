@@ -8465,6 +8465,12 @@ try{BL9.bl24.inMod=(u,a)=>Math.max(1,a-Math.max(3,Math.ceil(a*.2)));BL9.bl24.chi
  U.bl28.w[1][0]='호로화 세로';U.bl27.ult[0]='세로 · 상어의 이빨';
  ['ichigo','aizen','yamamoto','kenpachi','byakuya','yhwach','unohana','kyoraku','ulquiorra','urahara','haschwalth'].forEach(id=>{const p=PIL.find(x=>x.id==id);if(p)p.t=2});
 }catch(e){console.error('blfix',e)}
+/* 6) 블리치 캐릭터 파일럿 삭제 — 이미 스카우트했다면 포인트 환급 · 배정 해제 */
+const BLPRM9={};(()=>{try{for(let i=PIL.length-1;i>=0;i--){const p=PIL[i];if(p.u&&p.u.length&&p.u.every(n=>FAMB9[NAMEK[n]])){BLPRM9[p.id]=(PTIER[p.t]||PTIER[1]||[0,0])[1]||0;PIL.splice(i,1)}}}catch(e){console.error(e)}})();
+function blPilClean(){try{if(typeof SAVE=='undefined'||!SAVE)return;let ch=0,ref=0;if(SAVE.pn)for(const id in BLPRM9)if(SAVE.pn[id]){delete SAVE.pn[id];ref+=BLPRM9[id];ch=1}
+ if(SAVE.pl)for(const k in SAVE.pl)if(BLPRM9[SAVE.pl[k]]!=null){delete SAVE.pl[k];ch=1}
+ if(ch){if(ref){SAVE.pts=(SAVE.pts||0)+ref;msg='🎖️ 블리치 파일럿이 삭제되어 스카우트 포인트 '+ref+'을(를) 돌려드렸어요'}try{store()}catch(e){}}}catch(e){}}
+const drPIL=draw;draw=function(){blPilClean();return drPIL.apply(this,arguments)};
 
 
 /* ===== Firebase 판 전용 화면 보강 ===== */
