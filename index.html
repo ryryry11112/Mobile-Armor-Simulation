@@ -1504,7 +1504,7 @@ const BOSS=[
 function defBoss2(bk,B,mul){const b=U[bk],pm=Math.max(1,1.5/(RM[RAR[bk]]||1)),d=Object.assign({},b,{n:'👹 '+b.n,hp:Math.round(b.hp*pm*mul),def:b.def+1,w:b.w.map(w=>{const x=w.slice();x[3]=Math.round(x[3]*pm);return x}),ult:b.ult.slice()});d.ult[4]=Math.round(d.ult[4]*pm);
 Object.defineProperty(U,'__boss',{value:d,enumerable:false,configurable:true,writable:true});Object.defineProperty(MK,'__boss',{value:MK[bk],enumerable:false,configurable:true,writable:true});
 Object.defineProperty(IMG,'__boss',{value:IMG[bk]||SHIMG[bk],enumerable:false,configurable:true,writable:true});ADP.__boss=ADP[bk]}
-function setupRaid(bi,co){S.gm='boss';S.u=S.u.filter(u=>u.side==0);const i=(bi!=null&&bi>=0&&BOSS[bi])?bi:rnd(BOSS.length),B=BOSS[i];S.bi=i;defBoss2(idByName(B.u),B,co?5:4*(ON?1:DIF[dif()].bh));
+function setupRaid(bi,co){S.gm='boss';S.u=S.u.filter(u=>u.side==0);const i=(bi!=null&&bi>=0&&BOSS[bi])?bi:(L9=>L9[rnd(L9.length)])(BRT9()),B=BOSS[i];S.bi=i;defBoss2(idByName(B.u),B,co?5:4*(ON?1:DIF[dif()].bh));
 const b=mkU('__boss',1,...S.spt[0]);b.boss=1;S.u.push(b);
 log(`👹 ${B.t} — ${U.__boss.n} 출현! "${B.q[0]}"`);S.bg=bossGim(i);if(S.bg.includes('mirror'))b.evc=2;S.bg.forEach(g=>log('👹 보스 특성 '+BGN[g][0]+': '+BGN[g][1]));bossPlan()}
 const bossU=()=>alive(1).find(u=>u.boss);
@@ -1522,7 +1522,7 @@ S.bp=null;S.bt=null;
 if(!b.rage&&b.hp<U.__boss.hp/2){b.rage=1;b.ba=(b.ba||0)+1;log(`🔥 ${U.__boss.n} 분노! "${B.q[1]}" — 이제 한 턴에 2번 행동해요`);await banner('🔥 분노 모드','#f97316')}
 check();draw();await sleep(250)}
 function bossHud(){const b=bossU();if(!b)return '👹 보스 격파';return `👹 ${Math.ceil(b.hp/U.__boss.hp*100)}%${b.rage?' 🔥':''}${S.bp?' · 다음: '+PN2[S.bp.p]:''}${b.shd?' · 🛡':''}${raidRes()}`}
-function bossBox(){const cur=SAVE.set.boss==null?-1:SAVE.set.boss;return `<div class="box"><b>👹 보스 선택</b><div class="mpk">`+[-1,...BOSS.map((_,i)=>i)].map(i=>`<button class="${cur==i?'pri':''}" onclick="SAVE.set.boss=${i};store();draw()">${i<0?'🎲 무작위':BOSS[i].u}<small>${i<0?'':BOSS[i].t}</small></button>`).join('')+'</div></div>'}
+function bossBox(){const cur=SAVE.set.boss==null?-1:SAVE.set.boss;return `<div class="box"><b>👹 보스 선택</b><div class="mpk">`+[-1,...BOSS.map((_,i)=>i).filter(i=>!BOSS[i].op)].map(i=>`<button class="${cur==i?'pri':''}" onclick="SAVE.set.boss=${i};store();draw()">${i<0?'🎲 무작위':BOSS[i].u}<small>${i<0?'':BOSS[i].t}</small></button>`).join('')+'</div></div>'}
 function setupMode(){if(!ON&&CS)return campSetup();const gm=S.gm=ON?'ann':MO()?MO().gm:(SAVE.set.gm||'ann');if(gm!='ann')S.log.unshift('모드: '+GMN[gm]+' — '+GMD[gm]);
 if(gm=='surv'){S.wave=1;S.wmax=WV.length;S.u=S.u.filter(u=>u.side==0);spawnWave()}
 if(gm=='boss'){setupRaid(WB&&!ON?WB.bi:SAVE.set.boss,false);if(WB&&!ON)wkSetup()}
@@ -1560,7 +1560,7 @@ BOSS.forEach(b=>Object.assign(b,BX[b.u]||{}));
 const mnId=n=>n.startsWith('__m_')?n:idByName(n);
 const pickMn=B=>{const l=(B.mn||[]).map(mnId).filter(Boolean);return l.length?l[rnd(l.length)]:pickR('R')};
 const pname=p=>{const B=BOSS[S.bi];return(B&&B.pn&&B.pn[p])||PN2[p]};
-function setupRaid(bi,co){S.gm='boss';S.u=S.u.filter(u=>u.side==0);const i=(bi!=null&&bi>=0&&BOSS[bi])?bi:rnd(BOSS.length),B=BOSS[i];S.bi=i;defBoss2(idByName(B.u),B,co?5:4*(ON?1:DIF[dif()].bh));
+function setupRaid(bi,co){S.gm='boss';S.u=S.u.filter(u=>u.side==0);const i=(bi!=null&&bi>=0&&BOSS[bi])?bi:(L9=>L9[rnd(L9.length)])(BRT9()),B=BOSS[i];S.bi=i;defBoss2(idByName(B.u),B,co?5:4*(ON?1:DIF[dif()].bh));
 const b=mkU('__boss',1,...S.spt[0]);b.boss=1;S.u.push(b);
 log(`👹 ${B.t} — ${U.__boss.n} 출현! "${B.q[0]}"`);S.bg=bossGim(i);if(S.bg.includes('mirror'))b.evc=2;S.bg.forEach(g=>log('👹 보스 특성 '+BGN[g][0]+': '+BGN[g][1]));bossPlan()}
 function bossPlan(){const b=bossU();if(!b||S.over)return;const B=BOSS[S.bi],ps=B.pt.filter(p=>p!=S.bpLast),p=ps[rnd(ps.length)];S.bpLast=p;const A=alive(0);let tiles=[];
@@ -1577,7 +1577,7 @@ S.bp=null;S.bt=null;
 if(!b.rage&&b.hp<U.__boss.hp/2){b.rage=1;b.ba=(b.ba||0)+1;log(`🔥 ${U.__boss.n} 분노! "${B.q[1]}" — 이제 한 턴에 2번 행동해요`);await banner('🔥 분노 모드','#f97316')}
 check();draw();await sleep(250)}
 function bossHud(){const b=bossU();if(!b)return '👹 보스 격파';return `👹 ${Math.ceil(b.hp/U.__boss.hp*100)}%${b.rage?' 🔥':''}${S.bp?' · 다음: '+pname(S.bp.p):''}${b.shd?' · 🛡':''}${raidRes()}`}
-function bossBox(){const cur=SAVE.set.boss==null?-1:SAVE.set.boss;return `<div class="box"><b>👹 보스 선택</b><div class="mpk">`+[-1,...BOSS.map((_,i)=>i)].map(i=>`<button class="${cur==i?'pri':''}" onclick="SAVE.set.boss=${i};store();draw()">${i<0?'🎲 무작위':BOSS[i].u}<small>${i<0?'':BOSS[i].t+' · 부하: '+[...new Set((BOSS[i].mn||[]).map(n=>{const k=mnId(n);return k?U[k].n:''}).filter(Boolean))].join(', ')}</small></button>`).join('')+'</div></div>'}
+function bossBox(){const cur=SAVE.set.boss==null?-1:SAVE.set.boss;return `<div class="box"><b>👹 보스 선택</b><div class="mpk">`+[-1,...BOSS.map((_,i)=>i).filter(i=>!BOSS[i].op)].map(i=>`<button class="${cur==i?'pri':''}" onclick="SAVE.set.boss=${i};store();draw()">${i<0?'🎲 무작위':BOSS[i].u}<small>${i<0?'':BOSS[i].t+' · 부하: '+[...new Set((BOSS[i].mn||[]).map(n=>{const k=mnId(n);return k?U[k].n:''}).filter(Boolean))].join(', ')}</small></button>`).join('')+'</div></div>'}
 /* ===== 소환 부하 약화 ===== */
 // 보스가 소환한 부하는 HP 50% · 무장 위력 70% · 방어/회피/명중 -1 · 필살기 없음 · 소환된 턴에는 행동하지 않음 · 동시에 최대 4기
 function weakId(k){const id='__w_'+k;if(!U[id]){const b=U[k],d=Object.assign({},b,{n:b.n+' (부하)',hp:Math.max(6,Math.round(b.hp*.5)),def:Math.max(1,b.def-1),eva:Math.max(0,b.eva-1),hit:Math.max(0,(b.hit||2)-1),weak:1,w:b.w.map(w=>{const x=w.slice();x[3]=Math.max(2,Math.round(x[3]*.7));return x})});
@@ -2175,7 +2175,7 @@ const draw7=draw;draw=function(){if(mode=='crew')return crewScreen();draw7()};
 var CH=null,WB=null;const MO=()=>ON?null:(CH||WB);
 const wkNo=()=>Math.floor((Date.now()+9*36e5-4*864e5)/(7*864e5));
 const WAF=[['재생','매 턴 시작 시 보스 HP 5% 회복'],['광폭','처음부터 분노 상태 (2회 행동)'],['철벽','보스 방어 +2']];
-const wkInfo=()=>{const w=bkNo();return{w,bi:w<=2969?w%12:w%BOSS.length,af:w%WAF.length,gm:'boss',dif:2}};
+const wkInfo=()=>{const w=bkNo();return{w,bi:w<=2969?w%12:BRT9()[w%BRT9().length],af:w%WAF.length,gm:'boss',dif:2}};
 const CHL=[
 {id:'h1',n:'잡초의 반란',d:'N 등급 기체만 (1~3기) · 어려움 섬멸전 승리',gm:'ann',dif:2,ok:p=>p.every(k=>RAR[k]=='N'),rw:800},
 {id:'h2',n:'일기당천',d:'기체 1기만 출격 · 보통 섬멸전 승리',gm:'ann',dif:1,ok:p=>p.length==1,rw:500},
@@ -7668,22 +7668,23 @@ const drIK2=draw;draw=function(){try{if(typeof SAVE!='undefined'&&SAVE&&SAVE.own
 /* ===== 블리치 팩: 사신 · 아란칼 · 퀸시 창작 기체 (특수 조건 기체 공용 프레임) ===== */
 Object.assign(SERN,{blc:'블리치 · 사신 기체'});PS.blc=['#e5e7eb','#111827','#f97316'];try{delete SERN.orig}catch(e){}
 const BL9={},FAMB9={},BLW9=new Map();
-['ik0','__ik_s','__ik_m'].forEach(k=>{FAMB9[k]='ik0';SER[k]='blc'});
+['ik0','__ik_s','__ik_m'].forEach(k=>{FAMB9[k]='ik0';SER[k]='blc'});NAMEK['잇카쿠 앗가이']='ik0';
 const blW=(n,c,a,b,p,h,tag,o)=>{o=o||{};const w=[n,a,b,p,h,(WC[c]||WC.hs)[4],o.col||'#e5e7eb',c,o.B?'B':'P'];if(tag)BLW9.set(w,tag);if(o.mh)MHW.add(w);return w};
 const blUL=(n,ty,a,b,p,col,o)=>{o=o||{};return [n,ty,a,b,p,o.B?'beam':'slash',col,o.heal,ty=='a'?'ub':'um',o.B?'B':'P']};
 function blMake(d){addU(`${d.k}|${d.n}|blc|oth|${d.ar}|${d.r}|hs:x|um:x`);const B=U[d.k];Object.assign(B,d.st);d.key={t:d.k};d.fk={[d.k]:'t'};
  for(const f in d.forms){const F=d.forms[f];if(f=='t'){B.w=F.w;B.ult=F.ult;Object.assign(B,F.st||{});continue}
   const k='__'+d.k+'_'+f,o=Object.assign({},B,F.st||{},{n:d.n+' · '+F.n,w:F.w,ult:F.ult||B.ult});Object.defineProperty(U,k,{value:o,enumerable:false,configurable:true,writable:true});
   RAR[k]=d.r;SER[k]='blc';FAC[k]='oth';MK[k]=Object.assign({},MK[d.k],F.mk||{});d.key[f]=k;d.fk[k]=f;FAMB9[k]=d.k}
- FAMB9[d.k]=d.k;BL9[d.k]=d;if(d.mk)Object.assign(MK[d.k],d.mk);
+ FAMB9[d.k]=d.k;BL9[d.k]=d;NAMEK[d.n]=d.k;if(d.mk)Object.assign(MK[d.k],d.mk);
  if(d.pas)for(const f in d.pas)UPAS[f=='t'?d.n:U[d.key[f]].n]=d.pas[f];
  if(d.sp)SPT2[d.n]=d.sp;
  if(d.card){const c=C[d.k+'c'];const id='bl_'+d.k;XF[id]=[d.card.ic,d.card.col,d.card.d];if(c){c.n=d.card.n;c.fx=id;c.d=d.card.d}}
  if(d.pil&&!PIL.find(p=>p.id==d.pil.id)){PIL.push({id:d.pil.id,n:d.pil.n,t:1,sk:d.pil.sk,s:d.pil.s,u:[d.n]});PQ[d.pil.id]=d.pil.q}}
-const blD=u=>u&&FAMB9[u.k]&&BL9[FAMB9[u.k]]||null;
-function blI(u){const d=blD(u);if(!d)return null;if(!u.fm){u.fm=d.fk[u.k]||'t';d.init&&d.init(u)}return d}
+var BL9BS='',BL9BM=1;
+const blD=u=>{if(!u)return null;const k=u.k==='__boss'?BL9BS:u.k;return FAMB9[k]&&BL9[FAMB9[k]]||null};
+function blI(u){const d=blD(u);if(!d)return null;if(!u.fm){u.fm=d.fk[u.k==='__boss'?BL9BS:u.k]||'t';d.init&&d.init(u)}return d}
 function blUsed(d,u){try{const ks=Object.values(d.key);for(const p of ['0','1','2','3'])for(const sf of ['','#2']){const L=ks.map(k=>p+k+sf);if(L.some(k=>S.used.has(k)))L.forEach(k=>S.used.add(k))}}catch(e){}}
-function blSet(u,f){const d=blD(u);if(!d||!d.key[f])return;blUsed(d,u);u.fm=f;u.k=d.key[f];blUsed(d,u);if(u.hp>U[u.k].hp)u.hp=U[u.k].hp}
+function blSet(u,f){const d=blD(u);if(!d||!d.key[f])return;if(u.k==='__boss'){const F=U[d.key[f]],B=U.__boss;u.fm=f;B.w=F.w.map(w=>{const x=w.slice();x[3]=Math.round(x[3]*BL9BM);if(BLW9.has(w))BLW9.set(x,BLW9.get(w));if(MHW.has(w))MHW.add(x);return x});B.ult=F.ult.slice();B.ult[4]=Math.round(B.ult[4]*BL9BM);B.mov=Math.max(B.mov,F.mov);return}blUsed(d,u);u.fm=f;u.k=d.key[f];blUsed(d,u);if(u.hp>U[u.k].hp)u.hp=U[u.k].hp}
 const blTK=u=>S.turn+':'+u.side;
 function blSay(u,ic,txt,fl0){log(ic+' '+U[u.k].n+' '+txt);try{if(fl0)fl(uel(u),ic+' '+fl0,'g')}catch(e){}}
 const blIn=(u,r,ch)=>foes(u).filter(e=>(ch?cheb9(u,e):dist(u,e))<=r);
@@ -7961,6 +7962,7 @@ async function blBtn(id){if(S.busy)return tip('연출 중이에요 — 화면을
  send({t:'bl',x:sel.x,y:sel.y,i:id});await blAct(sel,id);draw()}
 function blFix(u){}
 ATKH.push(function(u,w,t,hp0,s,N,ok){try{const d=blI(u);if(!d||!ok||s<1||!t||!d.onAtk)return;const tag=BLW9.get(w);if(!tag)return;const pa=STA9;STA9=u;try{d.onAtk(u,w,t,tag,Math.max(0,hp0-Math.max(0,t.hp)))}finally{STA9=pa}}catch(e){console.error(e)}});
+const dbBL=defBoss2;defBoss2=function(bk,B,mul){BL9BS=bk;try{BL9BM=Math.max(1,1.5/(RM[RAR[bk]]||1))}catch(e){BL9BM=1}const r=dbBL.apply(this,arguments);try{if(BL9[FAMB9[bk]]){(U.__boss.w||[]).forEach((x,i)=>{const o=U[bk].w[i];if(o&&BLW9.has(o))BLW9.set(x,BLW9.get(o));if(o&&MHW.has(o))MHW.add(x)})}}catch(e){}return r};
 const atkBL=attack;attack=async function(u,w,t){const d=blI(u),dt=blI(t);let d0=0;
  try{if(dt&&dt.dodge&&dt.dodge(t))t.dodge=1;d0=t&&t.dodge?1:0;if(d&&d.pre)d.pre(u,w,t)}catch(e){console.error(e)}const f0=u&&u.fm;
  await atkBL.apply(this,arguments);
@@ -8044,9 +8046,9 @@ blMake({k:'bl18',n:'마유리 디 오',ar:'sup',r:'SSR',st:{hp:44,def:5,mov:4,ev
  chips:u=>[['☠',(u.fm=='s'?'곤지키':'시해')+(u.lq9?' · 액화 사용':' · 액화 대기'),'독 무장은 침식을 쌓고, 침식 3중첩 이상이면 마비 · HP 25% 이하가 되면 한 번 육체 액화 (완전 방어 + 회복)','g']],tags:{px:'☠ 침식 · 3중첩 이상이면 마비',px2:'☠ 침식 2'},
  info:'독으로 <b>침식</b>을 쌓고 3중첩부터 마비 · <b>만해 곤지키</b>: 매 턴 주변 2칸에 독 안개 · <b>육체 액화</b>: HP 25% 이하에서 한 번 — 완전 방어 + HP 8',
  ai:async u=>{const b=BL9.bl18.btns(u);if(b[0]&&b[0].ok)await blAct(u,'bk')}});
-/* 20. 쿄라쿠 슌스이 — 건담 로즈 (놀이 규칙) */
+/* 20. 쿄라쿠 슌스이 — 건담 바엘 (쌍검 · 놀이 규칙) */
 const KY9=[['다카오니','높은 곳 술래 — HP 비율이 더 낮은 적에게 위력 +30%'],['카게오니','그림자 술래 — 위력 +3 · 맞힌 적 센서 교란'],['이로오니','색깔 술래 — 맞힌 적 무장 손상']];
-blMake({k:'bl19',n:'쿄라쿠 로즈',ar:'bal',r:'UR',st:{hp:46,def:5,mov:5,eva:4,hit:3},mk:{b:'#fbcfe8',a:'#7c2d12',x:'#f472b6'},
+blMake({k:'bl19',n:'쿄라쿠 바엘',ar:'bal',r:'UR',st:{hp:46,def:5,mov:5,eva:4,hit:3},mk:{b:'#fbcfe8',a:'#7c2d12',x:'#f472b6'},
  forms:{t:{w:[blW('화천광골 · 쌍검','hs',1,1,15,2,'ky',{mh:1,col:'#f472b6'}),blW('화천광골 · 그림자 찌르기','sp',1,2,13,2,'ky',{col:'#f472b6'})],ult:blUL('화천광골 · 놀이 끝','s',1,2,26,'#f472b6')}},
  pas:{t:['8번대 대장 · 놀이꾼',{eva:1,mel:1}]},sp:['sense','hunter','게으른 천재','흑송심중','round3','놀이의 끝'],
  card:{n:'술래 바꾸기',ic:'🎲',col:'#f472b6',d:'놀이 규칙을 다음으로 바꾸고 선언 +1',fn:u=>{u.rl9=((u.rl9==null?-1:u.rl9)+1)%3;u.rc9=(u.rc9||0)+1;return 1}},
@@ -8194,14 +8196,251 @@ blMake({k:'bl29',n:'유하바하 ν',ar:'bal',r:'UR',st:{hp:50,def:5,mov:5,eva:3
  info:'<b>더 올마이티</b>: 라운드마다 처음 받는 공격을 완전히 피해요 · <b>아우스벨렌</b>(전투당 1회): 3칸 안 적의 힘을 거둬 — 피해 5 + 무장 손상, 1기당 HP +5 · 위력 +2 (최대 +8)',
  ai:async u=>{const b=BL9.bl29.btns(u);if(b[0]&&b[0].ok&&blIn(u,3).length>=2){await blAct(u,'au');return 1}}});
 /* 시너지 */
-synAdd('호정 13대 대장',['우노하나 ∀','마유리 디 오','쿄라쿠 로즈','우키타케 버체','코마무라 빅 잠']);
+synAdd('호정 13대 대장',['우노하나 ∀','마유리 디 오','쿄라쿠 바엘','우키타케 버체','코마무라 빅 잠']);
 synAdd('에스파다',['울키오라 에피온','그림죠 아스타로트','노이토라 사이코','스타크 건담 X','바라간 데빌','하리벨 아비스']);
 synAdd('아이젠 군',['토센 블리츠','그림죠 아스타로트','노이토라 사이코','스타크 건담 X','바라간 데빌','하리벨 아비스']);
 synAdd('우라하라 상점',['우라하라 아스트레이','요루이치 노블']);synAdd('2번대',['소이퐁 데스사이즈','요루이치 노블']);
-synAdd('13번대',['우키타케 버체','루키아 프리덤']);synAdd('8번대 · 13번대 동문',['쿄라쿠 로즈','우키타케 버체']);
+synAdd('13번대',['우키타케 버체','루키아 프리덤']);synAdd('8번대 · 13번대 동문',['쿄라쿠 바엘','우키타케 버체']);
 synAdd('바이저드',['신지 이지스','이치고 엑시아']);synAdd('퀸시',['우류 듀나메스','유하바하 ν']);synAdd('숙적: 이치고와 그림죠',['이치고 엑시아','그림죠 아스타로트']);
-synAdd('전 대장 망명자',['우라하라 아스트레이','요루이치 노블','신지 이지스']);synAdd('만해 사용자',['우라하라 아스트레이','마유리 디 오','쿄라쿠 로즈','코마무라 빅 잠','토센 블리츠']);
+synAdd('전 대장 망명자',['우라하라 아스트레이','요루이치 노블','신지 이지스']);synAdd('만해 사용자',['우라하라 아스트레이','마유리 디 오','쿄라쿠 바엘','코마무라 빅 잠','토센 블리츠']);
 synAdd('11번대',['우노하나 ∀']);
+for(const z in SPXC)if(FAMB9[z])delete SPXC[z];
+
+/* ===== 블리치 팩 3부: 바이저드 · 스턴리터 · 아란칼 · 보스 · 캠페인 · 특수 작전 ===== */
+if(!STD.bmb)stDef('bmb','폭탄 영자','💣','b',{},2,'밤비에타의 「E」 — 다음 페이즈에 폭발해요');
+/* --- 바이저드 공용: 허 가면 --- */
+function vizMake(o){const mk=o.mask||{};const d=Object.assign({},o,{
+ btns:u=>{const L=[];if(!u.mk9&&!u.mkx9)L.push({id:'mk',t:'👺 허 가면',d:(mk.d||'')+' · '+(mk.t||2)+'턴 · 전투당 '+(mk.n||1)+'회 · 행동 소모 없음',ok:(u.mku9||0)<(mk.n||1)&&(S.turn>=1||u.hp/blMax(u)<=.6),why:(u.mku9||0)>=(mk.n||1)?'더 쓸 수 없어요':'2라운드부터 또는 HP 60% 이하'});if(o.btn2)L.push(...o.btn2(u));return L},
+ act:async(u,id)=>{if(id=='mk'){u.mku9=(u.mku9||0)+1;u.mk9=mk.t||2;blSet(u,'s');blSay(u,'👺','허 가면 — '+(mk.say||'허화'),'허 가면');if(mk.on)mk.on(u)}else if(o.act2)await o.act2(u,id)},
+ phase:u=>{if(u.mk9>0){u.mk9--;if(u.mk9<=0){blSet(u,'t');stAdd(u,'wkn',1);blSay(u,'💨','가면이 부서졌다 — 잠시 약해짐')}}if(o.ph2)o.ph2(u)},
+ chips:u=>[['👺',u.mk9>0?'허 가면 '+u.mk9+'턴':'가면 '+Math.max(0,(mk.n||1)-(u.mku9||0))+'회 남음','바이저드의 허화 가면 — 쓰는 동안 강해지고 끝나면 잠시 약해져요','g']].concat(o.ch2?o.ch2(u):[]),
+ ai:async u=>{const b=BL9[o.k].btns(u),g=id=>b.find(x=>x.id==id&&x.ok);if(g('mk')&&blIn(u,(U[u.k].mov||5)+2).length)await blAct(u,'mk');if(o.ai2)return o.ai2(u)}});blMake(d)}
+vizMake({k:'bl30',n:'히요리 이프리트',ar:'mel',r:'SSR',st:{hp:38,def:3,mov:6,eva:4,hit:3},mk:{b:'#fde047',a:'#7f1d1d',x:'#ef4444'},
+ forms:{t:{w:[blW('쿠비키리 오로치 · 톱날','hs',1,1,14,1,'saw',{col:'#ef4444'}),blW('발차기','ft',1,1,11,2,'b1')],ult:blUL('쿠비키리 오로치 · 난도질','s',1,1,24,'#ef4444')},s:{n:'허 가면',st:{mov:7},mk:{x:'#f8fafc'},w:[blW('가면 · 톱날 난무','hb',1,1,19,2,'saw',{mh:1,col:'#f8fafc'}),blW('세로','cn',2,4,15,1,'b1',{B:1,col:'#ef4444'})],ult:blUL('가면 · 세로','s',1,4,26,'#ef4444',{B:1})}},
+ pas:{t:['12번대 전 부대장',{mel:1}],s:['허화 · 성질머리',{mel:2,low:2}]},sp:['berserk','combo','성질머리','허화 폭주','hp50','신지를 걷어차는 발'],
+ card:{n:'신지 걷어차기',ic:'🩴',col:'#ef4444',d:'붙어 있는 적 1기 피해 8 + 절상',fn:u=>{const t=blIn(u,1)[0];if(!t)return 0;blX(u,[t],8);blSt(t,'cut',2);return 1}},
+ pil:{id:'hiyori',n:'사루가키 히요리',sk:'바이저드',s:{mel:1,eva:1},q:['베어 버려, 쿠비키리 오로치!','멍청이 신지!','가면 쓴다, 비켜!']},
+ mask:{d:'근접 다단 · 세로',t:2},onAtk:(u,w,t,tag)=>{if(tag=='saw')blSt(t,'cut',2)},tags:{saw:'🪚 톱날: 절상'},
+ info:'바이저드 · <b>허 가면</b>(2턴): 톱날 난무 다단히트 + 세로 · 톱날은 절상(지속 피해)을 남겨요'});
+vizMake({k:'bl31',n:'라브 돔',ar:'hvy',r:'SSR',st:{hp:50,def:6,mov:4,eva:1,hit:2},mk:{b:'#4c1d95',a:'#111827',x:'#f97316'},
+ forms:{t:{w:[blW('텐구마루 · 거대 곤봉','ax',1,1,16,0,'club',{col:'#f97316'}),blW('텐구마루 · 불꽃 회전','ax',1,2,13,0,'b1')],ult:blUL('텐구마루 · 대회전','a',0,2,14,'#f97316')},s:{n:'허 가면',mk:{x:'#f8fafc'},w:[blW('가면 · 텐구마루 강타','ax',1,2,20,0,'club',{col:'#f8fafc'}),blW('세로','cn',2,4,15,1,'b1',{B:1,col:'#f97316'})],ult:blUL('가면 · 텐구마루 대분쇄','a',0,2,18,'#f8fafc')}},
+ pas:{t:['7번대 전 대장',{def:2}],s:['허화 · 괴력',{def:2,mel:2}]},sp:['guardian','splash','텐구마루 괴력','텐구마루 강타','beamed','점프 만화 애독자'],
+ card:{n:'텐구마루 내려찍기',ic:'🔨',col:'#f97316',d:'주변 8칸 적 모두 피해 6 + 충격 경직',fn:u=>{const L=blIn(u,1,1);if(!L.length)return 0;blX(u,L,6);L.forEach(e=>blSt(e,'stg',1));return 1}},
+ pil:{id:'love',n:'아이카와 라브',sk:'바이저드',s:{def:2},q:['부숴라, 텐구마루!','이거, 소년 점프 다음 호 언제 나와?','묵직하게 간다.']},
+ mask:{d:'곤봉 강화 · 세로',t:2},onAtk:(u,w,t,tag)=>{if(tag=='club'){blSt(t,'stg',1);blX(u,foes(u).filter(e=>e!==t&&cheb9(e,t)<=1),5)}},tags:{club:'🔥 곤봉: 충격 경직 + 주변 피해 5'},
+ info:'바이저드 · 거대 곤봉 <b>텐구마루</b>는 맞힌 적 주변까지 부숴요 · <b>허 가면</b>(2턴): 곤봉 강화 + 세로'});
+vizMake({k:'bl32',n:'로쥬로 건담 로즈',ar:'sup',r:'SSR',st:{hp:40,def:4,mov:5,eva:3,hit:3},mk:{b:'#fef3c7',a:'#1e3a8a',x:'#facc15'},
+ forms:{t:{w:[blW('금사라 · 채찍','th',1,3,12,2,'b1',{col:'#facc15'}),blW('금사라 · 장미 레이피어','bs',1,1,12,2,'b1')],ult:blUL('금사라 무도 · 제4번 · 마녀','a',0,3,12,'#facc15',{B:1})},s:{n:'허 가면',mk:{x:'#f8fafc'},w:[blW('가면 · 금사라 채찍','th',1,4,16,2,'b1',{col:'#f8fafc'}),blW('세로','cn',2,4,15,1,'b1',{B:1,col:'#facc15'})],ult:blUL('가면 · 금사라 무도','a',0,4,15,'#f8fafc',{B:1})}},
+ pas:{t:['3번대 전 대장 · 음악가',{hit:1}],s:['허화 · 선율',{hit:1,mel:1}]},sp:['lead','jam','장미의 선율','금사라 무도','formation','오케스트라'],
+ card:{n:'제1번 · 서곡',ic:'🎻',col:'#facc15',d:'3칸 안 아군 모두 투지 2',fn:u=>{alive(u.side).filter(a=>dist(a,u)<=3).forEach(a=>blSt(a,'fry',2,2));return 1}},
+ pil:{id:'rose',n:'오토리바시 로쥬로',sk:'바이저드',s:{hit:1,def:1},q:['연주해라, 금사라.','음악은 아름다워야지.','만해 — 금사라 무도.']},
+ mask:{d:'채찍 강화 · 세로',t:2},
+ btn2:u=>[{id:'mu',t:'🎼 만해 — 금사라 무도',d:'3칸 안 적 모두 위압 2턴 + 아군 모두 투지 2 · 3턴마다 · 행동 소모',ok:!u.acted&&!u.mu9&&blIn(u,3).length>0,why:u.mu9?'재연주 '+u.mu9+'턴':'3칸 안에 적이 있어야 해요'}],
+ act2:async u=>{u.acted=u.moved=1;u.mu9=3;blSay(u,'🎼','「만해 — 금사라 무도」 — 들려주지, 이 음악을','금사라 무도');blIn(u,3).forEach(e=>blSt(e,'fer',2));alive(u.side).filter(a=>dist(a,u)<=3).forEach(a=>blSt(a,'fry',2,2))},
+ ph2:u=>{if(u.mu9)u.mu9--},ai2:async u=>{const b=BL9.bl32.btns(u).find(x=>x.id=='mu'&&x.ok);if(b&&blIn(u,3).length>=2){await blAct(u,'mu');return 1}},
+ info:'바이저드 · 지원형 <b>만해 금사라 무도</b>: 3칸 안 적에게 위압, 아군에게 투지 (3턴마다) · <b>허 가면</b>(2턴)'});
+vizMake({k:'bl33',n:'켄세이 갓 건담',ar:'mel',r:'SSR',st:{hp:46,def:5,mov:5,eva:2,hit:2},mk:{b:'#e5e7eb',a:'#14532d',x:'#22c55e'},
+ forms:{t:{w:[blW('타치카제 · 칼바람','bs',1,1,13,1,'b1',{col:'#22c55e'}),blW('철권','ft',1,1,14,1,'b1')],ult:blUL('철권단풍 · 일격','s',1,1,25,'#22c55e')},s:{n:'허 가면',mk:{x:'#f8fafc'},w:[blW('가면 · 철권 연타','ft',1,1,19,2,'fist',{mh:1,col:'#f8fafc'}),blW('세로','cn',2,4,15,1,'b1',{B:1,col:'#22c55e'})],ult:blUL('가면 · 철권단풍','s',1,1,29,'#f8fafc')}},
+ pas:{t:['9번대 대장',{mel:1,def:1}],s:['허화 · 철권',{mel:2,def:1}]},sp:['close','counter','타치카제 칼바람','철권단풍 · 해방','melee3','69의 각오'],
+ card:{n:'철권단풍',ic:'👊',col:'#22c55e',d:'다음 공격 위력 +4 · 이번 턴 주사위 +1',fn:u=>{u.buff=(u.buff||0)+4;u.dx=(u.dx||0)+1;return 1}},
+ pil:{id:'kensei',n:'무구루마 켄세이',sk:'바이저드',s:{mel:1,def:1},q:['베어라, 타치카제.','만해 — 철권단풍.','마시로, 조용히 해!']},
+ mask:{d:'철권 다단 연타 · 방어 붕괴',t:2},onAtk:(u,w,t,tag)=>{if(tag=='fist')blSt(t,'brk',1)},tags:{fist:'👊 철권: 장갑 파쇄'},
+ info:'바이저드 · 근접 격투 · <b>허 가면</b>(2턴): 철권 다단 연타가 장갑을 부숴요'});
+vizMake({k:'bl34',n:'마시로 맥스터',ar:'spd',r:'SSR',st:{hp:36,def:3,mov:7,eva:5,hit:3},mk:{b:'#f8fafc',a:'#16a34a',x:'#86efac'},
+ forms:{t:{w:[blW('마시로 킥','ft',1,1,14,2,'kick',{col:'#86efac'}),blW('연속 킥','ft',1,1,10,2,'b1',{mh:1})],ult:blUL('마시로 슈퍼 킥','s',1,1,24,'#86efac')},s:{n:'허 가면',st:{mov:8},mk:{x:'#f8fafc'},w:[blW('가면 · 마시로 슈퍼 킥','ft',1,2,21,2,'kick',{col:'#f8fafc'}),blW('세로','cn',2,4,15,1,'b1',{B:1,col:'#86efac'})],ult:blUL('가면 · 세로 연사','a',0,3,16,'#f8fafc',{B:1})}},
+ pas:{t:['9번대 전 부대장',{eva:1}],s:['15분 가면',{mel:2,eva:1}]},sp:['charge','first','슈퍼 킥','15분 가면','dash','지치지 않는 다리'],
+ card:{n:'마시로 킥!',ic:'🦵',col:'#86efac',d:'붙어 있는 적 1기 피해 10 + 충격 경직',fn:u=>{const t=blIn(u,1)[0];if(!t)return 0;blX(u,[t],10);blSt(t,'stg',1);return 1}},
+ pil:{id:'mashiro',n:'쿠나 마시로',sk:'바이저드',s:{eva:1,mel:1},q:['마시로 킥!','켄세이~ 배고파~','가면은 15분 동안 써도 끄떡없어!']},
+ mask:{d:'15분 가면 — 3턴 동안 유지',t:3},onAtk:(u,w,t,tag)=>{if(tag=='kick')blSt(t,'stg',1)},tags:{kick:'🦵 킥: 충격 경직'},
+ info:'바이저드 중 가장 오래 가면을 유지 — <b>허 가면</b> 3턴 · 킥이 충격 경직을 걸어요'});
+vizMake({k:'bl35',n:'하치 아카츠키',ar:'sup',r:'SSR',st:{hp:46,def:6,mov:4,eva:1,hit:3},mk:{b:'#fbbf24',a:'#7c2d12',x:'#fde047'},
+ forms:{t:{w:[blW('귀도 · 창화추','cn',2,5,12,2,'b1',{B:1,col:'#fde047'}),blW('결계 밀치기','ft',1,1,10,1,'b1')],ult:blUL('귀도 · 팔폭결계','a',0,3,10,'#fde047',{B:1,heal:6})},s:{n:'허 가면',mk:{x:'#f8fafc'},w:[blW('가면 · 귀도 연사','cn',2,6,15,2,'b1',{B:1,col:'#f8fafc'}),blW('세로','cn',2,4,15,1,'b1',{B:1,col:'#fde047'})],ult:blUL('가면 · 사반결계','a',0,4,13,'#f8fafc',{B:1,heal:8})}},
+ pas:{t:['귀도중 전 부귀도장',{def:2}],s:['허화 · 결계 강화',{def:3}]},sp:['barrier','guardian','결계의 달인','팔폭결계','guard','동료를 감싸는 결계'],
+ card:{n:'사반결계',ic:'🔰',col:'#fde047',d:'4칸 안 아군 1기에게 완전 방어 1회',fn:u=>{const a=alive(u.side).filter(a=>dist(a,u)<=4).sort((a,b)=>a.hp/blMax(a)-b.hp/blMax(b))[0];if(!a)return 0;stAdd(a,'aeg',2);return 1}},
+ pil:{id:'hachi',n:'우쇼다 하치겐',sk:'바이저드',s:{def:2},q:['결계는 제게 맡겨 주세요.','팔폭결계.','다치게 두지 않습니다.']},
+ mask:{d:'귀도 강화',t:2},
+ btn2:u=>[{id:'kk',t:'🔰 팔폭결계',d:'4칸 안 HP 비율이 가장 낮은 아군에게 완전 방어 + 배리어 · 행동 소모',ok:!u.acted,why:'이번 턴에 이미 행동했어요'}],
+ act2:async u=>{u.acted=u.moved=1;const a=alive(u.side).filter(a=>dist(a,u)<=4).sort((a,b)=>a.hp/blMax(a)-b.hp/blMax(b))[0];if(a){blSay(u,'🔰','팔폭결계 — '+U[a.k].n+'을(를) 감싼다','결계');stAdd(a,'aeg',2);stAdd(a,'bar',2)}},
+ ai2:async u=>{if(alive(u.side).some(a=>dist(a,u)<=4&&a.hp/blMax(a)<.5)&&BL9.bl35.btns(u).find(x=>x.id=='kk'&&x.ok)){await blAct(u,'kk');return 1}},
+ info:'바이저드 · 결계 지원 — <b>팔폭결계</b>: 가장 위험한 아군에게 완전 방어 + 배리어 · <b>허 가면</b>(2턴)'});
+vizMake({k:'bl36',n:'리사 키마리스',ar:'mel',r:'SSR',st:{hp:40,def:4,mov:6,eva:3,hit:3},mk:{b:'#1f2937',a:'#4c1d95',x:'#a78bfa'},
+ forms:{t:{w:[blW('하구로톤보 · 창','sp',1,2,14,2,'sp9',{col:'#a78bfa'}),blW('창 자루 치기','sp',1,1,11,2,'b1')],ult:blUL('하구로톤보 · 관통 돌격','s',1,3,24,'#a78bfa')},s:{n:'허 가면',st:{mov:7},mk:{x:'#f8fafc'},w:[blW('가면 · 하구로톤보 연창','sp',1,3,18,2,'sp9',{mh:1,col:'#f8fafc'}),blW('세로','cn',2,4,15,1,'b1',{B:1,col:'#a78bfa'})],ult:blUL('가면 · 관통 돌격','s',1,4,27,'#f8fafc')}},
+ pas:{t:['8번대 전 부대장',{mel:1,hit:1}],s:['허화 · 창술',{mel:2,hit:1}]},sp:['charge','hunter','하구로톤보','창 돌격','dash','책벌레의 집중'],
+ card:{n:'창 던지기',ic:'🗡',col:'#a78bfa',d:'4칸 안 적 1기 피해 9 + 상처 2',fn:u=>{const t=blIn(u,4).sort((a,b)=>a.hp-b.hp)[0];if(!t)return 0;blX(u,[t],9);blSt(t,'wnd',2,2);return 1}},
+ pil:{id:'lisa',n:'야도마루 리사',sk:'바이저드',s:{mel:1,hit:1},q:['찔러라, 하구로톤보.','방해하지 마, 읽는 중이야.','가면, 쓴다.']},
+ mask:{d:'창 다단 · 사거리 3',t:2},onAtk:(u,w,t,tag)=>{if(tag=='sp9')blSt(t,'wnd',2)},tags:{sp9:'🗡 창: 상처 누적'},
+ info:'바이저드 · 창술 — 상처 누적 · <b>허 가면</b>(2턴): 사거리 3 다단 연창'});
+/* --- 스턴리터 (반데라이히 성십자기사단) --- */
+blMake({k:'bl37',n:'하슈발트 레전드',ar:'bal',r:'UR',st:{hp:46,def:5,mov:5,eva:3,hit:4},mk:{b:'#f8fafc',a:'#1e3a8a',x:'#93c5fd'},
+ forms:{t:{w:[blW('영자 기사검','hs',1,1,15,2,'b1',{col:'#93c5fd'}),blW('영자 드라군','fn',2,6,13,2,'b1',{col:'#93c5fd'})],ult:blUL('프로인트 쉴트 · 균형의 심판','s',1,5,26,'#93c5fd',{B:1})}},
+ pas:{t:['「B」 더 밸런스',{def:1,hit:1}]},sp:['counter','sense','불운의 균형','프로인트 쉴트 · 균형','beamed','불운의 재분배'],
+ card:{n:'프로인트 쉴트',ic:'🛡',col:'#93c5fd',d:'완전 방어 1회 + 배리어',fn:u=>{stAdd(u,'aeg',2);stAdd(u,'bar',2);return 1}},
+ pil:{id:'haschwalth',n:'유그람 하슈발트',sk:'스턴리터 그랜드마스터',s:{def:1,hit:1},q:['불운은 공평하게 나눠 줘야지.','폐하의 뜻대로.','더 밸런스.']},
+ onHit:(u,l)=>{const t=foes(u).sort((a,b)=>dist(u,a)-dist(u,b))[0];if(t&&l>=3){log('  ⚖ 더 밸런스 — 불운을 재분배');blX(u,[t],Math.ceil(l*.4))}},
+ chips:u=>[['⚖','더 밸런스','받은 피해의 40%를 가장 가까운 적에게 불운으로 돌려줘요 (3 이상 받을 때)','g']],
+ info:'<b>「B」 더 밸런스</b>: 피해를 받으면 그 40%를 가장 가까운 적에게 불운으로 돌려줘요 · 카드 「프로인트 쉴트」로 완전 방어',btns:()=>[],act:async()=>{}});
+blMake({k:'bl38',n:'밤비에타 칼라미티',ar:'hvy',r:'SSR',st:{hp:42,def:4,mov:5,eva:2,hit:3},mk:{b:'#111827',a:'#020617',x:'#f43f5e'},
+ forms:{t:{w:[blW('영자 폭탄','bz',2,5,13,1,'eb',{col:'#f43f5e'}),blW('익스플로드 검','hs',1,1,13,1,'eb')],ult:blUL('익스플로드 · 대폭격','a',0,4,14,'#f43f5e',{B:1})}},
+ pas:{t:['「E」 디 익스플로드',{rng:1}]},sp:['splash','first','디 익스플로드','연쇄 폭발','hits4','폭발 예술'],
+ card:{n:'영자 폭탄 투척',ic:'💣',col:'#f43f5e',d:'4칸 안 적 모두에게 폭탄 영자',fn:u=>{const L=blIn(u,4);if(!L.length)return 0;L.forEach(e=>stAdd(e,'bmb',2));return 1}},
+ pil:{id:'bambietta',n:'밤비에타 바스테르바인',sk:'스턴리터 「E」',s:{atk:1},q:['터져 버려!','내가 만진 건 다 폭탄이야.','디 익스플로드!']},
+ onAtk:(u,w,t,tag)=>{if(tag=='eb')stAdd(t,'bmb',2)},
+ phase:u=>{const L=foes(u).filter(e=>stH(e,'bmb'));if(L.length){log('  💥 영자 폭탄 연쇄 폭발');L.forEach(e=>{delete e.st.bmb;blX(u,[e],7);blX(u,foes(u).filter(x=>x!==e&&cheb9(x,e)<=1),3)})}},
+ chips:u=>[['💣','폭탄 '+foes(u).filter(e=>stH(e,'bmb')).length+'기','맞힌 적에게 폭탄 영자 — 내 페이즈가 끝날 때 폭발 (7 + 주변 3)','g']],tags:{eb:'💣 폭탄 영자: 다음 페이즈 폭발'},
+ info:'<b>「E」 디 익스플로드</b>: 맞힌 모든 것이 폭탄이 돼요 — 내 페이즈가 끝날 때 폭발해 피해 7, 주변 적에게도 3',btns:()=>[],act:async()=>{}});
+blMake({k:'bl39',n:'칸디스 레이더',ar:'spd',r:'SSR',st:{hp:38,def:3,mov:7,eva:4,hit:3},mk:{b:'#1f2937',a:'#111827',x:'#facc15'},
+ forms:{t:{w:[blW('일렉트로 · 번개 날개','bm',2,5,13,2,'th',{B:1,col:'#facc15'}),blW('갈바노 검','hs',1,1,13,2,'th')],ult:blUL('갈바노 블래스트','s',2,6,25,'#facc15',{B:1})}},
+ pas:{t:['「T」 더 썬더볼트',{bm:1,eva:1}]},sp:['first','charge','더 썬더볼트','갈바노 블래스트','dash','번개의 속도'],
+ card:{n:'일렉트로',ic:'⚡',col:'#facc15',d:'4칸 안 적 모두 정전기 축적 2',fn:u=>{const L=blIn(u,4);if(!L.length)return 0;L.forEach(e=>blSt(e,'shs',2,2));return 1}},
+ pil:{id:'candice',n:'칸디스 캐트닙',sk:'스턴리터 「T」',s:{eva:1,hit:1},q:['감전시켜 줄게!','번개보다 빠를 수 있어?','갈바노 블래스트!']},
+ onAtk:(u,w,t,tag)=>{if(tag=='th')blSt(t,'shs',2,2)},tags:{th:'⚡ 번개: 정전기 축적 2 (3중첩이면 마비)'},
+ info:'<b>「T」 더 썬더볼트</b>: 모든 공격이 정전기를 2씩 쌓아 3중첩에 방전 마비 — 빠른 기동으로 여러 적을 마비시키는 견제형',btns:()=>[],act:async()=>{}});
+blMake({k:'bl40',n:'마스크 볼트',ar:'mel',r:'SSR',st:{hp:50,def:5,mov:5,eva:1,hit:2},mk:{b:'#dc2626',a:'#facc15',x:'#facc15'},
+ forms:{t:{w:[blW('스타 펀치','ft',1,1,15,1,'b1',{col:'#facc15'}),blW('스타 드롭킥','ft',1,2,14,1,'b1')],ult:blUL('스타 라이트닝 · 필살 드롭킥','s',1,2,27,'#facc15')}},
+ pas:{t:['「S」 더 슈퍼스타',{mel:1,def:1}]},sp:['rev','awaken','더 슈퍼스타','관중의 함성','hp50','히어로는 쓰러지지 않는다'],
+ card:{n:'제임스의 응원',ic:'📣',col:'#facc15',d:'HP +10 · 응원 +2',fn:u=>{blHeal(u,10);u.fn9=Math.min(6,(u.fn9||0)+2);return 1}},
+ pil:{id:'mask',n:'마스크 드 마스큘린',sk:'스턴리터 「S」',s:{mel:1,def:1},q:['히어로 등장!','제임스, 응원해!','스타 드롭킥!']},
+ onHit:(u,l)=>{u.fn9=Math.min(6,(u.fn9||0)+1)},rdm:(u,w,t,x)=>x+(u.fn9||0),
+ phase:u=>{if(u.hp<blMax(u)*.5&&u.fn9>=3){blHeal(u,5);log('  📣 제임스의 응원 — 히어로 회복')}},
+ chips:u=>[['📣','응원 '+(u.fn9||0)+'/6','맞을수록 응원이 쌓여 위력 + · HP 50% 이하에서 응원 3 이상이면 매 턴 HP 5 회복','g']],
+ info:'<b>「S」 더 슈퍼스타</b>: 맞을수록 「응원」이 쌓여 위력이 오르는 히어로 · 위기에 응원이 3 이상이면 매 턴 회복',btns:()=>[],act:async()=>{}});
+blMake({k:'bl41',n:'아스킨 바운드 독',ar:'sup',r:'SSR',st:{hp:42,def:4,mov:5,eva:3,hit:3},mk:{b:'#374151',a:'#111827',x:'#a3e635'},
+ forms:{t:{w:[blW('치사량 영자','fn',2,5,12,2,'ds',{col:'#a3e635'}),blW('가이스트 팔찌','ft',1,1,11,2,'ds')],ult:blUL('가이스트 바이스 · 치사량 결계','a',0,3,12,'#a3e635',{B:1})}},
+ pas:{t:['「D」 더 데스데일링',{def:1}]},sp:['jam','regen','더 데스데일링','치사량 재설정','dmg30','면역 획득'],
+ card:{n:'치사량 조정',ic:'🧪',col:'#a3e635',d:'4칸 안 적 모두 침식 2',fn:u=>{const L=blIn(u,4);if(!L.length)return 0;L.forEach(e=>blSt(e,'tox',3,2));return 1}},
+ pil:{id:'askin',n:'아스킨 나크 르 바르',sk:'스턴리터 「D」',s:{def:1,hit:1},q:['한 번 겪은 건 두 번 안 통해.','치사량을 바꿔 볼까.','가이스트 바이스.']},
+ onHit:(u,l)=>{blSt(u,'gdu',2)},onAtk:(u,w,t,tag)=>{if(tag=='ds')blSt(t,'tox',3)},tags:{ds:'🧪 치사량: 침식'},
+ chips:u=>[['🧪','치사량 면역','맞을 때마다 장갑 경화가 쌓여 같은 공격이 점점 덜 아파요 · 공격은 침식','g']],
+ info:'<b>「D」 더 데스데일링</b>: 한 번 겪은 것에 면역 — 맞을 때마다 장갑 경화 중첩 · 공격은 침식을 쌓아요',btns:()=>[],act:async()=>{}});
+/* --- 아란칼 추가 --- */
+blMake({k:'bl42',n:'네리엘 겔구그',ar:'mel',r:'SSR',st:{hp:30,def:3,mov:5,eva:4,hit:2},mk:{b:'#86efac',a:'#14532d',x:'#22c55e'},
+ forms:{t:{w:[blW('네루 박치기','ft',1,1,8,1,'b1'),blW('세로 삼키기','cn',1,3,8,1,'b1',{B:1,col:'#22c55e'})],ult:blUL('세로 도블레','s',1,4,18,'#22c55e',{B:1})},
+  s:{n:'본래 모습',st:{hp:44,def:5,mov:6},mk:{b:'#f8fafc',x:'#22c55e'},w:[blW('참백도 · 일섬','hs',1,1,16,2,'b1',{col:'#22c55e'}),blW('세로 도블레','cn',2,5,16,1,'b1',{B:1,col:'#22c55e'})],ult:blUL('세로 도블레 · 전력','s',2,6,27,'#22c55e',{B:1})},
+  m:{n:'가믈사',st:{hp:44,def:5,mov:8},mk:{b:'#e5e7eb',x:'#4ade80'},w:[blW('란사 데 렐람파고','sp',1,6,23,2,'lz',{col:'#4ade80'}),blW('쌍날창 돌격','sp',1,2,19,2,'b1',{mh:1})],ult:blUL('가믈사 · 기마 돌격','s',1,6,32,'#4ade80')}},
+ pas:{t:['아기 아란칼 네루',{eva:1}],s:['전 제3 에스파다',{mel:2,def:1}],m:['가믈사 · 켄타우로스',{mel:3,def:1}]},sp:['charge','guardian','전 제3 에스파다','가믈사','hp50','본래의 힘'],
+ card:{n:'세로 도블레',ic:'💚',col:'#22c55e',d:'다음에 받는 공격 1번을 삼켰다가 다음 턴 1.5배로 돌려줘요',fn:u=>{u.cd9=1;return 1}},
+ pil:{id:'nelliel',n:'네리엘 투 오델슈반크',sk:'전 제3 에스파다',s:{mel:1,eva:1},q:['네루가 지켜 줄 거야!','노래해라, 가믈사.','이치고를 다치게 두지 않아.']},
+ btns:u=>u.fm=='t'?[{id:'gr',t:'🌱 본래 모습',d:'2라운드부터 또는 HP 50% 이하 · 어른 네리엘로 (HP·위력 대폭 상승) · 행동 소모 없음',ok:S.turn>=1||u.hp/blMax(u)<=.5,why:'2라운드부터 또는 HP 50% 이하'}]:u.fm=='s'?[{id:'gm',t:'🐎 귀인 — 가믈사',d:'켄타우로스 형태 · 란사 데 렐람파고 · 3턴 뒤 아이로 돌아가요',ok:!u.gm9,why:'전투당 1회'}]:[],
+ act:async(u,id)=>{if(id=='gr'){const r=u.hp/blMax(u);blSet(u,'s');u.hp=Math.max(u.hp,Math.ceil(blMax(u)*r));blSay(u,'🌱','본래 모습 — 전 제3 에스파다 네리엘','네리엘')}else{u.gm9=1;u.gt9=3;blSet(u,'m');blSay(u,'🐎','귀인 — 「가믈사」','가믈사')}},
+ inMod:(u,a)=>{if(u.cd9){u.cd9=0;u.cdS9=a;log('  💚 세로 도블레 — 삼켰다');return 0}return a},
+ phase:u=>{if(u.cdS9){const t=foes(u).sort((a,b)=>dist(u,a)-dist(u,b))[0];if(t){log('  💚 세로 도블레 — 돌려준다');blX(u,[t],Math.ceil(u.cdS9*1.5))}u.cdS9=0}if(u.fm=='m'){u.gt9--;if(u.gt9<=0){blSet(u,'t');u.hp=Math.min(u.hp,blMax(u));blSay(u,'👶','힘이 다해 아이 네루로 돌아갔다')}}},
+ chips:u=>[['💚',u.fm=='t'?'아이 네루':u.fm=='m'?'가믈사 '+(u.gt9||0)+'턴':'네리엘','아이 → 본래 모습 → 귀인 가믈사(3턴) — 가믈사가 끝나면 아이로 돌아가요','g']],
+ info:'아이 <b>네루</b>로 시작 (약함) → 2라운드부터 또는 위기에 <b>본래 모습</b> → <b>귀인 가믈사</b>(3턴, 전투당 1회)로 전 제3 에스파다의 힘을 되찾아요 · 「세로 도블레」로 공격을 삼켜 1.5배로 반사',
+ ai:async u=>{const b=BL9.bl42.btns(u);if(b[0]&&b[0].ok)await blAct(u,b[0].id)}});
+blMake({k:'bl43',n:'야미 디스트로이',ar:'hvy',r:'UR',st:{hp:54,def:5,mov:4,eva:0,hit:1},mk:{b:'#78350f',a:'#1c1917',x:'#ef4444'},
+ forms:{t:{w:[blW('거대 주먹','ft',1,1,16,0,'b1',{col:'#ef4444'}),blW('발라','cn',2,5,13,1,'b1',{B:1,col:'#ef4444'})],ult:blUL('세로 · 분노','s',2,5,24,'#ef4444',{B:1})},
+  s:{n:'이라',st:{hp:72,mov:3,def:6},mk:{b:'#450a0a',x:'#f97316'},w:[blW('이라 · 분노의 주먹','ft',1,2,22,0,'b1',{col:'#f97316'}),blW('이라 · 꼬리 휩쓸기','hs',1,2,18,0,'b1',{mh:1})],ult:blUL('이라 · 대분노','a',0,3,22,'#f97316')}},
+ pas:{t:['제10 에스파다 · 분노',{mel:1}],s:['이라 · 제0 에스파다',{mel:3,def:1}]},sp:['berserk','giant','분노','이라','dmg30','분노의 한계'],
+ card:{n:'분노 폭발',ic:'😡',col:'#ef4444',d:'분노 +3',fn:u=>{u.ra9=Math.min(10,(u.ra9||0)+3);return 1}},
+ pil:{id:'yammy',n:'야미 리알고',sk:'제10 에스파다',s:{mel:1,def:1},q:['화나게 만들었지!','분노해라, 이라!','난 제0 에스파다다!']},
+ btns:u=>u.fm=='t'?[{id:'ir',t:'😡 귀인 — 이라',d:'분노 '+(u.ra9||0)+'/6 · 최대 HP 72의 거체로 (현재 HP +18) · 이동 -1 · 행동 소모 없음',ok:(u.ra9||0)>=6,why:'분노 6이 필요해요 (맞을 때마다 +1)'}]:[],
+ act:async u=>{blSet(u,'s');u.hp+=18;blSay(u,'😡','귀인 — 「이라」 — 거대해진다! 제0 에스파다','이라')},
+ onHit:u=>{u.ra9=Math.min(10,(u.ra9||0)+1)},rdm:(u,w,t,x)=>x+Math.floor((u.ra9||0)/2),
+ chips:u=>[['😡','분노 '+(u.ra9||0)+'/10'+(u.fm=='s'?' · 이라':''),'맞을 때마다 분노 +1 · 2당 위력 +1 · 6이면 귀인 이라 (HP 72 거체)','g']],
+ info:'맞을수록 <b>분노</b>가 쌓여 강해져요 (2당 위력 +1) · 분노 6이면 <b>귀인 이라</b>: 최대 HP 72의 거대한 몸 — 제0 에스파다',
+ ai:async u=>{const b=BL9.bl43.btns(u);if(b[0]&&b[0].ok)await blAct(u,'ir')}});
+/* --- 보스 전용 기체 (뽑기 X) --- */
+blMake({k:'bx1',n:'아이젠 · 붕옥 완전 각성',ar:'bal',r:'EX',st:{hp:62,def:6,mov:5,eva:3,hit:4},mk:{b:'#f8fafc',a:'#3b0764',x:'#c084fc'},
+ forms:{t:{w:[blW('붕옥 · 초월 참격','hb',1,2,22,2,'b1',{mh:1,col:'#c084fc'}),blW('파도 90 · 흑관 완창','cn',2,7,20,2,'kh2',{B:1,col:'#3b0764'}),blW('붕옥 · 날개의 포격','fn',2,6,17,2,'kh',{col:'#c084fc'})],ult:blUL('파도 90 · 흑관 · 완전 영창','a',0,5,24,'#3b0764',{B:1})}},
+ pas:{t:['붕옥의 의지 · 초월자',{def:2,mel:2,bm:2}]},sp:['sense','regen','천상의 자리','붕옥 진화','round3','초월의 끝'],
+ card:{n:'경화수월 · 완전최면',ic:'🪞',col:'#c084fc',d:'환영 +2',fn:u=>{u.il9=(u.il9||0)+2;return 1}},
+ init:u=>{u.il9=2},dodge:u=>(u.il9||0)>0,onDodge:u=>{u.il9=Math.max(0,u.il9-1);blSay(u,'🪞','경화수월 — 너희가 벤 것은 환영이다','환영')},
+ phase:u=>{blHeal(u,Math.ceil(blMax(u)*.04));if(!u.il9)u.il9=1;u.ev9=(u.ev9||0)+1;if(u.ev9==4){blSay(u,'🦋','붕옥 진화 — 날개가 하나 더 돋아났다 (위력 +3)','진화')}},
+ rdm:(u,w,t,x)=>x+((u.ev9||0)>=4?3:0),
+ onAtk:(u,w,t,tag)=>{if(tag=='kh')blSt(t,'sil',1);if(tag=='kh2'){blSt(t,'sil',1);blSt(t,'grv',1)}},
+ chips:u=>[['🦋','환영 '+(u.il9||0)+' · 진화 '+(u.ev9||0),'매 턴 환영 1개 재전개 · HP 4% 재생 · 4턴째 진화해 위력 +3','b']],tags:{kh:'⬛ 봉인',kh2:'⬛ 봉인 + 중력'},
+ info:'보스 전용 — <b>붕옥과 완전히 융합한 아이젠</b>: 매 턴 환영 1개로 공격 1번을 무효 · HP 4% 재생 · 4턴째 진화해 위력 +3 · 흑관은 필살기·카드를 봉인',btns:()=>[],act:async()=>{}});
+blMake({k:'bx2',n:'유하바하 · 진 세계',ar:'bal',r:'EX',st:{hp:66,def:6,mov:5,eva:3,hit:5},mk:{b:'#020617',a:'#000000',x:'#3b82f6'},
+ forms:{t:{w:[blW('영자 대검 · 진세계','hb',1,2,23,2,'b1',{col:'#3b82f6'}),blW('성문자 · 전 퀸시의 화살','fn',2,7,18,3,'qa',{col:'#60a5fa'}),blW('블루트 · 영자 폭우','r',2,6,15,2,'qa',{B:1,mh:1,col:'#93c5fd'})],ult:blUL('더 올마이티 · 미래 개변','a',0,6,26,'#3b82f6',{B:1})}},
+ pas:{t:['모든 퀸시의 힘 · 블루트 베네',{def:2,mel:2,rng:2}]},sp:['sense','drain','더 올마이티','성별 · 아우스벨렌','ace','모든 힘의 귀환'],
+ card:{n:'성별',ic:'✝',col:'#3b82f6',d:'4칸 안 적 모두 무장 손상 · HP +10',fn:u=>{blIn(u,4).forEach(e=>blSt(e,'wkn',2));blHeal(u,10);return 1}},
+ init:u=>{u.yd9=-1},dodge:u=>u.yd9!==S.turn,onDodge:u=>{u.yd9=S.turn;blSay(u,'👁','더 올마이티 — 그 미래는 이미 바꿔 두었다','미래 개변')},
+ inMod:(u,a)=>Math.ceil(a*.85),
+ phase:u=>{const L=blIn(u,3);if(S.turn%3==2&&L.length){blSay(u,'✝','아우스벨렌 — 힘을 거둔다','아우스벨렌');blX(u,L,5);L.forEach(e=>blSt(e,'wkn',1));blHeal(u,4*L.length)}},
+ onAtk:(u,w,t,tag)=>{if(tag=='qa')blSt(t,'aim',2)},
+ chips:u=>[['👁','미래시 '+(u.yd9===S.turn?'사용함':'대기'),'라운드마다 첫 공격을 무효 · 블루트로 받는 피해 -15% · 3라운드마다 아우스벨렌','b']],tags:{qa:'✝ 성문자: 조준 누적'},
+ info:'보스 전용 — <b>모든 퀸시의 힘을 거둔 유하바하</b>: 라운드마다 첫 공격 무효(더 올마이티) · 블루트 베네 (받는 피해 -15%) · 3라운드마다 아우스벨렌으로 힘을 빼앗아요',btns:()=>[],act:async()=>{}});
+['bx1','bx2'].forEach(k=>{const v=U[k];delete U[k];Object.defineProperty(U,k,{value:v,enumerable:false,configurable:true,writable:true});NAMEK[v.n]=k});
+/* --- 잡몹 (보스·캠페인용) --- */
+addU(`__m_bh|허로우|blc|oth|mel|N|cl:허로우 발톱/ft:물어뜯기|um:허로우 포효
+__m_bm|메노스 그란데|blc|oth|hvy|R|cn:세로/ft:거대 발|ub:세로 일제 발사
+__m_ba|아란칼 병사|blc|oth|bal|R|hs:참백도/cn:발라|us:세로
+__m_bq|퀸시 병사|blc|oth|snp|R|sn:영자 화살/bs:제레 슈나이더|us:영자 일제 사격`);
+['__m_bh','__m_bm','__m_ba','__m_bq'].forEach(k=>{const v=U[k];delete U[k];Object.defineProperty(U,k,{value:v,enumerable:false,configurable:true,writable:true});NAMEK[v.n]=k});
+try{U.__m_bm.hp=Math.round(U.__m_bm.hp*1.4)}catch(e){}
+/* --- 보스 등록: 붕옥 아이젠 · 진 유하바하는 토벌 보스 로테이션, 나머지는 특수 작전 전용 --- */
+function BRT9(){return BOSS.map((b,i)=>i).filter(i=>!BOSS[i].op)}
+const BLBS=[
+ {u:'아이젠 · 붕옥 완전 각성',t:'붕옥과 하나가 된 자',pt:['blast','mark','summon','gravity','jam','seal','refl'],mn:['__m_ba','__m_bm'],pn:{blast:'흑관 · 완전 영창',mark:'경화수월 · 일섬',gravity:'파도 90 · 중력 붕괴',jam:'완전최면',seal:'붕옥의 봉인',refl:'환영 반사',summon:'아란칼 소집'},q:['언제부터 내가 이 자리에 없다고 착각했지?','붕옥은 나의 의지를 따른다.']},
+ {u:'유하바하 · 진 세계',t:'모든 퀸시의 왕',pt:['line','blast','summon','xmark','meteor','drainf','nova'],mn:['__m_bq','__m_bq'],pn:{line:'성문자 · 영자 대궁',blast:'블루트 · 영자 폭우',xmark:'더 올마이티',meteor:'진세계성 낙하',drainf:'아우스벨렌',nova:'미래 개변',summon:'성십자기사단 소집'},q:['나는 이미 그 미래를 보았다.','모든 힘은 나에게로 돌아온다.']},
+ {u:'그림죠 아스타로트',op:1,t:'제6 에스파다',pt:['charge','sweep','line','summon'],mn:['__m_ba'],pn:{charge:'판테라 돌격',sweep:'데스가로',line:'그란 레이 세로',summon:'부하 아란칼'},q:['쿠로사키는 어디 있어!','내가 왕이다!']},
+ {u:'노이토라 사이코',op:1,t:'제5 에스파다',pt:['sweep','shield','charge','summon'],mn:['__m_ba'],pn:{sweep:'여섯 낫 휩쓸기',shield:'최강의 히에로',charge:'초승달 돌진',summon:'부하 아란칼'},q:['내 히에로를 베어 보시지.','쓰러질 때까지 싸워라!']},
+ {u:'울키오라 에피온',op:1,t:'제4 에스파다',pt:['line','regen','mark','summon'],mn:['__m_ba','__m_bm'],pn:{line:'세로 오스쿠라스',regen:'초속 재생',mark:'창공의 창',summon:'메노스 소집'},q:['마음이란 무엇이지.','이것이 절망이다.']},
+ {u:'스타크 건담 X',op:1,t:'제1 에스파다',pt:['carpet','line','summon','mark'],mn:['__m_ba'],pn:{carpet:'세로 메트랄레타',line:'정조준 세로',summon:'로스 로보스 늑대',mark:'고독의 총탄'},q:['귀찮게 하지 마.','혼자는… 지겨워.']},
+ {u:'하리벨 아비스',op:1,t:'제3 에스파다',pt:['blast','line','shield','summon'],mn:['__m_ba'],pn:{blast:'카스카다',line:'올라 아술',shield:'수류 장벽',summon:'종속관 소집'},q:['희생 위에 서는 것이 왕이다.','물러서라.']},
+ {u:'바라간 데빌',op:1,t:'제2 에스파다',pt:['blast','gravity','summon','shield'],mn:['__m_ba','__m_ba'],pn:{blast:'레스피라',gravity:'노화의 영역',summon:'종속관 소집',shield:'그란 디오스'},q:['이 몸이 왕이다.','모든 것은 늙어 죽는다.']},
+ {u:'밤비에타 칼라미티',op:1,t:'스턴리터 「E」',pt:['soak','blast','carpet','summon'],mn:['__m_bq'],pn:{soak:'영자 폭탄',blast:'디 익스플로드',carpet:'연쇄 폭발',summon:'퀸시 병사 소집'},q:['다 터져 버려!','내가 만진 건 폭탄이야.']},
+ {u:'칸디스 레이더',op:1,t:'스턴리터 「T」',pt:['link','line','charge','summon'],mn:['__m_bq'],pn:{link:'일렉트로 연쇄',line:'갈바노 블래스트',charge:'번개 돌진',summon:'퀸시 병사 소집'},q:['감전시켜 줄게!','번개보다 빠를 수 있어?']},
+ {u:'마스크 볼트',op:1,t:'스턴리터 「S」',pt:['charge','stack','regen','summon'],mn:['__m_bq'],pn:{charge:'스타 드롭킥',stack:'스타 라이트닝',regen:'제임스의 응원',summon:'퀸시 병사 소집'},q:['히어로 등장!','정의는 이긴다!']},
+ {u:'아스킨 바운드 독',op:1,t:'스턴리터 「D」',pt:['carpet','shield','mark','summon'],mn:['__m_bq'],pn:{carpet:'치사량 영자',shield:'면역 획득',mark:'가이스트 바이스',summon:'퀸시 병사 소집'},q:['한 번 겪은 건 두 번 안 통해.','치사량을 바꿔 볼까.']},
+ {u:'하슈발트 레전드',op:1,t:'스턴리터 그랜드마스터 「B」',pt:['refl','line','shield','summon'],mn:['__m_bq','__m_bq'],pn:{refl:'더 밸런스',line:'영자 드라군',shield:'프로인트 쉴트',summon:'성십자기사단'},q:['불운은 공평하게 나눠 줘야지.','폐하의 뜻대로.']}];
+BLBS.forEach(b=>{if(NAMEK[b.u]&&!BOSS.some(x=>x.u==b.u))BOSS.push(b)});
+/* --- 특수 작전: 에스파다 토벌전 · 퀸시 섬멸전 --- */
+Object.assign(OPS,{
+ espada:{c:'chain',n:'에스파다 토벌전',ic:'🦇',rw:480,fr:1200,brief:'우에코 문도 — 에스파다를 연달아 쓰러뜨리고 마지막엔 붕옥과 융합한 아이젠과 맞서요.',
+  rules:['아란칼의 히에로: 적이 받는 일반 공격 피해 -2 (최소 1) — 필살기·카드·지속 피해는 그대로','1스테이지: 그림죠 또는 노이토라 → 2스테이지: 울키오라 · 스타크 · 하리벨 · 바라간 중 하나 → 최종: 아이젠 · 붕옥 완전 각성','스테이지 사이에 아군 HP 30% 회복 · EN 보충 · 쓰러진 기체 재출격 (2번까지)','블리치 팩 기체를 데려가면 「사신」 보너스: 그 기체 위력 +2']},
+ quincy:{c:'chain',n:'퀸시 섬멸전',ic:'✝',rw:500,fr:1300,brief:'반데라이히의 성십자기사단(스턴리터)과 3연전 — 최종 보스는 모든 퀸시의 힘을 거둔 유하바하.',
+  rules:['블루트 베네: 적이 받는 빔 공격 피해 -30% · 물리·근접은 그대로','영자 흡수: 매 라운드 끝 보스에게 가장 가까운 아군 1기 필살 게이지 -1','1스테이지: 스턴리터 E · T · S · D 중 하나 → 2스테이지: 하슈발트 → 최종: 유하바하 · 진 세계','블리치 팩 기체를 데려가면 「사신」 보너스: 그 기체 위력 +2']}});
+const OPNB=['espada','quincy'];
+const opSetupBL=opSetup;opSetup=function(k,co,cd){if(!OPNB.includes(k))return opSetupBL.apply(this,arguments);opSetupBL.apply(this,arguments);try{const o=S.op;o.st=0;
+ const pk=L2=>{const c=L2.map(n=>BOSS.findIndex(b=>b.u==n)).filter(i=>i>=0);return c[rnd(c.length)]};
+ o.seq=k=='espada'?[pk(['그림죠 아스타로트','노이토라 사이코']),pk(['울키오라 에피온','스타크 건담 X','하리벨 아비스','바라간 데빌']),pk(['아이젠 · 붕옥 완전 각성'])]:[pk(['밤비에타 칼라미티','칸디스 레이더','마스크 볼트','아스킨 바운드 독']),pk(['하슈발트 레전드']),pk(['유하바하 · 진 세계'])];
+ opStage(1,co,cd);log(k=='espada'?'🦇 우에코 문도 — 에스파다 토벌전 개시!':'✝ 반데라이히 침공 — 퀸시 섬멸전 개시!');draw()}catch(e){console.error('opBL',e)}};
+const opEvalBL=opEval;opEval=function(){const o=S.op;if(!o||!OPNB.includes(o.k)||o.done||S.over)return opEvalBL.apply(this,arguments);
+ if(!S.u.some(u=>u.boss&&u.hp>0)){if(o.st<3)opStage(o.st+1);else return opWin(o.k=='espada'?'붕옥의 아이젠 격파 — 우에코 문도 제압!':'유하바하 격파 — 진세계성이 무너졌어요!')}};
+const opHudBL=opHud;opHud=function(){const o=S.op;if(!o||!OPNB.includes(o.k))return opHudBL.apply(this,arguments);let h='';try{h=bhOP()}catch(e){}return (o.k=='espada'?'🦇':'✝')+' STAGE '+o.st+'/3 · '+h};
+const rdmOPB=RDM;RDM=function(u,w,t,d){let x=rdmOPB.apply(this,arguments);try{if(S&&S.gm=='op'&&S.op&&OPNB.includes(S.op.k)){if(u&&u.side==0&&FAMB9[u.k])x+=2;if(t&&t.side==1){if(S.op.k=='espada')x=Math.max(1,x-2);if(S.op.k=='quincy'&&w&&w[8]=='B')x=Math.max(1,Math.round(x*.7))}}}catch(e){}return x};
+const peOPB=phaseEnd;phaseEnd=function(us){try{if(S&&S.gm=='op'&&S.op&&S.op.k=='quincy'&&!S.over&&(us||[]).some(u=>u.side==0)&&S.opQd!==S.turn){S.opQd=S.turn;const b=bossU();const a=b&&alive(0).filter(u=>!u.drn).sort((x,y)=>dist(x,b)-dist(y,b))[0];if(a&&a.sp>0){a.sp--;log('✝ 영자 흡수 — '+U[a.k].n+' 필살 게이지 -1')}}}catch(e){}return peOPB.apply(this,arguments)};
+try{const q=QS.find(q=>q[0]=='op3');if(q){q[1]='특수 작전 '+Object.keys(OPS).length+'종 모두 클리어';q[3]=Object.keys(OPS).length}}catch(e){}
+/* --- 캠페인: 사신 대행편 · 천년혈전편 (+ 강화판) --- */
+(()=>{try{const okN=n=>!!NAMEK[n];
+ const C1={t:'블리치 — 사신 대행편',s:[
+ {id:'bl_c1',n:'대행 사신의 탄생',cd:1,env:0,map:2,g:['이치고 엑시아'],en:['허로우','허로우','허로우'],rw:300,in:[['내레이션','영혼을 먹는 괴물 「허로우」가 마을에 나타났다.'],['쿠로사키 이치고','가족한테 손대지 마! 이 칼로 전부 베어 주겠어!']],end:[['쿠치키 루키아','사신의 힘을 나눠 준 건… 실수가 아니었던 모양이군.']]},
+ {id:'bl_c2',n:'메노스 그란데',cd:2,env:0,map:4,g:['이치고 엑시아','우류 듀나메스'],en:['허로우','허로우','허로우'],rw:400,gift:'사도 헤비암즈',ev:[{t:3,u:[['메노스 그란데',1]],say:[['이시다 우류','하늘이 갈라졌어… 메노스 그란데다!']]}],in:[['이시다 우류','퀸시와 사신, 누가 허로우를 더 많이 쓰러뜨리나 겨뤄 보자.']],end:[['사도 야스토라','…나도 싸우겠다. 친구를 위해.']]},
+ {id:'bl_c3',n:'소울 소사이어티 잠입',cd:2,env:0,map:3,g:['이치고 엑시아','사도 헤비암즈'],en:['잇카쿠 앗가이'],boss:['렌지 알트론',1.2],rw:450,gift:'오리히메 큐베레이',in:[['아바라이 렌지','루키아를 데려가려면 날 쓰러뜨리고 가라!'],['마다라메 잇카쿠','그 전에 나랑 한 판 붙자!']],b50:[['아바라이 렌지','만해… 비비왕 사미환!']],end:[['아바라이 렌지','부탁한다… 루키아를 구해 줘.']]},
+ {id:'bl_c4',n:'11번대의 귀신',cd:3,env:1,map:4,g:['이치고 엑시아'],en:['잇카쿠 앗가이'],boss:['켄파치 바르바토스',1.3],rw:600,in:[['자라키 켄파치','네가 그 강한 놈이냐? 즐겁게 해 줘라!']],b50:[['자라키 켄파치','좋아… 안대를 벗을 가치가 있군!']],end:[['자라키 켄파치','다음엔 끝까지 싸우자고.']]},
+ {id:'bl_c5',n:'쌍극의 언덕',cd:3,env:0,map:6,g:['이치고 엑시아'],en:['소이퐁 데스사이즈'],boss:['뱌쿠야 프로비던스',1.4],rw:700,gift:'루키아 프리덤',in:[['쿠치키 뱌쿠야','법을 어긴 자는 내 손으로 벤다.'],['쿠로사키 이치고','만해 — 천쇄참월!']],b50:[['쿠치키 뱌쿠야','섬경 — 천본앵경엄.']],end:[['쿠치키 뱌쿠야','…루키아를 부탁한다.']]},
+ {id:'bl_c6',n:'배신',cd:4,env:1,map:6,g:['이치고 엑시아','렌지 알트론'],en:['긴 거베라','토센 블리츠'],boss:['아이젠 턴 X',1.3],rw:800,ev:[{t:3,u:[['메노스 그란데',1],['메노스 그란데',1]],say:[['아이젠 소스케','네가 끝까지 보지 못한 것이 있지.']]}],in:[['아이젠 소스케','처음부터 나를 본 자는 아무도 없었다.']],b50:[['아이젠 소스케','깨져라, 경화수월.']],end:[['내레이션','아이젠은 하늘로 사라졌다. 모든 것은 우에코 문도에서 이어진다.']]}]};
+ const C2={t:'블리치 — 아란칼편',s:[
+ {id:'bl_a1',n:'우에코 문도 돌입',cd:3,env:1,map:3,g:['이치고 엑시아','사도 헤비암즈'],en:['아란칼 병사','아란칼 병사','노이토라 사이코'],rw:600,gift:'네리엘 겔구그',in:[['쿠로사키 이치고','이노우에를 데리러 왔어. 비켜!']],end:[['네리엘','네루가 길을 안내할게!']]},
+ {id:'bl_a2',n:'판테라',cd:3,env:1,map:4,g:['이치고 엑시아'],en:['아란칼 병사'],boss:['그림죠 아스타로트',1.3],rw:700,in:[['그림죠 재거잭','쿠로사키! 이번엔 끝장을 보자!']],b50:[['그림죠 재거잭','갈아라, 판테라!']],end:[['그림죠 재거잭','다음엔… 내가 이긴다.']]},
+ {id:'bl_a3',n:'제4 에스파다',cd:4,env:1,map:6,g:['이치고 엑시아','우류 듀나메스'],en:['아란칼 병사','아란칼 병사'],boss:['울키오라 에피온',1.4],rw:900,in:[['울키오라 시퍼','절망을 보여 주지.']],b50:[['울키오라 시퍼','제2계층… 해방.']],end:[['울키오라 시퍼','마음이란… 거기 있는 건가.']]},
+ {id:'bl_a4',n:'가짜 공좌정',cd:4,env:0,map:6,g:['신지 이지스','히요리 이프리트'],en:['스타크 건담 X','바라간 데빌','하리벨 아비스'],rw:1000,gift:'신지 이지스',in:[['히라코 신지','오래 기다렸지, 아이젠. 가면의 군세가 왔다.'],['야마모토 겐류사이','호정 13대, 전군 돌격하라!']],end:[['내레이션','에스파다가 하나둘 쓰러졌다. 남은 것은 단 한 사람.']]},
+ {id:'bl_a5',n:'붕옥의 각성',cd:5,env:1,map:6,g:['이치고 엑시아'],en:['긴 거베라','토센 블리츠'],boss:['아이젠 · 붕옥 완전 각성',1],rw:1500,gift:'켄세이 갓 건담',in:[['아이젠 소스케','붕옥은 내 마음에 응했다. 이제 나는 그 누구도 닿을 수 없는 곳에 있다.'],['쿠로사키 이치고','그래도… 난 널 넘어서겠어!']],b50:[['아이젠 소스케','진화는 끝나지 않는다.']],end:[['쿠로사키 이치고','끝났어… 모두 돌아가자.'],['내레이션','붕옥의 왕은 봉인되었다.']]}]};
+ const C3={t:'블리치 — 천년혈전편',s:[
+ {id:'bl_t1',n:'반데라이히 침공',cd:3,env:0,map:3,g:['야마모토 마징카이저'],en:['퀸시 병사','퀸시 병사','퀸시 병사'],boss:['칸디스 레이더',1.2],rw:700,gift:'칸디스 레이더',in:[['내레이션','그림자 속에서 퀸시의 군대가 소울 소사이어티를 덮쳤다.'],['칸디스 캐트닙','사신 사냥 시작이다!']],end:[['야마모토 겐류사이','천 년 전의 원수… 이번엔 놓치지 않는다.']]},
+ {id:'bl_t2',n:'만해 탈취',cd:3,env:1,map:4,g:['히츠가야 윙 제로','소이퐁 데스사이즈'],en:['퀸시 병사','퀸시 병사'],boss:['밤비에타 칼라미티',1.3],rw:800,in:[['밤비에타','네 만해, 이 메달리온이 가져갈게!']],b50:[['히츠가야 토시로','만해 없이도… 이길 방법은 있다!']],end:[['소이퐁','빼앗긴 만해는 반드시 되찾는다.']]},
+ {id:'bl_t3',n:'총대장의 불꽃',cd:4,env:1,map:6,g:['야마모토 마징카이저'],en:['퀸시 병사'],boss:['유하바하 ν',1.4],rw:1000,in:[['야마모토 겐류사이','만해 — 잔화의 태도.'],['유하바하','천 년을 기다렸다, 겐류사이.']],b50:[['유하바하','네 만해는 이미 내 것이다.']],end:[['내레이션','총대장의 불꽃은 꺼졌다. 그러나 사신들은 무너지지 않았다.']]},
+ {id:'bl_t4',n:'스턴리터 총공세',cd:4,env:0,map:6,g:['이치고 엑시아','우류 듀나메스'],en:['마스크 볼트','아스킨 바운드 독','퀸시 병사'],boss:['하슈발트 레전드',1.3],rw:1100,gift:'하슈발트 레전드',in:[['유그람 하슈발트','폐하의 앞을 가로막는 자는 균형에 따라 쓰러진다.']],b50:[['유그람 하슈발트','더 밸런스.']],end:[['이시다 우류','하슈발트… 넌 끝까지 퀸시였어.']]},
+ {id:'bl_t5',n:'진세계성',cd:5,env:1,map:6,g:['이치고 엑시아','우류 듀나메스'],en:['하슈발트 레전드'],boss:['유하바하 · 진 세계',1],rw:1800,gift:'마시로 맥스터',in:[['유하바하','모든 퀸시의 힘은 내게 돌아왔다. 미래는 이미 정해져 있다.'],['쿠로사키 이치고','그 미래, 우리가 베어 버린다!']],b50:[['유하바하','더 올마이티 — 너희의 미래는 보인다.']],end:[['쿠로사키 이치고','끝났어. 이번엔 정말로.'],['내레이션','삶과 죽음이 나뉜 세계는 그대로 남았다.']]}]};
+ const fix=c=>{c.s=c.s.filter(st=>st.g.every(okN)&&st.en.every(okN)&&(!st.boss||okN(st.boss[0])));c.s.forEach(st=>{if(st.gift&&!okN(st.gift))delete st.gift;(st.ev||[]).forEach(e=>e.u=e.u.filter(([n])=>okN(n)))});return c};
+ const cp=o=>JSON.parse(JSON.stringify(o));
+ [C1,C2,C3].forEach(c0=>{const c=fix(c0);if(!c.s.length)return;CAMP.push(c);c.s.forEach(st=>CALL.push(st));const ci=CAMP.length-1,L=[];
+  c.s.forEach((st,i)=>{try{const h=cp(st),d0=st.cd||1,last=i==c.s.length-1;h.id=st.id+'_hx';h.base=st.id;h.hx=1;h.n=st.n+' · 강화판';h.cd=Math.min(5,d0+2);h.ci=ci;const ex=Math.max(0,d0+2-5);
+   const en=(st.en||[]).slice();if(en.length)h.en=en.concat(d0>=3?[en[en.length-1]]:[]);if(h.boss)h.boss=[h.boss[0],Math.round(((+h.boss[1]||1)+.25+ex*.15)*100)/100];
+   h.ev=(h.ev||[]).map(e=>Object.assign(e,{u:(e.u||[]).map(([n,m])=>[n,(+m||1)>1?Math.round(((+m||1)+.2)*100)/100:(m||1)])}));
+   h.ev.push({t:4,u:[['허로우',1],[en.length?en[en.length-1]:'아란칼 병사',1]],say:[['내레이션','강화판 — 적 후속 부대가 전장에 뛰어들었다!']]});
+   h.rw=Math.round((st.rw||200)*1.6/10)*10;delete h.gift;h.in=[['내레이션','【강화판】 같은 전장, 더 거세진 적 전력.']].concat(st.in||[]);L.push(h);HCALL.push(h);HOF[h.id]=h}catch(e){console.error(e)}});c.h=L});
+}catch(e){console.error('blcamp',e)}})();
+/* --- 시너지 --- */
+synAdd('바이저드',['신지 이지스','이치고 엑시아','히요리 이프리트','라브 돔','로쥬로 건담 로즈','켄세이 갓 건담','마시로 맥스터','하치 아카츠키','리사 키마리스']);
+synAdd('가면의 군세',['신지 이지스','히요리 이프리트','라브 돔','로쥬로 건담 로즈','켄세이 갓 건담','마시로 맥스터','하치 아카츠키','리사 키마리스']);
+synAdd('스턴리터',['하슈발트 레전드','밤비에타 칼라미티','칸디스 레이더','마스크 볼트','아스킨 바운드 독']);synAdd('퀸시',['하슈발트 레전드','밤비에타 칼라미티','칸디스 레이더','마스크 볼트','아스킨 바운드 독']);
+synAdd('반데라이히',['유하바하 ν','하슈발트 레전드','밤비에타 칼라미티','칸디스 레이더','마스크 볼트','아스킨 바운드 독']);
+synAdd('에스파다',['야미 디스트로이']);synAdd('아란칼',['울키오라 에피온','그림죠 아스타로트','노이토라 사이코','스타크 건담 X','바라간 데빌','하리벨 아비스','야미 디스트로이','네리엘 겔구그']);
+synAdd('5번대',['신지 이지스','아이젠 턴 X']);synAdd('7번대',['라브 돔','코마무라 빅 잠']);synAdd('3번대',['로쥬로 건담 로즈','긴 거베라']);synAdd('9번대',['켄세이 갓 건담','마시로 맥스터','토센 블리츠']);
+synAdd('8번대',['리사 키마리스','쿄라쿠 바엘']);synAdd('12번대',['히요리 이프리트','마유리 디 오','우라하라 아스트레이']);synAdd('귀도중 · 결계',['하치 아카츠키','오리히메 큐베레이']);
+synAdd('이치고 일행',['네리엘 겔구그']);synAdd('만해 사용자',['로쥬로 건담 로즈','켄세이 갓 건담']);synAdd('전 대장 망명자',['라브 돔','로쥬로 건담 로즈','켄세이 갓 건담']);
 for(const z in SPXC)if(FAMB9[z])delete SPXC[z];
 
 
