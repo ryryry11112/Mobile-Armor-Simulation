@@ -409,7 +409,7 @@ if(k=='dynames'){fin='';front='<rect x="34" y="0" width="3" height="38" fill="#1
 if(k=='heavyarms'){fin='<path d="M20 6L15 1L18 7ZM20 6L25 1L22 7Z" fill="#facc15"/>';front='<rect x="-1" y="17" width="8" height="17" rx="1" fill="#64748b"/><rect x="33" y="17" width="8" height="17" rx="1" fill="#64748b"/>'}
 if(m.ar){const A=m.ar;if(A=='spd')back='<path d="M13 15L0 4L3 26ZM27 15L40 4L37 26Z" fill="#fbbf24"/>';if(A=='sup')back='<path d="M4 5l3 3-3 3-3-3zM36 5l3 3-3 3-3-3z" fill="#f472b6"/>';if(A=='snp')front='<rect x="34" y="0" width="3" height="38" fill="#1e293b"/>';if(A=='hvy')front='<rect x="-1" y="17" width="8" height="17" rx="1" fill="#64748b"/><rect x="33" y="17" width="8" height="17" rx="1" fill="#64748b"/>';if(A=='mel')front='<rect x="33" y="9" width="3" height="24" fill="#94a3b8"/>';if(m.f=='zeon')fin='<path d="M20 6V1" stroke="#f472b6" stroke-width="2"/>'}
 return `<svg viewBox="-1 -2 42 42">${back}<rect x="14" y="28" width="5" height="10" fill="${d}"/><rect x="21" y="28" width="5" height="10" fill="${d}"/><rect x="12" y="15" width="16" height="13" rx="2" fill="${b}"/><rect x="16" y="18" width="8" height="5" fill="${a}"/><rect x="7" y="15" width="6" height="7" fill="${a}"/><rect x="27" y="15" width="6" height="7" fill="${a}"/><rect x="8" y="22" width="4" height="8" fill="${b}"/><rect x="28" y="22" width="4" height="8" fill="${b}"/>${front}<rect x="16" y="6" width="8" height="8" rx="2" fill="${b}"/>${fin}<rect x="17" y="9" width="6" height="2.5" fill="${m.x}"/></svg>`}
-const face=k=>{const im=IMG[k]||SHIMG[k];return im?`<img src="${im}" alt="">`:mech(k)};
+const face=k=>{const k0=k;if(window.__FK)k=window.__FK(k);const im=IMG[k]||SHIMG[k];return im?`<img src="${im}" alt=""${window.__FKS?window.__FKS(k0,k):""}>`:mech(k)};
 function setImg(k,f){if(!f){delete IMG[k];sv();return draw()}const r=new FileReader();r.onload=()=>{const im=new Image();im.onload=()=>{const s=Math.min(1,256/Math.max(im.width,im.height)),c=document.createElement('canvas');c.width=im.width*s;c.height=im.height*s;c.getContext('2d').drawImage(im,0,0,c.width,c.height);IMG[k]=c.toDataURL('image/png');sv();draw()};im.src=r.result};r.readAsDataURL(f)}
 function sv(){try{localStorage.setItem('gt_img',JSON.stringify(IMG))}catch(e){}}
 /* ---------- 전투 규칙 ---------- */
@@ -7575,6 +7575,96 @@ const drawD9=draw;draw=function(){const r=drawD9.apply(this,arguments);try{
  document.querySelectorAll('small.wt2:not([data-f9])').forEach(e=>{e.dataset.f9=1;e.innerHTML=fmtShort9(e.textContent)});
  document.querySelectorAll('small.wt:not([data-f9])').forEach(e=>{e.dataset.f9=1;if(!e.querySelector('.wt9'))e.innerHTML=fmtTags9(e.innerHTML)});
 }catch(e){}return r};
+
+/* ===== 창작 기체: 잇카쿠 앗가이 (천타 → 시해 → 만해 · 특수 조건 기체) ===== */
+Object.assign(SERN,{orig:'창작 기체'});PS.orig=['#b45309','#7c2d12','#ef4444'];
+addU(`ik0|잇카쿠 앗가이|orig|oth|mel|UR|hs:11번대식 백병전/hs:실수하지 마라!|um:만해: 용문귀등환`);
+const IKK9={t:'ik0',s:'__ik_s',m:'__ik_m'},IKF9=new Set(Object.values(IKK9)),IKW9=new Map();
+(()=>{try{
+ const B=U.ik0;Object.assign(B,{hp:46,def:5,mov:5,eva:3,hit:3});
+ const W=(n,c,a,b,p,h,col,sp,mh)=>{const w=[n,a,b,p,h,(WC[c]||WC.hs)[4],col,c,'P'];if(sp)IKW9.set(w,sp);if(mh)MHW.add(w);return w};
+ B.w=[W('11번대식 백병전','hs',1,1,15,1,'#e5e7eb','b1'),W('실수하지 마라!','hs',1,1,12,1,'#f87171','sw')];
+ const UL=['만해: 용문귀등환','a',0,1,18,'slash','#fbbf24',undefined,'um','P'];B.ult=UL;
+ const mk=(k,n,w,mk)=>{const o=Object.assign({},B,{n,w});Object.defineProperty(U,k,{value:o,enumerable:false,configurable:true,writable:true});RAR[k]='UR';SER[k]='orig';FAC[k]='oth';MK[k]=Object.assign({},MK.ik0,mk,{sn:MK.ik0.sn})};
+ mk('__ik_s','잇카쿠 앗가이 · 시해',[W('11번대식 백병전 · 귀등환','sp',1,2,17,1,'#fbbf24','b1',1),W('실수하지 마라! · 십자 찌르기','sp',1,1,13,1,'#f87171','cx')],{x:'#fbbf24'});
+ mk('__ik_m','잇카쿠 앗가이 · 만해',[W('11번대식 백병전 · 용문귀등환','hb',1,2,19,2,'#fbbf24','b1',1),W('회전베기','hb',1,2,15,1,'#ef4444','rt',1)],{b:'#7f1d1d',a:'#450a0a',x:'#fbbf24'});
+ UPAS['잇카쿠 앗가이']=['11번대 제3석',{mel:1}];UPAS['잇카쿠 앗가이 · 시해']=['귀등환 해방',{mel:1}];UPAS['잇카쿠 앗가이 · 만해']=['용문귀등환 · 숨겨둔 만해',{mel:2,def:1}];
+ XF.ik_card=['🔥','#ef4444','한 판 더 붙자! — 이번 턴 위력 +2 · 이미 공격했다면 한 번 더 공격할 수 있어요 (만해 조건의 공격 횟수에도 들어가요)'];
+ const c=C.ik0c;if(c){c.n='한 판 더 붙자!';c.fx='ik_card';c.d=XF.ik_card[2]}
+ if(typeof stDefX=='function'&&!STD.scr)stDefX('scr','상흔','⚔','b',{dot:1,in:2},3,8,'잇카쿠의 칼자국 — 중첩당 매 턴 피해 +1 · 받는 피해 +2% (최대 8중첩)',{});
+ if(!PIL.find(p=>p.id=='ikkaku'))PIL.push({id:'ikkaku',n:'마다라메 잇카쿠',t:1,sk:'싸움에 미친 11번대',s:{atk:1,mel:1},u:['잇카쿠 앗가이']});
+ PQ.ikkaku=['뻗어라, 귀등환!','싸움은 즐기는 거다!','내 만해는… 아직 끝나지 않았어!'];
+ synAdd('앗가이 패밀리',['앗가이','잇카쿠 앗가이']);synAdd('전투광',['잇카쿠 앗가이','마스터 건담','건담 바르바토스 루푸스 렉스']);
+}catch(e){console.error('ikk',e)}})();
+const fam9=u=>!!(u&&IKF9.has(u.k));
+const cheb9=(a,b)=>Math.max(Math.abs(a.x-b.x),Math.abs(a.y-b.y));
+function ikInit(u){if(!u.ikM)u.ikM=u.k==IKK9.m?'m':u.k==IKK9.s?'s':'t'}
+function ikUsed(u){try{for(const p of ['0','1','2','3'])for(const sf of ['','#2']){const ks=[...IKF9].map(k=>p+k+sf);if(ks.some(k=>S.used.has(k)))ks.forEach(k=>S.used.add(k))}}catch(e){}}
+function ikSet(u,f){ikUsed(u);u.ikM=f;u.k=IKK9[f];ikUsed(u);if(u.hp>U[u.k].hp)u.hp=U[u.k].hp}
+function ikStk(u,n,why){if(u.ikM!='m'||u.hp<=0)return;const o=u.ikS||0;u.ikS=Math.min(10,o+n);if(u.ikS>o&&!STQ9)log('  🐉 '+U[u.k].n+' 힘의 응축 ×'+u.ikS+(why?' ('+why+')':''));
+ if(u.ikS>=10&&!u.ikF){u.ikF=1;log('💥 힘의 응축 MAX — 다음 첫 공격은 근접 위력 ×2!');try{fl(uel(u),'💥 응축 MAX','g')}catch(e){}}}
+function ikEnd(u,lock){ikSet(u,'t');u.ikS=0;u.ikF=0;u.ikD=0;u.ikA=0;u.ikE=0;u.sp=0;if(lock){u.ikL=1;try{stClr(u,'g')}catch(e){}}}
+function ikFix(u){if(!fam(u))return;ikInit(u);u.sp=(u.ikM=='s'&&(u.ikA||0)>=2&&!u.ikL)?3:0}
+const fam=fam9;
+function ikCan(u){ikInit(u);if(u.hp<=0)return{ok:false,why:'격파됨'};
+ if(u.ikM=='t')return u.ikL?{ok:false,why:'만해가 부서져 이번 전투에서는 해방할 수 없어요'}:{ok:true};
+ if(u.ikM=='s')return{ok:false,why:'시해 중에는 봉인돼요 (남은 '+(u.ikE||0)+'턴)'};
+ return u.acted?{ok:false,why:'이번 턴에 이미 행동했어요'}:{ok:true}}
+async function ikSk2(u){if(!fam(u)||S.over)return false;const c=ikCan(u);if(!c.ok)return false;const nm0=U[u.k].n;
+ if(u.ikM=='t'){ikSet(u,'s');u.ikE=5;u.ikA=0;log('⚡ '+nm0+' 「뻗어라 귀등환」 — 시해 해방! 5턴 동안 창 형태 (사거리 1-2 · 다단히트)');try{fl(uel(u),'⚡ 시해 해방','g');sfx('ult')}catch(e){}draw();await sleep(450);return true}
+ u.acted=u.moved=1;ikStk(u,3,'영압 충전');const L=foes(u).filter(e=>cheb9(u,e)<=1),d=5+Math.floor((u.ikS||0)/2);log('🌀 '+nm0+' 「영압 충전」'+(L.length?' — 주변 '+L.length+'기에 영압 방출':''));
+ if(L.length){const pa=STA9;STA9=u;try{xHit(u,L,d);L.forEach(e=>{if(e.hp>0)stAdd(e,'scr',3,1)})}finally{STA9=pa}}
+ try{fl(uel(u),'🌀 영압 충전','g');sfx('ult')}catch(e){}check();draw();await sleep(450);return true}
+async function ikBtn(){if(S.busy)return tip('연출 중이에요 — 화면을 눌러 건너뛸 수 있어요');if(!sel||sel.side!=0||!fam(sel)||mode!='play'||S.over)return;const u=sel,c=ikCan(u);if(!c.ok)return tip('⛔ '+c.why);
+ send({t:'ik',x:u.x,y:u.y});await ikSk2(u);draw()}
+/* 무장 특수 효과 (실수하지 마라! · 십자 찌르기 · 회전베기) */
+ATKH.push(function(u,w,t,hp0,s,N,ok){try{if(!fam(u)||!ok||s<1||!t)return;const sp=IKW9.get(w);if(!sp||sp=='b1')return;const dealt=Math.max(0,hp0-Math.max(0,t.hp)),pa=STA9;STA9=u;try{
+ if(sp=='sw'){stAdd(t,'scr',3,1);stAdd(t,'scr',3,1)}
+ else if(sp=='cx'){const L=foes(u).filter(e=>e!==t&&dist(u,e)==1);if(L.length){log('  ✚ 십자 찌르기 — 상하좌우 '+L.length+'기 추가 타격');xHit(u,L,Math.max(3,Math.ceil(dealt*.5)))}[t,...L].forEach(e=>{if(e.hp>0)stAdd(e,'scr',3,1)});if(t.hp>0)stAdd(t,'scr',3,1)}
+ else if(sp=='rt'){const L=foes(u).filter(e=>e!==t&&cheb9(u,e)<=1),dd=Math.max(2,Math.ceil(dealt*.25))+Math.floor((u.ikS||0)/3);if(L.length)log('  🌀 회전베기 — 주변 8칸 '+L.length+'기 2연타');for(let i=0;i<2;i++){const A=L.filter(e=>e.hp>0);if(A.length)xHit(u,A,dd);[t,...A].forEach(e=>{if(e.hp>0)stAdd(e,'scr',3,1)})}}
+ }finally{STA9=pa}}catch(e){console.error(e)}});
+/* 근접 위력: 만해 +3 · 힘의 응축 1중첩당 +1 · 10중첩 첫 공격 ×2 */
+const RDMIK=RDM;RDM=function(u,w,t,d){let x=RDMIK.apply(this,arguments);try{if(u&&fam(u)&&u.ikM=='m'&&MELC.includes(w[7])){x+=3+(u.ikS||0);if(u.ikFire)x*=2}}catch(e){}return x};
+const atkIK=attack;attack=async function(u,w,t){if(!fam(u))return atkIK.apply(this,arguments);ikInit(u);const m=u.ikM,fin=m=='m'&&u.ikF;if(fin){u.ikFire=1;log('💥 힘의 응축 해방 — 근접 위력 ×2!')}
+ try{await atkIK.apply(this,arguments)}finally{u.ikFire=0}
+ try{if(u.hp>0&&!S.over){if(m=='s'&&u.ikM=='s'){u.ikA=(u.ikA||0)+1;if(u.ikA==2)log('🐉 '+U[u.k].n+' — 두 번째 공격! 「만해: 용문귀등환」 사용 가능');}
+  else if(m=='m'&&u.ikM=='m'){if(fin){ikEnd(u,0);log('🍃 응축한 힘을 모두 쏟아냈다 — 천타로 돌아왔다')}else ikStk(u,1,'공격')}}ikFix(u)}catch(e){console.error(e)}draw()};
+const ultIK=ult;ult=async function(u,t){const f=fam(u)&&(ikInit(u),u.ikM=='s');await ultIK.apply(this,arguments);
+ try{if(f&&u.hp>0&&u.ikM=='s'){ikSet(u,'m');u.ikS=0;u.ikD=0;u.ikF=0;u.ikE=0;u.ikA=0;log('🐉 만해 「용문귀등환」 — 근접 위력 대폭 상승 (+3) · 「힘의 응축」 개시 (만해 내구 20)');try{fl(uel(u),'🐉 만해','g')}catch(e){}}ikFix(u)}catch(e){console.error(e)}draw()};
+const hitIK=hit;hit=function(t,a){const h0=t?t.hp:0,r=hitIK.apply(this,arguments);try{if(t&&fam(t)&&t.ikM=='m'&&h0>0){const lost=Math.max(0,h0-Math.max(0,t.hp));if(lost>0){t.ikD=(t.ikD||0)+lost;
+ if(t.hp>0&&t.ikD>=20){ikEnd(t,1);log('💔 '+U[t.k].n+' 만해가 부서졌다! — 천타로 돌아오고 힘의 응축·버프가 모두 사라짐 (이번 전투 시해·만해 불가)');try{fl(uel(t),'💔 만해 붕괴','m')}catch(e){}}
+ else if(t.hp>0)ikStk(t,1,'피격')}}}catch(e){console.error(e)}return r};
+const peIK=phaseEnd;phaseEnd=function(us){try{if(S&&!S.over)(us||[]).forEach(u=>{if(!fam(u)||u.hp<=0)return;ikInit(u);const key=S.turn+':'+u.side;if(u.ikPK===key)return;u.ikPK=key;
+ if(u.ikM=='s'){u.ikE=(u.ikE||0)-1;if(u.ikE<=0){ikSet(u,'t');u.ikA=0;u.ikE=0;log('⌛ '+U[u.k].n+' 시해 해제 — 천타로 돌아왔다')}}else if(u.ikM=='m')ikStk(u,1,'턴');ikFix(u)})}catch(e){console.error(e)}return peIK.apply(this,arguments)};
+const aiIK=ai;ai=async function(u){try{if(fam(u)&&!S.over&&u.hp>0){ikInit(u);ikFix(u);
+ if(u.ikM=='t'&&ikCan(u).ok&&foes(u).some(e=>dist(u,e)<=U[u.k].mov+2))await ikSk2(u);
+ else if(u.ikM=='m'&&!u.acted&&!u.ikF&&foes(u).filter(e=>cheb9(u,e)<=1).length>=2){await ikSk2(u);return}}}catch(e){console.error(e)}return aiIK.apply(this,arguments)};
+const xrIK=xRun;xRun=function(u,fx){if(fx!='ik_card')return xrIK.apply(this,arguments);u.buff=(u.buff||0)+2;if(u.acted&&u.hp>0){u.acted=0;log('🔥 '+U[u.k].n+' 한 판 더! — 한 번 더 공격할 수 있어요')}else log('🔥 '+U[u.k].n+' 투지 상승 — 위력 +2');return 1};
+const arIK=applyRemote;applyRemote=async function(m){if(m&&m.t=='ik'){if(ON&&ON.frz)return;const f=ON&&ON.co?(x,y)=>[x,y]:(x,y)=>[GW-1-x,GH-1-y],u=at(...f(m.x,m.y));if(!u||!fam(u))return rsStart();await ikSk2(u);draw();return}return arIK.apply(this,arguments)};
+/* 전투가 끝나는 순간에는 원래 기체(잇카쿠 앗가이)로 보상·경험치 처리 */
+const ckIK=check;check=function(){if(typeof S=='undefined'||!S||!S.u||S.over)return ckIK.apply(this,arguments);const sw=[];S.u.forEach(u=>{if(fam(u)&&u.k!=IKK9.t){sw.push([u,u.k]);u.k=IKK9.t}});let r;
+ try{r=ckIK.apply(this,arguments)}finally{if(!S||!S.over)sw.forEach(([u,k])=>u.k=k)}return r};
+/* 상태 표시 */
+const stlIK=stList;stList=function(u){const L=stlIK.apply(this,arguments);try{if(fam(u)&&u.hp>0){ikInit(u);const a=(i,n,d,c)=>L.unshift([i,n,d,c||'']);
+ if(u.ikM=='t')a(u.ikL?'💔':'🗡',u.ikL?'만해 붕괴 (해방 불가)':'천타','참백도 형태. '+(u.ikL?'만해가 부서져 이번 전투에서는 시해·만해를 쓸 수 없어요':'「뻗어라 귀등환」으로 시해를 해방할 수 있어요'),u.ikL?'b':'g');
+ else if(u.ikM=='s')a('⚡','시해 '+(u.ikE||0)+'턴 · 공격 '+Math.min(2,u.ikA||0)+'/2','창 형태 (사거리 1-2 · 다단히트). 시해 후 적을 2번 공격하면 「만해: 용문귀등환」을 쓸 수 있어요 (다단히트는 1번, 카드로 얻은 추가 공격·격파 후 재공격도 인정)','g');
+ else a('🐉','만해 · 힘의 응축 '+(u.ikS||0)+'/10'+(u.ikF?' 💥':''),'근접 위력 +'+(3+(u.ikS||0))+'. 응축은 턴마다·공격마다·피격마다 +1, 「영압 충전」 +3. 10중첩이면 다음 첫 공격 근접 위력 ×2 후 천타로 복귀. 만해 내구 '+Math.max(0,20-(u.ikD||0))+'/20 — 누적 피해 20이면 만해가 부서져요','g')}}catch(e){}return L};
+const wtIK=wTags;wTags=function(u,x,i){let h=wtIK.apply(this,arguments);try{const sp=IKW9.get(x);if(sp=='sw')h+=' · ⚔ 휩쓸기: 상흔 2중첩';else if(sp=='cx')h+=' · ✚ 자기 상하좌우 모든 적 공격 · 상흔';else if(sp=='rt')h+=' · 🌀 주변 8칸 2연타 · 상흔 누적'}catch(e){}return h};
+function ikRail(){if(mode!='play'||!sel||!fam(sel)||sel.side!=0||!S||S.over)return;if(!document.querySelectorAll||document.querySelector('.ikb'))return;const L9=[...document.querySelectorAll('button.wb')].filter(b=>!b.closest('#det')),wb=L9[L9.length-1];if(!wb||!wb.parentElement)return;ikInit(sel);
+ const c=ikCan(sel),m=sel.ikM,t=m=='m'?'🌀 영압 충전':'⚡ 뻗어라 귀등환',d=m=='m'?'힘의 응축 +3 · 주변 8칸 피해 · 행동 소모':m=='s'?'🔒 시해 중 봉인 · 남은 '+(sel.ikE||0)+'턴 · 만해 조건 공격 '+Math.min(2,sel.ikA||0)+'/2':sel.ikL?'💔 만해 붕괴 — 이번 전투 해방 불가':'시해 해방 (5턴) · 행동 소모 없음';
+ wb.parentElement.insertAdjacentHTML('beforeend',`<button class="wb ikb ${c.ok?'':'off'}" ${c.ok?'':'disabled'} onclick="ikBtn()">${t}<br><small>${d}</small></button>`)}
+const drIK=draw;draw=function(){try{if(typeof S!='undefined'&&S&&S.u)S.u.forEach(u=>{if(fam(u))ikFix(u)})}catch(e){}const r=drIK.apply(this,arguments);try{ikRail()}catch(e){}return r};
+const dtIK=detHTML;detHTML=function(k,u){let h=dtIK.apply(this,arguments);try{if(IKF9.has(k)&&h.indexOf('？？？')<0){const box=`<div class="ds ikd"><h4>🗡 특수 기체 · 3단 해방</h4><small>
+<b>① 천타</b> — 「11번대식 백병전」(사거리 1) · 「실수하지 마라!」 휩쓸기로 상흔 2중첩.<br>
+<b>② 시해</b> — 「뻗어라 귀등환」(행동 소모 없음): 5턴 동안 창 형태. 백병전 사거리 1-2·위력 상승·다단히트, 「실수하지 마라!」는 자기 상하좌우 십자 공격. 시해 중엔 이 스킬이 봉인돼요.<br>
+<b>③ 만해</b> — 필살 게이지 대신 <b>시해 후 적을 2번 공격</b>하면 「만해: 용문귀등환」 해금 (다단히트는 1번, 카드로 얻은 추가 공격·격파 후 재공격도 인정). 근접 위력 +3, 「힘의 응축」은 턴·공격·피격마다 +1, 「영압 충전」 +3 (1중첩당 근접 위력 +1). 백병전 강화, 회전베기로 주변 8칸 2연타.<br>
+<b>💥 10중첩</b> — 다음 첫 공격 근접 위력 ×2 후 천타로 복귀. <b>💔 만해 중 누적 피해 20</b>이면 만해가 부서지고 모든 응축·버프가 사라지며 그 전투에선 시해·만해 불가.</small></div>`;h=h.includes('<h4>패시브</h4>')?h.replace('<h4>패시브</h4>',box+'<h4>패시브</h4>'):h+box}}catch(e){}return h};
+/* 형태별 이미지 (만해 이미지를 따로 등록 가능 · 없으면 기본 이미지에 오라) */
+window.__FK=k=>{try{if((k==IKK9.s||k==IKK9.m)&&!(IMG[k]||SHIMG[k])&&(IMG.ik0||SHIMG.ik0))return 'ik0'}catch(e){}return k};
+window.__FKS=(k0,k)=>k0==IKK9.m&&k=='ik0'?' style="filter:drop-shadow(0 0 3px #ef4444) drop-shadow(0 0 7px #fbbf24) saturate(1.35)"':k0==IKK9.s&&k=='ik0'?' style="filter:drop-shadow(0 0 3px #fbbf24)"':'';
+const admIK=admFill;admFill=function(){admIK.apply(this,arguments);try{const b=$('adml');if(!b||b.querySelector('.ikimg'))return;b.insertAdjacentHTML('beforeend',`<div class="box ikimg"><b>🗡 잇카쿠 앗가이 형태별 이미지</b> <small>등록하지 않으면 기본 이미지에 오라를 씌워 보여줘요</small>${admGrid([IKK9.s,IKK9.m])}</div>`)}catch(e){}};
+/* 창작 기체 지급 (1회) */
+const drIK2=draw;draw=function(){try{if(typeof SAVE!='undefined'&&SAVE&&SAVE.own&&!SAVE.ikg){SAVE.ikg=1;if(!SAVE.own.includes('ik0')){SAVE.own.push('ik0');msg='🎁 창작 기체 「잇카쿠 앗가이」(UR)가 격납고에 도착했어요!'}try{store()}catch(e){}}}catch(e){}return drIK2.apply(this,arguments)};
 
 
 /* ===== Firebase 판 전용 화면 보강 ===== */
