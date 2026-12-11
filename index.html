@@ -8622,6 +8622,53 @@ for(const z in SPXC)if(FAMB9[z])delete SPXC[z];
 const NLOW9={};const nLow9=pk=>{try{if(!pk||!pk.f)return false;if(NLOW9[pk.id]==null)NLOW9[pk.id]=!Object.keys(U).some(k=>k[0]!='_'&&pk.f(k)&&(RAR[k]=='N'||RAR[k]=='R'));return NLOW9[pk.id]}catch(e){return false}};
 const pull1NR=pull1;pull1=function(pk){const p0=SAVE.pts,r=pull1NR.apply(this,arguments);try{if(r&&!r.nw&&nLow9(pk)){const d=SAVE.pts-p0;if(d>0)SAVE.pts-=Math.floor(d/2)}}catch(e){}return r};
 
+/* ===== 블리치 팩 상태 효과 배치: 무장 부가 효과 · 필살기 부가 효과 · UR/EX 고유 상태 · 콤보 · 자기 스택 ===== */
+(()=>{try{
+const RSV={N:.6,R:.8,SR:1,SSR:1.2,UR:1.4,EX:1.6},RCH={N:16,R:20,SR:24,SSR:28,UR:32,EX:36};
+const BX=[[/필살지장|치사량|독|기프트/,'tox',3],[/빙|얼음|냉|수백설|백하벌|월백|백련/,'fst',2],[/비매|류인약화|잔화|욱일|화탄|염|불꽃|성화/,'brn',2],[/번개|뇌|일렉|갈바노|썬더/,'shs',2],
+ [/채찍|사슬|덩굴|사복검|풍사/,'rot',1],[/흑관|파도|귀도|봉인/,'sil',1],[/영자 화살|은령호작|화살|저격|정조준|성문자/,'aim',2],[/폭탄|폭발|익스플로드|폭격/,'vul',1],
+ [/세로|발라|오스쿠라스|월아천충|비아절고|비골대포|무월/,'oht',2],[/주먹|킥|발차기|박치기|펀치|철권|무에르테|디렉토|드롭킥|곤봉|천구환|강타|내려찍기/,'stg',1],
+ [/창|찌르기|신창|신살창|란사|철장청령|작봉|하구로/,'wnd',2],[/꽃잎|재의|톱날|괵대사|발톱|할퀴|이빨|손톱|낫/,'wnd',2],[/참|베기|일섬|난도|연참|검|도$|야쇄|참백도|홍희|대검|백병전/,'cut',2]];
+const RXG=[[/중력|그래비티/,'grv',1],[/재밍|교란/,'sil',1],[/개틀링|머신건|발칸|기관포|연사/,'crk',2],[/미사일|로켓|런처/,'vul',1],[/판넬|비트|드라군|팽/,'sup',1]];
+const match=n=>{for(const [re,id,t] of BX.concat(RXG))if(re.test(n))return [id,t];return null};
+const fam=Object.getOwnPropertyNames(U).filter(k=>FAMB9[k]&&U[k]&&U[k].w&&k.slice(0,4)!='__m_');
+let nW=0,nU=0;
+fam.forEach(k=>{const u=U[k],r=RAR[k]||'SR';
+ WRD9[k]=u.w.map(w=>{const tg=BLW9.get(w);if(tg&&!['b1','gt','ar','lz','ky','wt','dr','hb'].includes(tg))return null;if(typeof IKW9!='undefined'&&['sw','cx','rt'].includes(IKW9.get(w)))return null;const m=match(w[0]);if(!m)return null;nW++;const sx=STD[m[0]]&&STD[m[0]].mx;return {id:m[0],t:m[1],p:Math.round((sx?Math.min(85,RCH[r]+30):RCH[r])*.75),m:RSV[r]}});
+ if(u.ult){let m=match(u.ult[0]);if(!m&&['SSR','UR','EX'].includes(r))m=u.ult[5]=='beam'?['vul',1]:['brk',2];if(m){URD9[k]={id:m[0],t:m[1],m:RSV[r]};nU++}}});
+/* 고유 상태: [이름, 아이콘, b|g, 구성, 턴, f적/s자신, u필살기/c1전용카드/h공격 시, 콤보, 추가] */
+const SGB9={
+ bl1:['월아의 잔흔','🌙','b',{in:15,tn:1},2,'f','u',[['@',1.5,1,'u']]],
+ bl1x:['무월의 그림자','🌑','b',{in:20,tn:2,ev:-1},2,'f','u',[['@',1.6,1,'u']]],
+ bl2:['천본앵의 꽃잎 감옥','🌸','b',{mv:-2,dot:2},2,'f','u',[['wnd',1.3,0,'a']]],
+ bl3:['싸움의 광희','😈','g',{out:25,in:10},2,'s','c1',[['brk',1.4,0,'a']]],
+ bl3x:['붉은 귀신','👹','g',{out:35,imm:1},2,'s','c1',[['brk',1.5,0,'a']]],
+ bl8:['완전최면','🪞','b',{tn:2,ev:-2},2,'f','u',[['@',1.5,1,'a']]],
+ bl8x:['경화수월의 지배','🪞','b',{tn:3,dis:1},1,'f','u',[['@',1.6,1,'u']]],
+ bl13:['절망의 낙인','💚','b',{in:20,out:-15},2,'f','u',[['brk',1.3,0,'w']]],
+ bl13x:['허무','🕳','b',{in:25,sil:1},1,'f','u',[['@',1.6,1,'u']]],
+ bl14:['류인약화의 낙인','🔥','b',{dot:3,in:10},2,'f','u',[['@',1.25,0,'a']]],
+ bl17:['검귀의 각성','🩸','g',{out:30,stl:25},2,'s','u'],
+ bl19:['흑송심중의 막','🎭','b',{in:15,sil:1},2,'f','u',[['wnd',1.4,0,'u']]],
+ bl23:['판테라의 발톱 자국','💙','b',{in:15},2,'f','h',[['@',1.3,0,'w']],{p:35}],
+ bl25:['늑대의 사냥감','🐺','b',{ev:-2,in:10},2,'f','u',[['@',1.4,1,'u']]],
+ bl26:['노화','⏳','b',{out:-20,mv:-1},2,'f','u',[['crk',1.3,0,'a']]],
+ bl29:['성별의 표식','✝','b',{out:-25,in:10},2,'f','u',[['@',1.5,1,'u']]],
+ bl29x:['미래 개변','👁','b',{tn:3,ev:-3},1,'f','u',[['@',1.6,1,'a']]],
+ bl37:['프로인트 쉴트','🛡','g',{bar:10,th:3},2,'s','c1'],
+ bl43:['분노의 거체','😡','g',{out:20,in:-15},2,'s','c1'],
+ ik0:['전투광의 함성','🗡','g',{out:20,th:3},2,'s','c1',[['scr',1.3,0,'a']]]};
+const SELF9={bl3:['fry',5],bl3x:['fry',5],bl23:['fry',5],bl43:['fry',5],ik0:['fry',5]};
+let nS=0;
+for(const b in SGB9){if(!U[b])continue;const [n,ic,kk,c,t,to,via,cb,ex]=SGB9[b];const id='sg_'+b;if(!STD[id])stDef(id,n,ic,kk,c,t,stDescC(c)+' · 고유 · '+U[b].n);
+ const o={id,to,via,t,m:1};if(ex)Object.assign(o,ex);const cbs=(cb||[]).map(([st,mul,cons,sc])=>({st:st=='@'?id:st,mul:Math.round((1+(mul-1)*.7)*100)/100,cons:!!cons,sc}));
+ const ks=Object.keys(FAMB9).filter(k=>FAMB9[k]==b&&U[k]);
+ if(to=='f'&&via!='h'){let wi=0;U[b].w.forEach((w,i)=>{if(w[3]>U[b].w[wi][3])wi=i});o.wi=wi;o.wp=RAR[b]=='EX'?55:45}
+ ks.forEach(k=>{SIG9[k]=o;if(cbs.length)STCB9[k]=(STCB9[k]||[]).filter(x=>!cbs.some(y=>y.st==x.st&&y.sc==x.sc)).concat(cbs);if(SELF9[b])SIG9[k+'#s']={id:SELF9[b][0],to:'s',via:'h',p:100,t:3,m:1}});nS++;
+ if(via=='c1'){const c=C[U[b].card];if(c&&c.d&&!c._st9){c._st9=1;c.d+=' · '+ic+' '+(to=='f'?'맞은 적':'자신')+'에게 「'+n+'」 '+t+'턴'}}}
+window.__blsx=[nW,nU,nS];
+}catch(e){console.error('blsx',e)}})();
+
 /* ===== 자동 전투: 원래 템포로 · 언제든 끌 수 있는 고정 버튼 ===== */
 const wAP=ms=>new Promise(r=>setTimeout(r,ms));
 const autoRunP=autoRun;autoRun=async function(){if(AUTOB)return;try{if(typeof S!='undefined'&&S&&!S.over&&mode=='play'&&SAVE.set.auto&&!ON)await wAP(900)}catch(e){}if(!SAVE.set.auto||AUTOB||!S||S.over||mode!='play')return;return autoRunP.apply(this,arguments)};
