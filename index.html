@@ -8477,6 +8477,18 @@ const admHID9=admFill;admFill=function(){admHID9.apply(this,arguments);try{const
   .filter(k=>!q||String(U[k].n).toLowerCase().includes(q)||'보스 전용'.includes(q)).filter(k=>!admOnly||!has(k));
  if(L.length)b.insertAdjacentHTML('beforeend',`<div class="box hidimg"><b>👹 보스 전용 · 숨겨진 기체</b> <small>뽑기에 나오지 않는 보스·특수 적 기체예요 · ${L.filter(has).length}/${L.length} 등록</small>${admGrid(L)}</div>`)}catch(e){console.error(e)}};
 
+/* ===== 자동 전투: 원래 템포로 · 언제든 끌 수 있는 고정 버튼 ===== */
+const wAP=ms=>new Promise(r=>setTimeout(r,ms));
+const autoRunP=autoRun;autoRun=async function(){if(AUTOB)return;try{if(typeof S!='undefined'&&S&&!S.over&&mode=='play'&&SAVE.set.auto&&!ON)await wAP(900)}catch(e){}if(!SAVE.set.auto||AUTOB||!S||S.over||mode!='play')return;return autoRunP.apply(this,arguments)};
+const aiAP=ai;ai=async function(u){const r=await aiAP.apply(this,arguments);try{if(u&&u.side==0&&SAVE.set.auto&&!ON&&mode=='play'&&S&&!S.over)await wAP(700)}catch(e){}return r};
+const etAP=endTurn;endTurn=async function(){try{if(SAVE.set.auto&&!ON&&mode=='play'&&S&&!S.over&&!S.busy){await wAP(900);if(!SAVE.set.auto&&AUTOB)return}}catch(e){}return etAP.apply(this,arguments)};
+function autoOff9(){try{SAVE.set.auto=0;store();tip('🤖 자동 전투를 껐어요 — 지금 행동 중인 기체까지만 진행돼요')}catch(e){}autoBtn9();draw()}
+function autoBtn9(){try{let b=document.getElementById('autoff9');const on=typeof S!='undefined'&&S&&!S.over&&SAVE.set&&SAVE.set.auto&&!ON&&(mode=='play'||mode=='ai'||mode=='opp');
+ if(!on){if(b)b.remove();return}if(!b){b=document.createElement('button');b.id='autoff9';b.onclick=e=>{e.stopPropagation();autoOff9()};b.textContent='⏸ 자동 전투 끄기';document.body.appendChild(b)}}catch(e){}}
+const drAP=draw;draw=function(){const r=drAP.apply(this,arguments);autoBtn9();return r};
+setInterval(autoBtn9,500);
+try{document.head.insertAdjacentHTML('beforeend',`<style>#autoff9{position:fixed;right:14px;bottom:84px;z-index:99999;padding:10px 16px;border-radius:999px;border:2px solid #f59e0b;background:#1f2937ee;color:#fde68a;font-weight:800;font-size:14px;box-shadow:0 4px 16px #0009;cursor:pointer}#autoff9:hover{background:#78350f}</style>`)}catch(e){}
+
 
 /* ===== Firebase 판 전용 화면 보강 ===== */
 const prtFB=protScreen;protScreen=function(){prtFB.apply(this,arguments);try{const O=$('bot'),u=FB.auth&&FB.auth.currentUser;
