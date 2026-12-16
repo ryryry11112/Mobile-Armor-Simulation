@@ -8681,6 +8681,512 @@ const drAP=draw;draw=function(){const r=drAP.apply(this,arguments);autoBtn9();re
 setInterval(autoBtn9,500);
 try{document.head.insertAdjacentHTML('beforeend',`<style>#autoff9{position:fixed;right:14px;bottom:84px;z-index:99999;padding:10px 16px;border-radius:999px;border:2px solid #f59e0b;background:#1f2937ee;color:#fde68a;font-weight:800;font-size:14px;box-shadow:0 4px 16px #0009;cursor:pointer}#autoff9:hover{background:#78350f}</style>`)}catch(e){}
 
+/* ===================== 신규 시스템 공용: 전투 발사대 · 결과 훅 · 패시브 확장 · 홈 타일 ===================== */
+var XB9=null,CR9EV=null;
+const X9E=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const X9R=a=>a[Math.floor(Math.random()*a.length)];
+const X9HEAD=()=>typeof navigator=='undefined';
+function x9pool(rs,f){return Object.keys(U).filter(k=>k[0]!='_'&&U[k]&&!U[k].weak&&!U[k].boss&&!U[k].opo&&rs.includes(RAR[k])&&(!f||f(k)))}
+/* 숨은 기체 만들기 (기존 기체를 바탕으로 복제) */
+function x9mk(id,base,ov){const src=U[base];if(!src)return null;const d=JSON.parse(JSON.stringify(src));Object.assign(d,ov||{});delete d.mk;
+ Object.defineProperty(U,id,{value:d,enumerable:false,configurable:true,writable:true});RAR[id]=(ov&&ov.r)||RAR[base];SER[id]=SER[base];FAC[id]=FAC[base];MK[id]=Object.assign({},MK[base]||{},(ov&&ov.mk)||{});try{delete PXC[id]}catch(e){}return d}
+/* 전투 시작: o={kind,picks,foes,env,lv,hp:{k:비율},setup(S),done(win)} */
+function xbStart(o){XB9=o;o.pending=1;CS=null;CH=null;WB=null;picks=o.picks.slice(0,3);const st=SAVE.set,g0=st.gm,m0=st.map,e0=st.env;st.gm='ann';st.map=-1;if(o.env!=null)st.env=o.env;
+ try{newGame()}finally{st.gm=g0;st.map=m0;st.env=e0}
+ S.xb9=o.kind;S.xbd=0;
+ try{(o.foes||[]).slice(3).forEach(k=>{if(!U[k])return;const p=freeNear(S.spt[0]||[Math.floor(GW/2),0]);S.u.push(mkU(k,1,p[0],p[1]))});
+  S.u.forEach(u=>{if(u.side==1){if(o.lv)applyLv(u,o.lv);if(o.ehp){u.hp=Math.round(u.hp*o.ehp)}}
+   else if(o.hp&&o.hp[u.k]!=null){u.hp=Math.max(1,Math.round(U[u.k].hp*o.hp[u.k]))}});
+  if(o.setup)o.setup(S)}catch(e){console.error(e)}
+ S.log.unshift('🧭 '+(o.title||'특수 전투'));draw()}
+const aiTX9=aiTeam;aiTeam=function(){if(XB9&&XB9.foes&&!ON&&XB9.pending){XB9.pending=0;return XB9.foes.slice(0,3)}return aiTX9.apply(this,arguments)};
+const ngX9=newGame;newGame=function(){if(XB9&&!XB9.pending)XB9=null;return ngX9.apply(this,arguments)};
+const shX9=showRes;showRes=function(){const r=shX9.apply(this,arguments);try{if(S&&S.over&&S.xb9&&XB9&&!S.xbd){S.xbd=1;const w=S.over=='승리!';let back='';try{back=XB9.done(w)||''}catch(e){console.error(e)}
+  const e=$('res'),rw=e&&e.querySelector&&e.querySelector('.rw');if(rw&&rw.insertAdjacentHTML)rw.insertAdjacentHTML('beforeend',`<div class="x9res">${back}</div><button class="pri" onclick="$('res').hidden=1;go('${XB9.back||'menu'}')">${XB9.backT||'돌아가기'}</button>`)}}catch(e){console.error(e)}return r};
+/* 패시브 확장: 전투 중 추가 능력치 (원정 유물 · 창작 파일럿 · 인연 · 동적 전장) */
+const PXA9=[];
+const pxX9=PX;PX=function(u){const o=pxX9.apply(this,arguments);if(!PXA9.length||!u||typeof S=='undefined'||!S||!S.u)return o;let m=null;
+ for(const f of PXA9){let a=null;try{a=f(u)}catch(e){}if(a){m=m||Object.assign({},o);for(const k in a){if(k=='n'){m.n=m.n?m.n+' · '+a.n:a.n;continue}m[k]=(+m[k]||0)+a[k]}}}return m||o};
+/* 화면 라우팅 */
+const X9SCR={};
+const s2X9=scr2;scr2=function(){if(X9SCR[mode]){try{$('board').hidden=1;X9SCR[mode]()}catch(e){console.error(e);$('bot').innerHTML='<div class="box">오류가 났어요: '+X9E(e.message)+'</div>'}return}return s2X9.apply(this,arguments)};
+function x9hud(t){return `<div class="hud"><b>${t}</b><span class="pips">💠 ${SAVE.pts}${typeof tkHud=='function'?tkHud():''}</span></div>`}
+/* 홈 타일 */
+const X9T=[];
+const mnX9=menuHTML;menuHTML=function(){let h=mnX9.apply(this,arguments);try{if(!X9T.length)return h;const tiles=X9T.map(t=>`<button class="bn" style="--c:${t.c};--ca:${ca(t.c,.6)}" onclick="${t.oc}"><span class="bn-k">${t.k}</span><b>${t.t}</b><small>${t.s()}</small><em>${t.ic}</em></button>`);
+ const rows=[];for(let i=0;i<tiles.length;i+=2)rows.push(`<div class="lb-row2">${tiles.slice(i,i+2).join('')}</div>`);const blk=`<div class="lb-sec">🧭 새 모드</div>${rows.join('')}`;
+ const i=h.indexOf('<div class="lb-sec">');if(i>=0)h=h.slice(0,i)+blk+h.slice(i);else h=`<div class="box">${blk}</div>`+h}catch(e){console.error(e)}return h};
+/* 저장 병합: 창작·원정 진행도는 더 많이 진행한 쪽 */
+const mgX9=mergeSave;mergeSave=function(v){const a=SAVE.cr9,b=SAVE.ex9;const r=mgX9.apply(this,arguments);try{if(v){const pk=(x,y,f)=>!x?y:!y?x:(f(y)>f(x)?y:x);SAVE.cr9=pk(a,v.cr9,c=>(c.xp||0)+(c.ch||0)*1000+(c.mt||0)*50);SAVE.ex9=pk(b,v.ex9,c=>(c.ep||0)+(c.tot||0)+(c.run?c.run.f||0:0))}}catch(e){}return r};
+/* 전투 상단 보조 줄 */
+function x9hr(cls,html){const T=$('top');if(!T||!T.querySelector)return;let r=T.querySelector('.x9hr');if(!r){const h=T.querySelector('.hud');if(!h||!h.insertAdjacentHTML)return;h.insertAdjacentHTML('afterend','<div class="x9hr"></div>');r=T.querySelector('.x9hr');if(!r)return}if(!r.querySelector('.'+cls))r.insertAdjacentHTML('beforeend',html)}
+/* 공용 모달 */
+function x9modal(html){let e=$('x9m');if(!e||!e.parentNode){e=document.createElement('div');e.id='x9m';document.body.appendChild(e)}e.innerHTML=`<div class="x9mw">${html}</div>`;e.hidden=0;return e}
+function x9close(){const e=$('x9m');if(e)e.hidden=1}
+(()=>{try{const st=document.createElement('style');st.textContent=`
+#x9m{position:fixed;inset:0;z-index:9990;background:#020617cc;display:flex;align-items:center;justify-content:center;padding:14px}
+#x9m[hidden]{display:none}
+.x9mw{max-width:520px;width:100%;background:#0b1630;border:2px solid #38bdf8;border-radius:14px;padding:14px;box-shadow:0 0 30px #38bdf855;max-height:90vh;overflow:auto}
+.x9mw h3{margin:0 0 6px;font-size:17px}.x9mw p{margin:6px 0;font-size:14px;line-height:1.5}
+.x9b{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:8px;margin-top:10px}
+.x9b button{padding:10px 8px;border-radius:10px;font-weight:700;line-height:1.35}
+.x9b button small{display:block;font-weight:400;opacity:.85;font-size:12px}
+.x9res{margin:8px 0;font-size:13px;line-height:1.55}
+.x9g{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:8px}
+.x9c{border:1px solid var(--line,#1e3a5f);border-radius:10px;padding:8px;background:#0a1630;font-size:13px;line-height:1.45}
+.x9c.on{border-color:#38bdf8;box-shadow:0 0 10px #38bdf866}
+.x9c .pf{width:56px;height:56px;float:left;margin-right:6px}.x9c .pf img,.x9c .pf svg{width:100%;height:100%;object-fit:contain}
+.x9bar{height:7px;background:#1e293b;border-radius:4px;overflow:hidden;margin:3px 0}.x9bar i{display:block;height:100%;background:linear-gradient(90deg,#22c55e,#a3e635)}
+.x9tab{display:flex;flex-wrap:wrap;gap:6px;margin:6px 0}.x9tab button{padding:7px 10px;border-radius:9px}.x9tab button.on{background:#0369a1;border-color:#38bdf8}
+.x9map{display:flex;flex-direction:column-reverse;gap:6px}
+.x9fl{display:flex;gap:6px;align-items:center;justify-content:center}.x9fl>small{width:34px;text-align:right;opacity:.7}
+.x9n{min-width:74px;padding:7px 6px;border-radius:10px;font-size:13px;line-height:1.3}
+.x9n.cur{outline:2px solid #fde047}.x9n.done{opacity:.45}.x9n.can{border-color:#22c55e;box-shadow:0 0 10px #22c55e88}
+.x9tag{display:inline-block;padding:1px 7px;border-radius:9px;font-size:12px;margin:2px;background:#1e293b;border:1px solid #334155}
+.x9cb{background:linear-gradient(90deg,#7c2d12,#b45309)!important;border-color:#fbbf24!important}
+.x9sh{background:linear-gradient(90deg,#0c4a6e,#155e75)!important;border-color:#22d3ee!important}
+.x9dy{position:absolute;inset:0;pointer-events:none;z-index:3}
+.x9dy i{position:absolute;background:#ef444455;border:2px dashed #ef4444;box-sizing:border-box;animation:x9p 1s infinite}
+@keyframes x9p{50%{opacity:.4}}
+.x9hr{display:flex;background:#0b1630dd;border-radius:10px;padding:3px;width:max-content;max-width:100%;margin-left:auto!important;margin-right:auto!important;flex-wrap:wrap;gap:4px;justify-content:center;margin:4px 0 0}.x9hr .x9chip{margin:0}
+.x9chip{white-space:nowrap;flex:none;display:inline-block;margin-left:6px;padding:2px 8px;border-radius:9px;font-size:12px;background:#1e293b;border:1px solid #f59e0b;color:#fde68a}
+`;document.head.appendChild(st)}catch(e){}})();
+
+/* ===================== 합체 공격 ===================== */
+const CBP9=[
+['갓 건담','마스터 건담','석파천경권','#f59e0b',26,{aoe:1}],
+['갓 건담 하이퍼 모드','마스터 건담','석파천경권 · 하이퍼 모드','#f59e0b',30,{aoe:1}],
+['샤이닝 건담','마스터 건담','사제 합격 · 샤이닝 핑거 × 다크니스 핑거','#fbbf24',24,{}],
+['샤이닝 건담','갓 건담','샤이닝 × 갓 핑거 · 사랑과 분노','#f97316',24,{}],
+['ν 건담','사자비','사이코 프레임 공명 · 액시즈의 빛','#22c55e',24,{heal:4}],
+['유니콘 건담','밴시 노른','NT-D 쌍둥이 공명','#ef4444',24,{pierce:1}],
+['유니콘 건담','유니콘 건담 3호기 페넥스','사이코 필드 · 3기 공명','#facc15',24,{heal:3}],
+['스트라이크 프리덤 건담','인피니트 저스티스 건담','미티어 · 자유와 정의의 협공','#3b82f6',26,{aoe:1}],
+['마이티 스트라이크 프리덤 건담','이모탈 저스티스 건담','풀 버스트 · 쌍익 협공','#3b82f6',28,{aoe:1}],
+['데스티니 건담','레전드 건담','데스티니 플랜 · 협공','#a855f7',24,{}],
+['윙 건담 제로','톨기스 III','제로와 톨기스 · 최후의 쌍격','#38bdf8',24,{pierce:1}],
+['윙 건담 제로','건담 데스사이즈 헬','오퍼레이션 메테오','#38bdf8',22,{aoe:1}],
+['더블오 라이저','그라함 전용 브레이브','트랜잠 · 쌍성 돌격','#ef4444',24,{}],
+['더블오 퀀터','건담 엑시아 다크매터','엑시아의 계보','#22c55e',22,{}],
+['건담 바르바토스 루푸스 렉스','건담 구시온 리베이크 풀시티','철화단 · 이판사판 돌격','#f97316',24,{}],
+['건담 에어리얼 개수형','건담 캘리번','퍼멧 공명 · 데이터 스톰','#ec4899',22,{heal:3}],
+['그렌라간','라젠간','더블 기가 드릴 브레이크','#22c55e',26,{pierce:1}],
+['건버스터','버스터 머신 7호','더블 버스터 콜리더','#facc15',26,{aoe:1}],
+['그레이트 마징가','그렌다이저','더블 썬더 브레이크','#facc15',24,{aoe:1}],
+['마징카이저','그레이트 마징카이저','더블 카이저 블레이드','#dc2626',26,{}],
+['진 겟타 로보','겟타 아크','겟타 선샤인 · 이중 태양','#ef4444',26,{aoe:1}],
+['고단나','네오 옥서','트윈 드라이브 · 고단나 크로스','#f472b6',24,{}],
+['랜슬롯 알비온','홍련 성천팔극식','숙명의 협공 · 기사와 홍련','#ef4444',24,{}],
+['VF-25 메사이어','YF-29 듀란달','프론티어 합동 · 풀 파이어','#38bdf8',22,{aoe:1}],
+['옵티머스 프라임','로디머스 프라임','매트릭스 공명','#3b82f6',24,{heal:4}],
+['에반게리온 초호기','에반게리온 2호기','유니즌 킥','#a855f7',24,{pierce:1}],
+['유비 건담','관우 건담','도원결의 · 쌍룡참','#16a34a',22,{}],
+['또봇 트라이탄','또봇 쿼트란','또봇 합동 공격','#ef4444',20,{}],
+['스카이 골드런','레온 카이저','황금 사자 합격','#facc15',22,{}],
+['레이어스','셀레스','마법기사 · 불꽃과 물','#ef4444',20,{}],['레이어스','윈담','마법기사 · 불꽃과 바람','#ef4444',20,{}],['셀레스','윈담','마법기사 · 물과 바람','#3b82f6',20,{heal:3}],
+['이치고 엑시아','루키아 프리덤','월아천충 · 백하벌','#60a5fa',24,{}],
+['뱌쿠야 프로비던스','렌지 알트론','천본앵 · 비비왕 협격','#f9a8d4',22,{aoe:1}],
+['켄파치 바르바토스','잇카쿠 앗가이','11번대 · 싸움의 축제','#facc15',24,{}],
+['파이어 제이데커','슈퍼 빌드타이거','브레이브 폴리스 합동 체포','#3b82f6',22,{}],
+['스타 빌드 스트라이크 건담','트라이 버닝 건담','빌드 파이터즈 · 우정의 일격','#fb923c',22,{}],
+['건담 X 디바이더','건담 더블 X','트윈 새틀라이트 캐논','#38bdf8',28,{aoe:2}],
+['콤바트라 V','다이탄 3','초전자 · 일격필살 합동','#f59e0b',24,{}],
+['가오가이가','제네식 가오가이가','헬 앤드 헤븐 · 이중 용자','#facc15',28,{}],
+['건담 지쿠악스','붉은 건담','오메가 공명 · 붉은 혜성','#ef4444',22,{}]];
+const CBK9=[];
+const cbNK=k=>{try{if(typeof FAMB9!='undefined'&&FAMB9[k])return FAMB9[k]}catch(e){}try{if(EXB&&EXB[k])return EXB[k]}catch(e){}return k};
+function cbBuild9(){CBK9.length=0;CBP9.forEach(([a,b,n,c,p,o])=>{const x=idByName(a),y=idByName(b);if(x&&y)CBK9.push({a:x,b:y,n,c,p,o})})}
+try{cbBuild9()}catch(e){}
+function cbFind9(u,p){const a=cbNK(u.k),b=cbNK(p.k);const e=CBK9.find(e=>(e.a==a&&e.b==b)||(e.a==b&&e.b==a));if(e)return e;
+ if(a==b)return null;const g=(SYN||[]).filter(g=>g.m&&g.m.has(a)&&g.m.has(b)).sort((x,y)=>x.m.size-y.m.size)[0];if(g)return{n:g.n.replace(/^작품: /,'')+' 연계 공격',c:'#94a3b8',p:15,o:{},gen:1};
+ return{n:'즉석 연계 사격',c:'#64748b',p:12,o:{},gen:2}}
+const CBR9=5,CBSP9=2;
+function cbTarget9(u){const L=foes(u).filter(e=>dist(u,e)<=CBR9&&!e.drn);if(!L.length)return null;if(typeof ins!='undefined'&&ins&&L.includes(ins))return ins;return L.sort((a,b)=>a.hp-b.hp||dist(u,a)-dist(u,b))[0]}
+function cbPartners9(u){if(!S||!u||u.hp<=0||u.acted||u.drn||u.ms9||u.opo)return[];return alive(u.side).filter(p=>p!==u&&!p.acted&&!p.drn&&!p.opo&&!p.ms9&&!U[p.k].weak&&dist(u,p)<=2&&(!ON||!ON.co||p.own==u.own)).slice(0,3)}
+function cbState9(u,p){const r=cbFind9(u,p),t=cbTarget9(u);let why='';if((u.sp||0)<CBSP9||(p.sp||0)<CBSP9)why='두 기체 모두 필살 게이지 '+CBSP9+' 이상 필요 ('+(u.sp||0)+'/'+(p.sp||0)+')';else if(!t)why='사거리 '+CBR9+' 안에 적이 없어요';return{r,t,ok:!why,why}}
+const cbMaxW9=u=>Math.max(...U[u.k].w.map(w=>+w[3]||0));
+async function cbCut9(u,p,r){try{const c=$('cut');c.hidden=0;try{sfx('ult')}catch(e){}c.innerHTML=`<div class="cb" style="--c:${r.c}"><div class="cf">${face(u.k)}</div><div class="cf">${face(p.k)}</div><div class="ct"><small>합체 공격 · ${X9E(U[u.k].n)} × ${X9E(U[p.k].n)}</small><b>${X9E(r.n)}</b></div></div>`;await sleep(X9HEAD()?0:(SAVE.set.fast?900:1700));c.hidden=1}catch(e){}}
+async function cbDo9(u,p,t){if(!S||S.over||!u||!p||!t||t.hp<=0)return false;const st=cbState9(u,p);if(!st.ok)return false;const r=st.r;const PB=S.busy;S.busy=1;
+ try{u.sp-=CBSP9;p.sp-=CBSP9;u.acted=u.moved=1;p.acted=p.moved=1;log(`🤝 합체 공격! ${U[u.k].n} × ${U[p.k].n} — ${r.n}`);await cbCut9(u,p,r);
+  const pw=Math.round(r.p*.8)+Math.round((cbMaxW9(u)+cbMaxW9(p))*.3)+(u.buff||0)+(p.buff||0)+Math.max(u.la||0,p.la||0)+(PX(u).atk||0);
+  const one=(e,m)=>{if(!e||e.hp<=0)return 0;let d=Math.max(4,pw-(r.o.pierce?0:Math.floor(((U[e.k].def||0)+(e.bd||0)+(e.ld||0))/2)));d=Math.round(d*m*(1-Math.min(.6,PX(e).dr||0)));d=Math.max(1,d-(PX(e).cut||0));const h0=e.hp;hit(e,d);const dl=Math.min(h0,d);u.dd=(u.dd||0)+Math.ceil(dl/2);p.dd=(p.dd||0)+Math.floor(dl/2);if(h0>0&&e.hp<=0){u.kc=(u.kc||0)+1}try{boom(e);const el=uel(e);if(el)fl(el,'-'+d)}catch(er){}log(`  ↳ ${U[e.k].n} -${d}`);return d};
+  one(t,1);if(r.o.aoe)foes(u).filter(e=>e!==t&&dist(e,t)<=r.o.aoe).forEach(e=>one(e,.5));
+  if(r.o.heal)alive(u.side).filter(a=>dist(a,u)<=3||dist(a,p)<=3).forEach(a=>{const h=a.hp;a.hp=Math.min(U[a.k].hp,a.hp+r.o.heal);if(a.hp>h)log('💚 '+U[a.k].n+' +'+(a.hp-h))});
+  if(PVE()&&!u.side){u.mor=Math.min(150,(u.mor||100)+10);p.mor=Math.min(150,(p.mor||100)+10)}
+  try{shake(1)}catch(e){}if(!u.side){SAVE.cb9=(SAVE.cb9||0)+1;try{if(CR9EV)CR9EV('combo',u,p)}catch(e){}}
+ }finally{S.busy=PB}check();draw();await sleep(300);return true}
+async function cbBtn9(i){if(S.busy)return tip('연출 중이에요 — 화면을 눌러 건너뛸 수 있어요');if(!sel||sel.side!=0||mode!='play'||S.over)return;const P=cbPartners9(sel),p=P[i];if(!p)return;const st=cbState9(sel,p);if(!st.ok)return tip('⛔ '+st.why);
+ send({t:'cb',x:sel.x,y:sel.y,px:p.x,py:p.y,tx:st.t.x,ty:st.t.y});await cbDo9(sel,p,st.t);draw()}
+function cbRail9(){if(mode!='play'||!sel||sel.side!=0||!S||S.over||sel.acted||!document.querySelectorAll)return;if(document.querySelector('.x9cb'))return;const P=cbPartners9(sel);if(!P.length)return;
+ const L=[...document.querySelectorAll('button.wb')].filter(b=>!b.closest('#det')),wb=L[L.length-1];if(!wb||!wb.parentElement)return;
+ P.forEach((p,i)=>{const st=cbState9(sel,p);wb.parentElement.insertAdjacentHTML('beforeend',`<button class="wb x9cb ${st.ok?'':'off'}" onclick="cbBtn9(${i})">🤝 합체 · ${X9E(st.r.n)}<br><small>${X9E(U[p.k].n)}와 함께${st.ok?' → '+X9E(U[st.t.k].n)+' · 두 기체 모두 행동 종료 · 게이지 -'+CBSP9:' · 🔒 '+st.why}</small></button>`)})}
+const drCB9=draw;draw=function(){const r=drCB9.apply(this,arguments);try{cbRail9()}catch(e){}return r};
+const arCB9=applyRemote;applyRemote=async function(m){if(m&&m.t=='cb'){if(ON&&ON.frz)return;const f=ON&&ON.co?(x,y)=>[x,y]:(x,y)=>[GW-1-x,GH-1-y],u=at(...f(m.x,m.y)),p=at(...f(m.px,m.py)),t=at(...f(m.tx,m.ty));if(!u||!p||!t)return rsStart();await cbDo9(u,p,t);draw();return}return arCB9.apply(this,arguments)};
+/* AI: 이름 있는 합체기는 적극적으로, 일반 연계는 가끔 */
+const aiCB9=ai;ai=async function(u){try{if(S&&!S.over&&u.hp>0&&!u.acted&&!u.drn&&!ON&&(u.side==1?PVE():true)){const P=cbPartners9(u);for(const p of P){const st=cbState9(u,p);if(st.ok&&(!st.r.gen||Math.random()<.35)){if(await cbDo9(u,p,st.t))return}}}}catch(e){console.error(e)}return aiCB9.apply(this,arguments)};
+/* 기체 상세에 합체 공격 목록 */
+const dtCB9=detHTML;detHTML=function(k,u){let h=dtCB9.apply(this,arguments);try{if(h.indexOf('？？？')>=0)return h;const b=cbNK(k),L=CBK9.filter(e=>e.a==b||e.b==b);if(L.length)h+=`<div class="ds"><h4>🤝 합체 공격</h4><small>${L.map(e=>`<b>${X9E(e.n)}</b> — ${X9E(U[e.a==b?e.b:e.a].n)}와 붙어 있을 때 (위력 ${e.p}${e.o.aoe?' · 주변 '+e.o.aoe+'칸 절반 피해':''}${e.o.pierce?' · 방어 무시':''}${e.o.heal?' · 주변 아군 HP +'+e.o.heal:''})`).join('<br>')}<br>그 밖에 같은 시너지 기체와는 「연계 공격」, 누구와도 「즉석 연계 사격」을 쓸 수 있어요. 두 기체 모두 게이지 ${CBSP9} 이상 · 2칸 이내 · 둘 다 행동 전.</small></div>`}catch(e){}return h};
+
+/* ===================== 반응 선택: 적 공격에 방어 · 회피 · 반격 ===================== */
+const RXN9={g:'🛡 방어',e:'💨 회피',c:'⚔ 반격'};
+const rxOn9=()=>!ON&&SAVE.set.rx9!==0&&!SAVE.set.auto&&!(S&&S.rxOff)&&!X9HEAD();
+function rxCtrW9(t,u){const d=dist(t,u);return U[t.k].w.filter(w=>d>=w[1]&&d<=w[2]&&(typeof wOK!='function'||wOK(t,w,false))).sort((a,b)=>b[3]-a[3])[0]||null}
+function rxAsk9(u,w,t){return new Promise(res=>{let nd=11;try{nd=need(u,w,t)}catch(e){}const pc=Math.max(5,Math.min(95,Math.round((21-nd)/20*100)));let dmg='?';try{dmg=dm(u,w,t)}catch(e){}
+ const cw=rxCtrW9(t,u),cu=t.rxr9===S.turn;window.__rx9=c=>{x9close();res(c)};
+ x9modal(`<h3>⚠ 적의 공격!</h3><div style="display:flex;gap:10px;align-items:center"><div style="width:56px;height:56px">${face(u.k)}</div><div><b>${X9E(U[u.k].n)}</b> → <b>${X9E(U[t.k].n)}</b><br><small>${X9E(w[0])} · 명중 약 ${pc}% · 예상 피해 ${dmg} · 내 HP ${t.hp}/${U[t.k].hp}</small></div></div>
+ <div class="x9b"><button class="pri" onclick="__rx9('g')">🛡 방어<small>받는 피해 50%</small></button><button onclick="__rx9('e')">💨 회피<small>명중 약 ${Math.max(5,pc-20)}%로 · 맞으면 피해 그대로</small></button>
+ <button ${cw&&!cu?'':'disabled'} onclick="__rx9('c')">⚔ 반격<small>${cu?'이번 라운드에 이미 반격했어요':cw?'맞고 버티면 '+X9E(cw[0])+'로 반격 (위력 70%)':'반격할 무장의 사거리 밖'}</small></button><button onclick="__rx9('n')">… 그대로 받기<small>아무것도 안 해요</small></button></div>
+ <div class="row" style="margin-top:8px"><button onclick="S.rxOff=1;__rx9('n')">이번 전투에서는 묻지 않기</button></div>`)})}
+async function rxCounter9(t,u){const w=rxCtrW9(t,u);if(!w||t.hp<=0||u.hp<=0||S.over)return;t.rxr9=S.turn;let nd=11;try{nd=need(t,w,u)}catch(e){}const r=1+rnd(20),ok=r==20||(r>1&&r>=nd);
+ try{await fx(t,w,u,ok,r==20)}catch(e){}
+ if(!ok){log(`⚔ ${U[t.k].n} 반격 (${w[0]}) 빗나감 [${r}]`);try{fl(uel(u),'MISS','m')}catch(e){}return}
+ let d=1;try{d=Math.max(1,Math.round(dm(t,w,u)*.7*(r==20?1.5:1)))}catch(e){}const h0=u.hp;hit(u,d);t.dd=(t.dd||0)+Math.min(h0,d);if(h0>0&&u.hp<=0)t.kc=(t.kc||0)+1;log(`⚔ ${U[t.k].n} 반격! ${U[u.k].n} -${d} [${r}]`);try{fl(uel(u),'-'+d)}catch(e){}check()}
+const atRX9=attack;attack=async function(u,w,t){let c=null;try{if(S&&!S.over&&u&&t&&u.side==1&&t.side==0&&t.hp>0&&!t.drn&&!t.opo&&mode=='ai'&&rxOn9()){const PB=S.busy;c=await rxAsk9(u,w,t);S.busy=PB;if(c=='n')c=null}}catch(e){console.error(e);c=null}
+ if(c){t.rx9=c;try{fl(uel(t),RXN9[c],'g')}catch(e){}log('↪ '+U[t.k].n+' 반응: '+RXN9[c]);try{if(CR9EV)CR9EV('react',t,c)}catch(e){}}
+ try{await atRX9.apply(this,arguments)}finally{if(t)t.rx9=0}
+ try{if(c=='c'&&t.hp>0&&u.hp>0&&!S.over)await rxCounter9(t,u)}catch(e){console.error(e)}draw()};
+const hitRX9=hit;hit=function(t,a){if(t&&t.rx9=='g'&&a>0)a=Math.max(1,Math.ceil(a*.5));return hitRX9.call(this,t,a)};
+PXA9.push(u=>u.rx9=='e'?{eva:4}:null);
+/* 전투 상단 토글 */
+const drRX9=draw;draw=function(){const r=drRX9.apply(this,arguments);try{if(S&&!ON&&(mode=='play'||mode=='ai')&&!S.over){x9hr('rx9t',`<button class="x9chip rx9t" onclick="SAVE.set.rx9=SAVE.set.rx9===0?1:0;S.rxOff=0;store();draw()" title="적이 공격할 때 방어·회피·반격을 고를지">${SAVE.set.rx9===0?'🛡 반응 OFF':'🛡 반응 ON'}</button>`)}}catch(e){}return r};
+
+/* ===================== 동적 전장: 라운드마다 전장이 변해요 (오프라인) ===================== */
+const DY9={
+ mino:{n:['미노프스키 입자 고농도','미노프스키 입자 고농도','미노프스키 입자 고농도'],ic:'📡',t:3,d:'빔 무장 위력 -2 · 실탄 무장이 유리해요'},
+ fog:{n:['모래 폭풍','데브리 구름','짙은 해무'],ic:'🌫',t:2,d:'시야 악화 — 모든 공격의 명중 기준 +1'},
+ storm:{n:['이상 기류','태양풍','해류 급변'],ic:'🌪',t:2,d:'모든 기체 이동 -1'},
+ hype:{n:['전장의 열기','전장의 열기','전장의 열기'],ic:'🔥',t:2,d:'양쪽 모두 위력 +1 · 필살 게이지 획득 +1'},
+ met:{n:['유성 낙하','운석 파편 낙하','기뢰 표류'],ic:'☄',t:1,d:'빨간 칸에 다음 라운드 시작 때 낙하 — 최대 HP 25% 피해 (적도 맞아요)'},
+ sup:{n:['보급 컨테이너 투하','보급 포드 사출','보급 부표 투하'],ic:'📦',t:0,d:'초록 칸에서 라운드를 시작하면 HP 30% 회복 · 필살 게이지 +1 (적도 주워요)'}};
+const dyOn9=()=>!ON&&S&&!S.op&&SAVE.set.dy9!==0&&!(S.gm=='camp'&&S.cs&&S.cs.nody);
+const dyEnv9=()=>Math.max(0,Math.min(2,S.env|0));
+const dyFree9=()=>{const L=[];for(let y=0;y<GH;y++)for(let x=0;x<GW;x++){const c=ter(x,y);if(c!='#'&&c!='x'&&!at(x,y))L.push([x,y])}return L};
+function dyStart9(id){const e=DY9[id],n=e.n[dyEnv9()];
+ if(id=='met'){const F=dyFree9(),T=new Set();for(let i=0;i<3&&F.length;i++){const[c]=F.splice(rnd(F.length),1);[[0,0],[1,0],[-1,0],[0,1],[0,-1]].forEach(([dx,dy])=>{const x=c[0]+dx,y=c[1]+dy;if(x>=0&&y>=0&&x<GW&&y<GH&&ter(x,y)!='x')T.add(x+','+y)})}S.dyw=[...T]}
+ if(id=='sup'){const F=dyFree9();S.dyc=S.dyc||[];for(let i=0;i<2&&F.length;i++){const[c]=F.splice(rnd(F.length),1);S.dyc.push(c[0]+','+c[1])}}
+ S.dy9={id,t:e.t,n};log(`${e.ic} 전장 변화: ${n} — ${e.d}`);try{tip(`${e.ic} ${n} — ${e.d}`)}catch(er){}try{sfx('phase')}catch(er){}}
+function dyTick9(){if(!dyOn9())return;
+ if(S.dyw&&S.dyw.length){const n=DY9.met.n[dyEnv9()];let c=0;S.u.filter(u=>u.hp>0&&S.dyw.includes(u.x+','+u.y)&&!u.opo).forEach(u=>{const d=Math.max(4,Math.ceil(U[u.k].hp*.25));hit(u,d);c++;log(`☄ ${n} 직격! ${U[u.k].n} -${d}`);try{boom(u);fl(uel(u),'-'+d)}catch(e){}});
+  try{S.dyw.slice(0,30).forEach(k=>{const[x,y]=k.split(',').map(Number);add('ex',(x+.5)*100/GW,(y+.5)*100/GH,'--c:#ef4444',700)});shake(1);sfx('boom')}catch(e){}if(!c)log('☄ '+n+' — 아무도 맞지 않았어요');S.dyw=null;check()}
+ if(S.dyc&&S.dyc.length){S.u.filter(u=>u.hp>0&&S.dyc.includes(u.x+','+u.y)).forEach(u=>{const h=u.hp;u.hp=Math.min(U[u.k].hp,u.hp+Math.ceil(U[u.k].hp*.3));u.sp=Math.min(3,(u.sp||0)+1);S.dyc=S.dyc.filter(k=>k!=u.x+','+u.y);log(`📦 ${U[u.k].n} 보급 획득 HP +${u.hp-h} · 게이지 +1`);try{fl(uel(u),'📦+'+(u.hp-h),'g')}catch(e){}})}
+ if(S.dy9){S.dy9.t--;if(S.dy9.t<=0){log(`${DY9[S.dy9.id].ic} ${S.dy9.n} 종료`);S.dy9=null}}
+ if(!S.dy9&&!S.dyw&&(S.turn|0)>=1&&Math.random()<.4){const ids=Object.keys(DY9).filter(k=>!(k=='sup'&&S.dyc&&S.dyc.length));dyStart9(ids[rnd(ids.length)])}}
+const msDY9=myStart;myStart=function(){const r=msDY9.apply(this,arguments);try{if(dyOn9()&&!S.over)dyTick9()}catch(e){console.error(e)}return r};
+PXA9.push(u=>{const d=S&&S.dy9;if(!d||!dyOn9())return null;if(d.id=='fog')return{eva:1};if(d.id=='storm')return{mov:-1};if(d.id=='hype')return{atk:1,gsp:1};return null});
+const rdmDY9=RDM;RDM=function(u,w,t,x){let r=rdmDY9.apply(this,arguments);try{if(S&&S.dy9&&S.dy9.id=='mino'&&w&&w[8]=='B'&&dyOn9())r=Math.max(1,r-2)}catch(e){}return r};
+/* 경고 칸 · 보급 칸 표시 + 상단 표시 */
+const drDY9=draw;draw=function(){const r=drDY9.apply(this,arguments);try{if(S&&(mode=='play'||mode=='ai')&&dyOn9()){const fx=$('fx');if(fx&&fx.querySelector){let o=fx.querySelector('.x9dy');if(!o){o=document.createElement('div');o.className='x9dy';fx.appendChild(o)}
+  const cell=(k,c)=>{const[x,y]=k.split(',').map(Number);return `<i style="left:${x*100/GW}%;top:${y*100/GH}%;width:${100/GW}%;height:${100/GH}%;${c}"></i>`};
+  o.innerHTML=(S.dyw||[]).map(k=>cell(k,'')).join('')+(S.dyc||[]).map(k=>cell(k,'background:#22c55e55;border-color:#22c55e')).join('')}
+ {const d=S.dy9,t=d?`${DY9[d.id].ic} ${d.n}${DY9[d.id].t?' '+d.t+'R':''}`:(S.dyw&&S.dyw.length?'☄ 낙하 경고':'');if(t)x9hr('dy9t',`<span class="x9chip dy9t" title="${X9E(d?DY9[d.id].d:DY9.met.d)}">${t}</span>`)}}}catch(e){}return r};
+
+/* ===================== 모함 시스템 (오프라인) ===================== */
+(()=>{try{x9mk('__ms9','g3',{n:'🚢 강습 모함 아르고',c:'#e2e8f0',hp:70,def:6,mov:2,eva:0,hit:1,role:'모함',r:'SSR',mk:{b:'#e2e8f0',a:'#1d4ed8',x:'#f59e0b',sn:'모함'},
+ w:[['메가 입자포',3,7,10,0,'beam','#f59e0b','mc','B',1],['대공 미사일',1,4,6,1,'msl','#fb923c','ms','P',1]],ult:['주포 일제 사격','a',1,6,16,'beam','#f59e0b',null,'ub','B']})}catch(e){console.error(e)}})();
+const msOf9=()=>S&&S.u?S.u.find(u=>u.ms9):null;
+function msSpawn9(){if(!S||ON||S.op||msOf9())return;const p0=S.sp&&S.sp[0]||[Math.floor(GW/2),GH-1];const p=freeNear([p0[0],Math.min(GH-1,p0[1]+1)]);const u=mkU('__ms9',0,p[0],p[1]);u.ms9=1;u.mcd9=0;u.msup9=0;
+ const lv=(SAVE.ms9u||0);if(lv){U.__ms9.hp=70+lv*10}u.hp=U.__ms9.hp;S.u.push(u);S.log.unshift('🚢 모함 아르고 출격 — 모함이 격침되면 패배해요')}
+const ngMS9=newGame;newGame=function(){const r=ngMS9.apply(this,arguments);try{if(!ON&&S&&!S.op&&(XB9&&XB9.ship!=null?XB9.ship:SAVE.set.ms9))msSpawn9()}catch(e){console.error(e)}return r};
+function msBtns9(u){const A=alive(0).filter(a=>a!==u&&dist(a,u)<=3&&a.hp<U[a.k].hp&&!a.drn),E=foes(u).filter(e=>dist(u,e)<=8);
+ return[{id:'rp',t:'🔧 수리 빔',d:'3칸 안 아군 1기 HP 30% 회복 (가장 다친 기체) · 행동 소모',ok:!u.acted&&A.length>0,why:u.acted?'이미 행동했어요':'3칸 안에 다친 아군이 없어요'},
+ {id:'mg',t:'💥 주포 일제 사격',d:'8칸 안 적 1기에 위력 14 (방어 절반 무시) · 주변 1칸 절반 · 3라운드마다',ok:!u.acted&&!u.mcd9&&E.length>0,why:u.acted?'이미 행동했어요':u.mcd9?'재장전 '+u.mcd9+'라운드':'8칸 안에 적이 없어요'},
+ {id:'sp',t:'📦 긴급 보급',d:'아군 전원 필살 게이지 +1 · HP +3 · 전투당 1회 · 행동 소모 없음',ok:!u.msup9,why:'이번 전투에서 이미 썼어요'}]}
+async function msAct9(u,id){const b=msBtns9(u).find(x=>x.id==id);if(!b||!b.ok)return false;const PB=S.busy;S.busy=1;try{
+ if(id=='rp'){const a=alive(0).filter(a=>a!==u&&dist(a,u)<=3&&a.hp<U[a.k].hp&&!a.drn).sort((x,y)=>x.hp/U[x.k].hp-y.hp/U[y.k].hp)[0];const h=a.hp;a.hp=Math.min(U[a.k].hp,a.hp+Math.ceil(U[a.k].hp*.3));u.acted=u.moved=1;log(`🔧 모함 수리 빔 → ${U[a.k].n} +${a.hp-h}`);try{fl(uel(a),'+'+(a.hp-h),'g')}catch(e){}}
+ if(id=='mg'){const t=(typeof ins!='undefined'&&ins&&ins.hp>0&&ins.side==1&&dist(u,ins)<=8)?ins:foes(u).filter(e=>dist(u,e)<=8).sort((a,b)=>a.hp-b.hp)[0];u.acted=u.moved=1;u.mcd9=3;log(`💥 모함 주포 일제 사격 → ${U[t.k].n}`);
+  try{await fx(u,U.__ms9.w[0],t,1,1)}catch(e){}const one=(e,m)=>{const d=Math.max(2,Math.round((14-Math.floor(U[e.k].def/4))*m*(1-Math.min(.6,PX(e).dr||0))));const h0=e.hp;hit(e,d);u.dd=(u.dd||0)+Math.min(h0,d);if(h0>0&&e.hp<=0)u.kc=(u.kc||0)+1;try{boom(e);fl(uel(e),'-'+d)}catch(er){}log('  ↳ '+U[e.k].n+' -'+d)};one(t,1);foes(u).filter(e=>e!==t&&dist(e,t)<=1).forEach(e=>one(e,.5));try{shake(1)}catch(e){}}
+ if(id=='sp'){u.msup9=1;alive(0).forEach(a=>{a.sp=Math.min(3,(a.sp||0)+1);a.hp=Math.min(U[a.k].hp,a.hp+3)});log('📦 모함 긴급 보급 — 아군 전원 게이지 +1 · HP +3')}
+ }finally{S.busy=PB}check();draw();return true}
+async function msBtn9(id){if(S.busy)return tip('연출 중이에요');const u=sel;if(!u||!u.ms9||mode!='play'||S.over)return;const b=msBtns9(u).find(x=>x.id==id);if(!b)return;if(!b.ok)return tip('⛔ '+b.why);await msAct9(u,id);draw()}
+function msRail9(){if(mode!='play'||!sel||!sel.ms9||!S||S.over||!document.querySelectorAll||document.querySelector('.x9sh'))return;const L=[...document.querySelectorAll('button.wb')].filter(b=>!b.closest('#det')),wb=L[L.length-1];if(!wb||!wb.parentElement)return;
+ msBtns9(sel).forEach(b=>wb.parentElement.insertAdjacentHTML('beforeend',`<button class="wb x9sh ${b.ok?'':'off'}" onclick="msBtn9('${b.id}')">${b.t}<br><small>${b.ok?b.d:'🔒 '+b.why}</small></button>`))}
+const drMS9=draw;draw=function(){const r=drMS9.apply(this,arguments);try{msRail9();if(mode=='pick'&&!ON){const O=$('bot');if(O&&O.insertAdjacentHTML&&!(O.querySelector&&O.querySelector('.ms9box')))O.insertAdjacentHTML('afterbegin',`<div class="box ms9box"><b>🚢 모함 동반 출격</b> <button class="${SAVE.set.ms9?'pri':''}" onclick="SAVE.set.ms9=SAVE.set.ms9?0:1;store();draw()">${SAVE.set.ms9?'ON':'OFF'}</button><br><small>HP 높은 모함이 함께 나가요 · 수리 빔 · 주포 일제 사격 · 긴급 보급 · 옆에서 라운드를 시작한 아군 HP 10% 회복 · <b style="color:#fca5a5">모함이 격침되면 패배</b> · 오프라인 전용</small></div>`)}}catch(e){}return r};
+/* 라운드 시작: 재장전 · 인접 수리 */
+const msMS9=myStart;myStart=function(){const r=msMS9.apply(this,arguments);try{const m=msOf9();if(m&&m.hp>0){if(m.mcd9)m.mcd9--;alive(0).filter(a=>a!==m&&dist(a,m)<=1&&a.hp<U[a.k].hp).forEach(a=>{const h=a.hp;a.hp=Math.min(U[a.k].hp,a.hp+Math.ceil(U[a.k].hp*.1));log(`🚢 모함 정비 → ${U[a.k].n} +${a.hp-h}`)})}}catch(e){}return r};
+/* 패배 조건 */
+const ckMS9=check;check=function(){try{if(S&&S.u&&!S.over){const m=msOf9();if(m){if(m.hp<=0&&alive(0).length){log('💥 모함 격침 — 전 기체 철수!');alive(0).forEach(u=>u.hp=0)}else if(m.hp>0&&!alive(0).some(u=>!u.ms9)){log('💥 함재기 전멸 — 모함 퇴각');m.hp=0}}}}catch(e){}return ckMS9.apply(this,arguments)};
+/* 자동 전투 · AI */
+const aiMS9=ai;ai=async function(u){try{if(u&&u.ms9&&!S.over){const b=msBtns9(u),g=id=>b.find(x=>x.id==id&&x.ok);if(g('sp')&&alive(0).some(a=>(a.sp||0)<3))await msAct9(u,'sp');if(alive(0).some(a=>a!==u&&dist(a,u)<=3&&a.hp/U[a.k].hp<=.6)&&g('rp')){await msAct9(u,'rp');return}if(g('mg')){await msAct9(u,'mg');return}}}catch(e){console.error(e)}return aiMS9.apply(this,arguments)};
+
+/* ===================== 원정 모드 (로그라이크) ===================== */
+const REL9={
+ armor:{n:'강화 장갑판',ic:'🛡',d:'받는 피해 -10%',px:{dr:.1}},os:{n:'조준 보정 OS',ic:'🎯',d:'명중 기준 -1',px:{hit:1}},mag:{n:'마그넷 코팅',ic:'🧲',d:'회피 +1',px:{eva:1}},
+ gen:{n:'고출력 제너레이터',ic:'⚡',d:'모든 무장 위력 +1',px:{atk:1}},beam:{n:'빔 증폭 코일',ic:'🔆',d:'빔 무장 위력 +2',px:{bm:2}},blade:{n:'근접 서보 강화',ic:'🗡',d:'근접 무장 위력 +2',px:{mel:2}},
+ fcs:{n:'장거리 FCS',ic:'📡',d:'사격 무장 위력 +2',px:{rng:2}},boost:{n:'추가 부스터',ic:'🚀',d:'이동 +1',px:{mov:1}},nano:{n:'나노 수리 장치',ic:'🧬',d:'내 턴 시작 시 HP +2',px:{rg:2}},
+ psy:{n:'사이코 프레임 조각',ic:'💠',d:'필살기 피해 +3 · 명중 시 게이지 +1',px:{ult:3,gsp:1}},gut:{n:'비상 사출 장치',ic:'🪂',d:'전투당 한 번 HP 1로 버티기',px:{gut:1}},cut:{n:'적층 장갑',ic:'🧱',d:'받는 피해 -1',px:{cut:1}},
+ kit:{n:'긴급 수리 키트',ic:'🧰',d:'전투가 끝날 때마다 HP 15% 회복'},loot:{n:'전리품 수집기',ic:'💰',d:'전투 크레딧 +30%'},morale:{n:'투지 회로',ic:'🔥',d:'전투 시작 시 필살 게이지 +1'},
+ medal:{n:'에이스 훈장',ic:'🎖',d:'전투 시작 시 기력 120'},tune:{n:'공방 튜닝',ic:'🔧',d:'모든 무장 위력 +1 (여러 개 겹쳐요)',px:{atk:1},st:1}};
+const EPU9={cr:{n:'시작 크레딧 +40',mx:3,c:[30,60,90]},hp:{n:'전투 후 회복 +5%',mx:3,c:[30,60,90]},rel:{n:'시작 유물 1개',mx:1,c:[80]},shop:{n:'상점 할인 10%',mx:2,c:[50,100]},ship:{n:'🚢 모함 아르고 동행',mx:1,c:[120]},seat:{n:'정비 슬롯 — 회복 지점 +10%',mx:2,c:[40,80]}};
+const NT9={b:['⚔','전투','#94a3b8'],e:['💀','정예','#ef4444'],s:['🛒','상점','#22c55e'],v:['❓','이벤트','#a855f7'],r:['🔥','휴식','#f59e0b'],B:['👹','보스','#dc2626']};
+const EXF9=10;
+function exS9(){GS();SAVE.ex9=SAVE.ex9||{ep:0,tot:0,best:0,clr:0,up:{}};SAVE.ex9.up=SAVE.ex9.up||{};return SAVE.ex9}
+const exU9=k=>exS9().up[k]|0;
+function exGen9(){const M=[];for(let f=0;f<EXF9;f++){if(f==EXF9-1){M.push([{t:'B'}]);continue}const n=f==0?2:2+(Math.random()<.5?1:0),row=[];
+ for(let i=0;i<n;i++){let t;const x=Math.random();if(f==0)t='b';else if(f==EXF9-2)t=i==0?'r':(x<.5?'s':'b');else t=x<.42?'b':x<.56&&f>=2?'e':x<.69&&f>=2?'s':x<.87?'v':f>=3?'r':'b';row.push({t})}
+ if(f==4&&!row.some(n=>n.t=='r'))row[rnd(row.length)].t='r';M.push(row)}return M}
+const exPos9=(i,n)=>n<=1?.5:i/(n-1);
+function exCan9(f,j){const r=exS9().run;if(!r||f!=r.f)return false;if(f==0||r.pos<0)return true;const a=r.map[f-1].length,b=r.map[f].length;return Math.abs(exPos9(r.pos,a)-exPos9(j,b))<=.6}
+function exRelAdd9(id){const r=exS9().run;if(!r||!REL9[id])return;if(r.rel.includes(id)&&!REL9[id].st)return;r.rel.push(id);r.log.unshift(REL9[id].ic+' 유물 획득: '+REL9[id].n)}
+function exRelPick9(n){const r=exS9().run,L=Object.keys(REL9).filter(k=>REL9[k].st||!r.rel.includes(k)).sort(()=>Math.random()-.5);return L.slice(0,n)}
+function exAlive9(){const r=exS9().run;return r?r.picks.filter(k=>(r.hp[k]||0)>0):[]}
+function exNew9(ks){const s=exS9();s.run={picks:ks.slice(0,3),hp:{},f:0,pos:-1,map:exGen9(),cr:40*exU9('cr')+60,rel:[],log:['🧭 원정 시작'],el:0,ev:null,inb:null,t:Date.now()};ks.forEach(k=>s.run.hp[k]=1);if(exU9('rel'))exRelAdd9(exRelPick9(1)[0]);s.tot=(s.tot||0)+1;store();go('ex9')}
+function exFoes9(f,t){const T=f<=1?['N','R']:f<=3?['R']:f<=5?['R','SR']:f<=7?['SR']:['SR','SSR'];const up=x=>({N:'R',R:'SR',SR:'SSR',SSR:'UR'}[x]||x);const rs=t=='e'?T.map(up):T;
+ if(t=='B'){const b=x9pool(['UR']),s=x9pool(['SSR']);return[X9R(b),X9R(s),X9R(s)]}let p=x9pool(rs);if(!p.length)p=x9pool(['R','SR']);const n=t=='e'?4:3;return Array.from({length:n},()=>X9R(p))}
+function exNode9(j){const s=exS9(),r=s.run;if(!r||r.ev||r.offer)return;const f=r.f;if(!exCan9(f,j))return tip('갈 수 없는 길이에요');const nd=r.map[f][j];r.cur=j;
+ if(nd.t=='b'||nd.t=='e'||nd.t=='B')return exBattle9(nd.t);
+ if(nd.t=='s'){const d=1-.1*exU9('shop');r.ev={k:'s',it:exRelPick9(3).map(id=>({id,c:Math.round((110+rnd(5)*10)*d),sold:0})),rep:Math.round(60*d),rev:Math.round(120*d)};store();return draw()}
+ if(nd.t=='r'){r.ev={k:'r'};store();return draw()}
+ if(nd.t=='v'){r.ev={k:'v',id:X9R(Object.keys(EVT9))};store();return draw()}}
+function exNext9(){const r=exS9().run;if(!r)return;r.map[r.f][r.cur].done=1;r.pos=r.cur;r.f++;r.ev=null;r.cur=null;store();draw()}
+function exBattle9(t){const s=exS9(),r=s.run,f=r.f,ks=exAlive9();if(!ks.length)return exEnd9(0);const lv=Math.min(10,Math.round(f*.9)+(t=='e'?2:0)+(t=='B'?3:0));
+ r.inb={t,f};store();const env=f<3?0:rnd(3);
+ xbStart({kind:'ex9',title:`원정 ${f+1}층 · ${NT9[t][1]}`,picks:ks,foes:exFoes9(f,t),lv,env,hp:r.hp,ship:exU9('ship')?1:0,back:'ex9',backT:'🗺 원정 지도로',
+  setup:S=>{const R=r.rel;S.exb9={};R.forEach(id=>{const p=REL9[id].px;if(p)for(const k in p)S.exb9[k]=(S.exb9[k]||0)+p[k]});S.u.forEach(u=>{if(u.side!=0||u.ms9)return;if(R.includes('morale'))u.sp=Math.min(3,(u.sp||0)+1);if(R.includes('medal'))u.mor=120});if(t=='B')S.u.filter(u=>u.side==1).slice(0,1).forEach(u=>{u.hp=Math.round(u.hp*1.6)})},
+  done:w=>exDone9(w,t)})}
+PXA9.push(u=>S&&S.xb9=='ex9'&&S.exb9&&u.side==0&&!u.ms9?S.exb9:null);
+function exDone9(w,t){const s=exS9(),r=s.run;if(!r||!r.inb)return'';r.inb=null;if(!w){const f=r.f,ep=exEP9(f,0);exEnd9(0);return `<b style="color:#fca5a5">원정 실패 — ${f+1}층에서 전멸</b><br><small>원정 포인트 ${ep} · 💠 +${f*15} 획득</small>`}
+ S.u.filter(u=>u.side==0&&!u.ms9&&r.hp[u.k]!=null).forEach(u=>{r.hp[u.k]=Math.max(0,u.hp)/U[u.k].hp});const heal=(r.rel.includes('kit')?.15:0)+.05*exU9('hp');if(heal)r.picks.forEach(k=>{if(r.hp[k]>0)r.hp[k]=Math.min(1,r.hp[k]+heal)});
+ let cr=Math.round((40+r.f*8)*(t=='e'?1.8:1)*(r.rel.includes('loot')?1.3:1));r.cr+=cr;r.log.unshift(`⚔ ${r.f+1}층 승리 · 크레딧 +${cr}`);let msg=`🗺 ${r.f+1}층 돌파 · 💳 크레딧 +${cr}`;
+ if(t=='B'){const f=r.f,ep=exEP9(f,1);s.clr=(s.clr||0)+1;exEnd9(1);return `<b style="color:#86efac">🏆 원정 완주!</b><br><small>원정 포인트 ${ep} · 💠 +300 획득</small>`}
+ if(t=='e'){r.el=(r.el||0)+1;r.offer=exRelPick9(3);msg+=' · 💀 정예 격파 — 유물을 하나 고르세요'}else if(Math.random()<.3){r.offer=exRelPick9(2);msg+=' · 유물 상자 발견!'}
+ r.map[r.f][r.cur].done=1;r.pos=r.cur;r.f++;r.cur=null;store();return msg}
+const exEP9=(f,w)=>f*8+(w?40:0)+(exS9().run?exS9().run.el*5:0);
+function exEnd9(w){const s=exS9(),r=s.run;if(!r)return;const f=w?EXF9:r.f,ep=exEP9(r.f,w);s.ep=(s.ep||0)+ep;s.best=Math.max(s.best||0,f);if(w){SAVE.pts+=300}else SAVE.pts+=r.f*15;s.last={f,w,ep,rel:r.rel.length,t:Date.now()};s.run=null;store()}
+const EVT9={
+ ship:{n:'버려진 보급함',d:'궤도에 버려진 보급함이 떠 있어요. 아직 쓸 만한 물자가 남았을지도.',o:[['🔧 수리 설비 가동','전원 HP +30%',r=>exHeal9(.3)],['📦 물자 회수','크레딧 +70',r=>{r.cr+=70}]]},
+ lab:{n:'수상한 연구소',d:'봉인된 실험 구역. 경보 장치가 아직 살아 있어요.',o:[['🧪 실험 장비 탈취','유물 1개 · 전원 HP -15%',r=>{exRelAdd9(exRelPick9(1)[0]);exHeal9(-.15)}],['🚪 지나치기','아무 일도 없어요',r=>{}]]},
+ sos:{n:'조난 신호',d:'구조 요청이 들려요. 함정일 수도 있어요.',o:[['🛟 구조하러 간다','50%: 유물 / 50%: 매복 (정예 전투)',r=>{if(Math.random()<.5)exRelAdd9(exRelPick9(1)[0]);else return 'e'}],['📻 무시','크레딧 +20',r=>{r.cr+=20}]]},
+ shop:{n:'떠돌이 정비 공방',d:'솜씨 좋은 정비사가 개조를 제안해요.',o:[['🔧 튜닝 (크레딧 80)','유물 「공방 튜닝」 (위력 +1, 겹쳐요)',r=>{if(r.cr<80)return 'x';r.cr-=80;exRelAdd9('tune')}],['🧰 정비만','전원 HP +20%',r=>exHeal9(.2)]]},
+ storm:{n:'미노프스키 폭풍',d:'앞길이 전파 폭풍에 휩싸였어요.',o:[['🌪 정면 돌파','전원 HP -10% · 크레딧 +60',r=>{exHeal9(-.1);r.cr+=60}],['↩ 우회','아무 일도 없어요',r=>{}]]},
+ ace:{n:'전설의 파일럿',d:'은퇴한 에이스가 모의전을 제안해요.',o:[['⚔ 모의전 수락','정예 전투 · 이기면 유물 3개 중 선택',r=>'e'],['☕ 이야기만 듣기','유물 「투지 회로」',r=>exRelAdd9('morale')]]},
+ wreck:{n:'격전의 흔적',d:'파괴된 기체 잔해가 가득해요. 부품을 쓸 수 있을지도.',o:[['🔩 부품 회수','쓰러진 기체 1기 HP 40%로 복귀 (없으면 크레딧 +50)',r=>{const d=r.picks.find(k=>!(r.hp[k]>0));if(d)r.hp[d]=.4;else r.cr+=50}],['🙏 묵념','전원 필살 게이지 시작 +1 (유물)',r=>exRelAdd9('morale')]]}};
+function exHeal9(p){const r=exS9().run;r.picks.forEach(k=>{if(r.hp[k]>0)r.hp[k]=Math.max(.05,Math.min(1,r.hp[k]+p))})}
+function exEvt9(i){const r=exS9().run;if(!r||!r.ev||r.ev.k!='v')return;const e=EVT9[r.ev.id],o=e.o[i];const x=o[2](r);if(x=='x')return tip('크레딧이 부족해요');r.log.unshift(`❓ ${e.n} — ${o[0]}`);if(x=='e'){r.ev=null;store();return exBattle9('e')}exNext9()}
+function exShop9(a,i){const r=exS9().run,e=r&&r.ev;if(!e||e.k!='s')return;
+ if(a=='buy'){const it=e.it[i];if(!it||it.sold)return;if(r.cr<it.c)return tip('크레딧이 부족해요');r.cr-=it.c;it.sold=1;exRelAdd9(it.id)}
+ if(a=='rep'){if(r.cr<e.rep)return tip('크레딧이 부족해요');r.cr-=e.rep;exHeal9(.4)}
+ if(a=='rev'){const d=r.picks.find(k=>!(r.hp[k]>0));if(!d)return tip('쓰러진 기체가 없어요');if(r.cr<e.rev)return tip('크레딧이 부족해요');r.cr-=e.rev;r.hp[d]=.5}
+ store();draw()}
+function exRest9(a){const r=exS9().run;if(!r||!r.ev||r.ev.k!='r')return;if(a=='h')exHeal9(.35+.1*exU9('seat'));else exRelAdd9('tune');exNext9()}
+function exOffer9(id){const r=exS9().run;if(!r||!r.offer)return;if(id)exRelAdd9(id);r.offer=null;store();draw()}
+function exBuyUp9(k){const s=exS9(),l=exU9(k),u=EPU9[k];if(l>=u.mx)return;const c=u.c[l];if(s.ep<c)return tip('원정 포인트가 부족해요');s.ep-=c;s.up[k]=l+1;store();draw()}
+function exQuit9(){const s=exS9();if(!s.run)return;if(!confirm9('정말 원정을 포기할까요? 지금까지 층수만큼 원정 포인트를 받아요.'))return;exEnd9(0);draw()}
+function confirm9(t){try{return X9HEAD()?true:confirm(t)}catch(e){return true}}
+var EXPK9=[];
+function exTog9(k){const i=EXPK9.indexOf(k);if(i>=0)EXPK9.splice(i,1);else if(EXPK9.length<3)EXPK9.push(k);draw()}
+const exHP9=(k,v)=>`<div class="x9bar"><i style="width:${Math.round(v*100)}%;${v<=0?'':v<.35?'background:#ef4444':v<.65?'background:#f59e0b':''}"></i></div>`;
+X9SCR.ex9=()=>{const s=exS9(),r=s.run,T=$('top'),O=$('bot');T.innerHTML=x9hud('🧭 원정 모드');
+ if(r&&r.inb){const t=r.inb;r.inb=null;r.picks.forEach(k=>{if(r.hp[k]>0)r.hp[k]=Math.max(0,r.hp[k]-.25)});r.log.unshift('🏳 전투 이탈 — 전원 HP -25%');if(!exAlive9().length){exEnd9(0);store();return X9SCR.ex9()}store()}
+ if(!r){const L=s.last;O.innerHTML=`<div class="box"><b>🧭 원정 모드</b><br><small>보유 기체 3기로 10층짜리 원정을 떠나요. 갈림길을 골라 전투·정예·상점·이벤트·휴식을 지나 마지막 층의 보스를 쓰러뜨리면 완주!<br>• HP는 층을 넘어도 이어져요 · 쓰러진 기체는 상점·이벤트에서 되살릴 수 있어요<br>• 유물을 모아 팀을 키우고, 원정 포인트로 영구 강화를 사요<br>• 지면 그 자리에서 원정 끝 (도달한 층만큼 포인트)</small></div>
+  <div class="box"><b>🏅 원정 포인트 ${s.ep||0}</b> <small>· 최고 ${s.best||0}층 · 완주 ${s.clr||0}회 · 출발 ${s.tot||0}회${L?` · 지난 원정 ${L.w?'🏆 완주':L.f+'층'} (+${L.ep})`:''}</small><div class="x9g" style="margin-top:6px">${Object.keys(EPU9).map(k=>{const u=EPU9[k],l=exU9(k);return `<div class="x9c"><b>${u.n}</b><br><small>Lv ${l}/${u.mx}</small><br>${l<u.mx?`<button ${s.ep>=u.c[l]?'class="pri"':''} onclick="exBuyUp9('${k}')">🏅 ${u.c[l]}</button>`:'<small>MAX</small>'}</div>`}).join('')}</div></div>
+  <div class="box"><b>출발 기체 고르기 ${EXPK9.length}/3</b><div class="x9g" style="margin-top:6px">${(SAVE.own||[]).filter(k=>U[k]&&!U[k].weak).sort((a,b)=>(RO.indexOf(RAR[b])-RO.indexOf(RAR[a]))).map(k=>`<div class="x9c ${EXPK9.includes(k)?'on':''}" onclick="exTog9('${k}')" style="cursor:pointer"><div class="pf">${face(k)}</div><b>${X9E(U[k].n)}</b><br><small style="color:${RCOL[RAR[k]]||'#fff'}">${RAR[k]}</small> <small>HP ${U[k].hp}</small></div>`).join('')||'<small>보유 기체가 없어요. 가챠로 먼저 기체를 모아 보세요.</small>'}</div>
+  <div class="row"><button class="pri" ${EXPK9.length?'':'disabled'} onclick="exNew9(EXPK9.splice(0))">🧭 원정 출발 (${EXPK9.length}기)</button></div></div>`;return}
+ const map=r.map.map((row,f)=>`<div class="x9fl"><small>${f+1}F</small>${row.map((n,j)=>{const N=NT9[n.t],can=exCan9(f,j)&&!r.ev&&!r.offer,cur=f==r.f-1&&j==r.pos;return `<button class="x9n ${n.done?'done':''} ${can?'can':''} ${cur?'cur':''}" style="border-color:${N[2]}" ${can?`onclick="exNode9(${j})"`:'disabled'}>${N[0]}<br><small>${N[1]}</small></button>`}).join('')}</div>`).join('');
+ let ev='';if(r.offer)ev=`<div class="box" style="border-color:#fde047"><b>🎁 유물 선택</b><div class="x9b">${r.offer.map(id=>`<button class="pri" onclick="exOffer9('${id}')">${REL9[id].ic} ${REL9[id].n}<small>${REL9[id].d}</small></button>`).join('')}<button onclick="exOffer9('')">건너뛰기</button></div></div>`;
+ else if(r.ev&&r.ev.k=='s'){const e=r.ev;ev=`<div class="box" style="border-color:#22c55e"><b>🛒 상점</b> <small>💳 ${r.cr}</small><div class="x9b">${e.it.map((it,i)=>`<button ${it.sold?'disabled':''} onclick="exShop9('buy',${i})">${REL9[it.id].ic} ${REL9[it.id].n}<small>${it.sold?'판매 완료':REL9[it.id].d+' · 💳'+it.c}</small></button>`).join('')}<button onclick="exShop9('rep')">🔧 전체 수리<small>전원 HP +40% · 💳${e.rep}</small></button><button onclick="exShop9('rev')">🩹 긴급 복구<small>쓰러진 기체 1기 HP 50% · 💳${e.rev}</small></button></div><div class="row"><button class="pri" onclick="exNext9()">상점 나가기 →</button></div></div>`}
+ else if(r.ev&&r.ev.k=='r')ev=`<div class="box" style="border-color:#f59e0b"><b>🔥 휴식 지점</b><div class="x9b"><button class="pri" onclick="exRest9('h')">🛌 휴식<small>전원 HP +${35+10*exU9('seat')}%</small></button><button onclick="exRest9('t')">🏋 특훈<small>유물 「공방 튜닝」 (위력 +1)</small></button></div></div>`;
+ else if(r.ev&&r.ev.k=='v'){const e=EVT9[r.ev.id];ev=`<div class="box" style="border-color:#a855f7"><b>❓ ${e.n}</b><br><small>${e.d}</small><div class="x9b">${e.o.map((o,i)=>`<button onclick="exEvt9(${i})">${o[0]}<small>${o[1]}</small></button>`).join('')}</div></div>`}
+ const team=r.picks.map(k=>`<div class="x9c"><div class="pf">${face(k)}</div><b>${X9E(U[k].n)}</b><br><small>${r.hp[k]>0?'HP '+Math.round(r.hp[k]*U[k].hp)+'/'+U[k].hp:'💀 대파'}</small>${exHP9(k,r.hp[k]||0)}</div>`).join('');
+ O.innerHTML=`<div class="box"><b>🗺 ${Math.min(r.f+1,EXF9)}층 / ${EXF9}층</b> <span class="x9tag">💳 크레딧 ${r.cr}</span><span class="x9tag">💀 정예 ${r.el||0}</span><div class="x9g" style="margin-top:6px">${team}</div>${!r.ev&&!r.offer&&r.map[r.f]?`<b style="display:block;margin-top:8px">▶ 다음 목적지 (${r.f+1}층)</b><div class="x9b">${r.map[r.f].map((n,j)=>exCan9(r.f,j)?`<button class="pri" onclick="exNode9(${j})">${NT9[n.t][0]} ${NT9[n.t][1]}<small>${{b:'일반 전투',e:'강한 적 · 유물 선택',s:'유물·수리·복구 구매',v:'무작위 사건',r:'회복 또는 특훈',B:'최종 보스'}[n.t]}</small></button>`:'').join('')}</div>`:''}</div>${ev}
+ <div class="box"><div class="x9map">${map}</div><small style="display:block;text-align:center;margin-top:6px">초록 테두리 칸을 눌러 다음 층으로 · 아래에서 위로 올라가요</small></div>
+ <div class="box"><b>유물 ${r.rel.length}</b><br>${r.rel.map(id=>`<span class="x9tag" title="${X9E(REL9[id].d)}">${REL9[id].ic} ${REL9[id].n}</span>`).join('')||'<small>아직 없어요</small>'}<br><small>${r.rel.length?[...new Set(r.rel)].map(id=>REL9[id].n+': '+REL9[id].d).join(' · '):''}</small></div>
+ <div class="box"><small>${r.log.slice(0,6).map(X9E).join('<br>')}</small></div><div class="row"><button onclick="exQuit9()">🏳 원정 포기</button></div>`};
+X9T.push({k:'EXPEDITION',t:'원정 모드',c:'#14b8a6',ic:'🧭',oc:"go('ex9')",s:()=>{const s=exS9();return s.run?`🗺 진행 중 · ${s.run.f+1}층 · 유물 ${s.run.rel.length}`:`🏅 ${s.ep||0} · 최고 ${s.best||0}층`}});
+
+/* ===================== 창작 모드 (커리어) + 분기 스토리 ===================== */
+const FR9={
+ gen:{n:'범용형',ic:'⚙',tpl:'gundam',role:'밸런스',r:{hp:[26,32],def:[4,5],mov:[4,4],eva:[3,4],hit:[2,3]}},
+ spd:{n:'고기동형',ic:'🚀',tpl:'freedom',role:'고기동',r:{hp:[20,26],def:[3,4],mov:[5,6],eva:[4,6],hit:[2,3]}},
+ hvy:{n:'중장갑형',ic:'🛡',tpl:'heavyarms',role:'중장갑',r:{hp:[34,42],def:[5,7],mov:[3,3],eva:[1,2],hit:[2,2]}},
+ mel:{n:'격투형',ic:'🗡',tpl:'barbatos',role:'근접 돌격',r:{hp:[26,32],def:[4,5],mov:[5,5],eva:[3,4],hit:[1,2]}},
+ snp:{n:'포격형',ic:'🎯',tpl:'dynames',role:'저격',r:{hp:[22,28],def:[3,4],mov:[4,4],eva:[2,3],hit:[3,4]}},
+ sup:{n:'지원형',ic:'🛰',tpl:'aerial',role:'지원',r:{hp:[24,30],def:[4,5],mov:[4,5],eva:[3,4],hit:[2,3]}}};
+/* 무장 카탈로그: [이름, 코드, 최소, 최대, 위력, 명중, 빔?, 값, 조건] */
+const WP9={
+ br:['빔 라이플','r',2,4,6,0,1,0],bs:['빔 사벨','bs',1,1,8,1,1,0],vl:['헤드 발칸','vl',1,2,3,1,0,0],
+ mg:['머신건','mg',2,3,5,0,0,60],hs:['히트 소드','hs',1,1,9,0,0,120],bz:['하이퍼 바주카','bz',2,4,8,-1,0,120],gt:['개틀링 건','gt',2,4,6,-1,0,140],
+ th:['빔 위프','th',1,3,7,0,1,160],ms:['미사일 포드','ms',3,5,8,0,0,150],sp:['빔 재블린','sp',1,2,9,0,1,180],
+ bm:['빔 매그넘','bm',2,5,8,1,1,200,{lv:3}],hb:['대형 히트 호크','hb',1,1,11,-1,0,200,{lv:3}],sn:['저격용 빔 라이플','sn',3,6,8,3,1,220,{lv:4}],cn:['빔 캐논','cn',3,5,9,0,1,220,{lv:4}],
+ pk:['파일 벙커','pk',1,1,12,0,0,300,{lv:5}],fn:['빔 비트','fn',3,6,6,2,1,300,{ps:['spi',4]}],mc:['메가 런처','mc',3,6,11,-1,1,380,{lv:6}],ss:['롱 레인지 메가 캐논','ss',4,8,10,3,1,420,{lv:8}],
+ rf:['연방 제식 하이퍼 빔 라이플','r',2,5,9,1,1,0,{fl:'w_rf'}],mh:['체인 마인','gr',2,3,9,0,0,0,{fl:'w_mh'}],rs:['개조 헤비 머신건','rg',2,5,8,0,0,0,{fl:'w_rs'}],ex:['리미터 해제 · 오버 블레이드','hb',1,1,13,1,1,0,{fl:'w_ex'}]};
+const CST9U={hp:['최대 HP',3,10,50],def:['방어',1,3,120],mov:['이동',1,2,200],eva:['회피',1,3,120],hit:['명중',1,3,120]};
+const PS9={sht:['🎯 사격','사격 무장 위력 +1 (2마다)'],mel:['🗡 격투','근접 무장 위력 +1 (2마다)'],ref:['💨 반응','회피 +1 (3마다)'],tec:['🔧 기량','명중 +1 (3마다)'],spi:['✨ 정신','필살기 피해 +1 (1마다) · 6 이상 게이지 +1']};
+const SPC9={as:{n:'강습',t:1,d:'근접 위력 +1 · 이동 +1',px:{mel:1,mov:1}},ar:{n:'포격',t:1,d:'사격 위력 +2',px:{rng:2}},gd:{n:'수호',t:1,d:'받는 피해 -10% · HP +6',px:{dr:.1},hp:6},sk:{n:'고기동',t:1,d:'회피 +1 · 이동 +1',px:{eva:1,mov:1}},nt:{n:'뉴타입 각성',t:1,d:'필살기 피해 +3 · 게이지 +1',px:{ult:3,gsp:1}},
+ bz:{n:'버서커',t:2,p:'as',d:'HP 50% 이하 위력 +3 · 근접 +1',px:{low:3,mel:1},ul:'u_bz'},kn:{n:'검성',t:2,p:'as',d:'근접 +2 · 명중 +1',px:{mel:2,hit:1},ul:'u_kn'},
+ fa:{n:'풀 아머',t:2,p:'ar',d:'사격 +1 · 받는 피해 -1 · HP +8',px:{rng:1,cut:1},hp:8,ul:'u_fa'},sn:{n:'스나이퍼',t:2,p:'ar',d:'사격 +2 · 명중 +1',px:{rng:2,hit:1},ul:'u_sn'},
+ fo:{n:'요새',t:2,p:'gd',d:'받는 피해 -10% · 붙어 있는 아군 위력 +1',px:{dr:.1,aura:1},ul:'u_fo'},pa:{n:'팔라딘',t:2,p:'gd',d:'턴마다 HP +2 · 한 번 버티기',px:{rg:2,gut:1},ul:'u_pa'},
+ ac:{n:'에이스',t:2,p:'sk',d:'모든 위력 +1 · 회피 +1',px:{atk:1,eva:1},ul:'u_ac'},ph:{n:'팬텀',t:2,p:'sk',d:'회피 +2 · 이동 +1',px:{eva:2,mov:1},ul:'u_ph'},
+ ib:{n:'이노베이터',t:2,p:'nt',d:'필살기 +3 · 명중 +1',px:{ult:3,hit:1},ul:'u_ib'},cy:{n:'사이코 드라이버',t:2,p:'nt',d:'모든 위력 +1 · 게이지 +1',px:{atk:1,gsp:1},ul:'u_cy'}};
+const CPAS9={
+ p_mel:{n:'돌격 본능',d:'근접 위력 +2',px:{mel:2},c:t=>t.mel>=15,h:'근접 공격 15회'},p_sht:{n:'정밀 사격',d:'사격 위력 +1 · 명중 +1',px:{rng:1,hit:1},c:t=>t.sht>=15,h:'사격 15회'},
+ p_def:{n:'불굴의 장갑',d:'받는 피해 -10%',px:{dr:.1},c:t=>t.def>=8,h:'방어 반응 8회'},p_eva:{n:'잔상 기동',d:'회피 +1',px:{eva:1},c:t=>t.eva>=8,h:'회피 반응 8회'},
+ p_ctr:{n:'카운터 본능',d:'모든 위력 +1',px:{atk:1},c:t=>t.ctr>=6,h:'반격 6회'},p_team:{n:'호흡',d:'붙어 있는 아군 위력 +1',px:{aura:1},c:t=>t.team>=4,h:'합체 공격 4회'},
+ p_kill:{n:'격추왕',d:'모든 위력 +1 · 게이지 +1',px:{atk:1,gsp:1},c:t=>t.kill>=20,h:'격파 20기'},p_hon:{n:'기사도',d:'전투당 한 번 HP 1로 버티기',px:{gut:1},c:t=>t.hon>=3,h:'명예로운 선택 3번'},
+ p_rut:{n:'냉혹한 판단',d:'HP 50% 이하일 때 위력 +3',px:{low:3},c:t=>t.rut>=3,h:'냉혹한 선택 3번'},p_risk:{n:'무모한 용기',d:'HP 50% 이하 위력 +2 · 이동 +1',px:{low:2,mov:1},c:t=>t.risk>=3,h:'무모한 선택 3번'},
+ p_sup:{n:'전장의 정비병',d:'턴마다 HP +2',px:{rg:2},c:t=>t.sup>=6,h:'카드 6번 사용'},p_win:{n:'역전의 용사',d:'명중 +1 · 받는 피해 -1',px:{hit:1,cut:1},c:t=>t.win>=10,h:'승리 10번'}};
+const CUL9={u_base:['{n} 풀 파워','s',1,5,16,0,0,'처음부터'],u_mel:['{n} 블레이드 러시','s',1,1,22,0,0,'근접 공격 25회'],u_sht:['{n} 풀 버스트','a',1,4,15,1,0,'사격 25회'],u_def:['철벽 반격 · {pn}','s',1,3,16,0,6,'방어 반응 12회'],u_team:['연대의 일격','s',1,5,20,1,4,'합체 공격 8회'],
+ u_bz:['광전사 해방','s',1,1,26,0,0,'버서커'],u_kn:['일섬','s',1,2,24,0,0,'검성'],u_fa:['전탄 발사','a',1,5,16,0,0,'풀 아머'],u_sn:['원 샷 원 킬','s',3,9,24,1,0,'스나이퍼'],u_fo:['아이언 월','a',1,3,12,0,8,'요새'],u_pa:['성광 돌파','s',1,2,20,1,6,'팔라딘'],
+ u_ac:['에이스 스트라이크','s',1,5,22,1,0,'에이스'],u_ph:['팬텀 레이드','a',1,3,16,0,0,'팬텀'],u_ib:['트랜스 버스트','a',1,5,16,1,5,'이노베이터'],u_cy:['사이코 블래스트','a',1,6,17,1,0,'사이코 드라이버'],
+ u_ov:['오버리미트 · {n}','s',1,2,25,0,0,'6장 · 리미터 해제'],u_fed:['연방의 빛','a',1,6,18,1,4,'연방 루트 엔딩'],u_merc:['청부 완수','s',1,6,26,1,0,'용병 루트 엔딩'],u_res:['해방의 불꽃','a',1,5,17,0,6,'레지스탕스 루트 엔딩']};
+const NPC9={rei:{n:'레이나 오웬',r:'정비사',k:null,d:'정비 담당. 인연이 깊을수록 출격 전 HP 보너스 · 개조 할인'},kai:{n:'카이 레너드',r:'라이벌 에이스',k:'건담 엑시아'},mira:{n:'미라 하트',r:'연방 동기',k:'건담 Ez-8'},zed:{n:'제드 크로우',r:'용병 브로커',k:'자쿠 II 개'},sera:{n:'세라 노바',r:'레지스탕스 리더',k:'건담 에어리얼'}};
+const BDL9=[0,3,7,12];const bdLv9=p=>BDL9.filter(x=>p>=x).length-1;
+const CCOL9=['#f1f5f9','#1e293b','#2563eb','#dc2626','#16a34a','#f59e0b','#7c3aed','#ec4899','#06b6d4','#64748b'];
+const RT9={fed:'🛡 연방 정규군',merc:'💰 용병',res:'🔥 레지스탕스'};
+function crS9(){GS();return SAVE.cr9||null}
+const crT9=s=>{const c=crS9();return String(s).replace(/\{n\}/g,c?c.n:'시험기').replace(/\{pn\}/g,c?c.pn:'파일럿')};
+const crNeed9=l=>100+l*60;
+const crNpcK9=id=>{const n=NPC9[id];return n&&n.k?idByName(n.k):null};
+function crRoll9(){const ks=Object.keys(FR9);return[0,1,2].map(()=>{const f=X9R(ks),R=FR9[f].r,st={};for(const k in R)st[k]=R[k][0]+rnd(R[k][1]-R[k][0]+1);const sc=Math.round(((st.hp-R.hp[0])/(R.hp[1]-R.hp[0]+1)+(st.def-R.def[0])/(R.def[1]-R.def[0]+1)+(st.eva-R.eva[0])/(R.eva[1]-R.eva[0]+1)+(st.hit-R.hit[0])/(R.hit[1]-R.hit[0]+1))*1.25)+1;return{f,st,sc:Math.max(1,Math.min(5,sc))}})}
+/* 기체 조립 */
+function crBuild9(){const c=crS9();if(!c)return;const F=FR9[c.fr]||FR9.gen,tpl=U[F.tpl]?F.tpl:'gundam',st=c.st,up=c.up||{};let hpx=0;(c.path||[]).forEach(p=>{if(SPC9[p]&&SPC9[p].hp)hpx+=SPC9[p].hp});
+ const w=(c.w||[]).filter(id=>WP9[id]).map(id=>{const a=WP9[id],l=(c.wl||{})[id]|0;return [a[0]+(l?' +'+l:''),a[2],a[3],a[4]+l,a[5],(WC[a[1]]||WC.hs)[4],c.col?c.col[2]:'#e5e7eb',a[1],a[6]?'B':'P',1]});
+ const u=CUL9[c.ul]||CUL9.u_base,ult=blUL(crT9(u[0]),u[1],u[2],u[3],u[4]+Math.floor((c.lv||1)/2),c.col?c.col[2]:'#f59e0b',{B:!!u[5],heal:u[6]||null});
+ const d=x9mk('cr9',tpl,{n:c.n,c:c.col?c.col[1]:'#2563eb',hp:st.hp+(up.hp|0)*3+hpx,def:st.def+(up.def|0),mov:st.mov+(up.mov|0),eva:st.eva+(up.eva|0),hit:st.hit+(up.hit|0),role:F.n+' · '+(c.pn||'')+' 전용기',w:w.length?w:[['빔 라이플',2,4,6,0,'beam','#e5e7eb','r','B',1]],ult,r:'SR',mk:c.col?{b:c.col[0],a:c.col[1],x:c.col[2],sn:String(c.n).slice(0,6)}:{sn:String(c.n).slice(0,6)}});
+ try{d.cr9=1}catch(e){}}
+try{Object.defineProperty(IMG,'cr9',{get:()=>{try{return SAVE.cr9&&SAVE.cr9.img||undefined}catch(e){return undefined}},set:v=>{try{if(SAVE.cr9){SAVE.cr9.img=v||null;store()}}catch(e){}},enumerable:false,configurable:true})}catch(e){}
+try{if(SAVE&&SAVE.cr9)crBuild9()}catch(e){}
+/* 능력치: 파일럿 · 특화 · 패시브 */
+function crPX9(){const c=crS9();if(!c)return null;const p=c.ps||{},o={n:'✦ '+(c.pn||'파일럿')};const ad=(k,v)=>{if(v)o[k]=(o[k]||0)+v};
+ ad('rng',Math.floor((p.sht|0)/2));ad('mel',Math.floor((p.mel|0)/2));ad('eva',Math.floor((p.ref|0)/3));ad('hit',Math.floor((p.tec|0)/3));ad('ult',p.spi|0);if((p.spi|0)>=6)ad('gsp',1);
+ (c.path||[]).forEach(s=>{const x=SPC9[s];if(x&&x.px)for(const k in x.px)ad(k,x.px[k])});(c.pa||[]).forEach(id=>{const x=CPAS9[id];if(x&&x.px&&(c.pas||[]).includes(id))for(const k in x.px)ad(k,x.px[k])});if(o.dr)o.dr=Math.min(.35,o.dr);return o}
+PXA9.push(u=>u&&u.k=='cr9'?crPX9():null);
+PXA9.push(u=>{if(!S||S.xb9!='cr9'||u.side!=0)return null;const c=crS9();if(!c)return null;const me=S.u.find(x=>x.k=='cr9'&&x.hp>0);if(!me)return null;
+ if(u.npc9&&bdLv9((c.bd||{})[u.npc9]|0)>=2&&dist(u,me)<=3)return{atk:1,hit:1,n:'🤝 인연 · '+NPC9[u.npc9].n};if(u===me){const n=S.u.find(x=>x.npc9&&x.hp>0&&bdLv9((c.bd||{})[x.npc9]|0)>=2&&dist(x,me)<=3);if(n)return{atk:1,hit:1,n:'🤝 인연 · '+NPC9[n.npc9].n}}return null});
+/* 인연 합체 */
+const cbfCR9=cbFind9;cbFind9=function(u,p){try{if(S&&S.xb9=='cr9'){const a=u.k=='cr9'?u:p.k=='cr9'?p:null,b=a===u?p:u;const c=crS9();if(a&&b&&b.npc9&&bdLv9((c.bd||{})[b.npc9]|0)>=3)return{n:`${c.pn} × ${NPC9[b.npc9].n.split(' ')[0]} · 인연 합체`,c:c.col?c.col[2]:'#f59e0b',p:26,o:{aoe:1}}}}catch(e){}return cbfCR9.apply(this,arguments)};
+/* 전투 중 성향 기록 */
+function crTr9(k,n){if(!S||S.xb9!='cr9')return;S.c9=S.c9||{};S.c9[k]=(S.c9[k]||0)+(n||1)}
+const atCR9=attack;attack=async function(u,w,t){try{if(u&&u.k=='cr9'&&w)crTr9(MELC.includes(w[7])?'mel':'sht')}catch(e){}return atCR9.apply(this,arguments)};
+const csCR9=cast;cast=function(u,k){const r=csCR9.apply(this,arguments);try{if(r!==false&&u&&u.k=='cr9')crTr9('sup')}catch(e){}return r};
+CR9EV=(e,u,x)=>{try{if(e=='react'&&u&&u.k=='cr9')crTr9(x=='g'?'def':x=='e'?'eva':'ctr');if(e=='combo'&&(u.k=='cr9'||(x&&x.k=='cr9')))crTr9('team')}catch(er){}};
+/* 성장 처리 */
+function crGain9(cc,xp){const c=crS9();c.cc=(c.cc|0)+cc;c.xp=(c.xp|0)+xp;const L=[];while(c.xp>=crNeed9(c.lv)){c.xp-=crNeed9(c.lv);c.lv++;c.sp=(c.sp|0)+2;L.push('⬆ 파일럿 Lv '+c.lv+' (스킬 포인트 +2)')}return L}
+function crUnlock9(){const c=crS9(),t=c.tr||{},L=[];c.pa=c.pa||[];c.uls=c.uls||['u_base'];c.pas=c.pas||[];
+ for(const id in CPAS9)if(!c.pa.includes(id)&&CPAS9[id].c(t)){c.pa.push(id);L.push('🧬 성향 패시브 각성: 「'+CPAS9[id].n+'」 — '+CPAS9[id].d);if(c.pas.length<crPasMax9())c.pas.push(id)}
+ const U2=[['u_mel',t.mel>=25],['u_sht',t.sht>=25],['u_def',t.def>=12],['u_team',t.team>=8]];U2.forEach(([id,ok])=>{if(ok&&!c.uls.includes(id)){c.uls.push(id);L.push('💥 필살기 습득: 「'+crT9(CUL9[id][0])+'」')}});
+ (c.path||[]).forEach(p=>{const u=SPC9[p]&&SPC9[p].ul;if(u&&!c.uls.includes(u)){c.uls.push(u);L.push('💥 필살기 습득: 「'+crT9(CUL9[u][0])+'」')}});return L}
+const crPasMax9=()=>{const c=crS9();return 2+((c&&c.lv>=6)?1:0)+((c&&c.lv>=10)?1:0)};
+const crSlots9=()=>{const c=crS9();return 3+((c&&c.lv>=7)?1:0)};
+function crCommit9(win,extra){const c=crS9(),t=c.tr=c.tr||{},s=(S&&S.c9)||{};for(const k in s)t[k]=(t[k]||0)+s[k];const me=S&&S.u.find(u=>u.k=='cr9');if(me)t.kill=(t.kill||0)+(me.kc||0);if(win)t.win=(t.win||0)+1;
+ c.rec=c.rec||{w:0,l:0};if(win)c.rec.w++;else c.rec.l++;S&&S.u.filter(u=>u.npc9).forEach(u=>{c.bd=c.bd||{};c.bd[u.npc9]=(c.bd[u.npc9]|0)+(win?2:1)});
+ const L=[];if(extra)L.push(...extra);return L}
+/* ===== 스토리 ===== */
+const R9=(a,b,c)=>({fed:a,merc:b,res:c});
+const CH9=[
+ {t:'1장 · 클론 프레임',lv:1,pre:[['레이나','시험기 {n}, 기동 확인. 파일럿 {pn}, 들려? 오늘은 기본 모의전이야.'],['레이나','클론 프레임은 원본보다 약하지만, 키우는 대로 자라. 네가 어떻게 싸우느냐에 따라서.']],foe:['N','N','N'],flv:0,
+  post:[['레이나','첫 출격치고 나쁘지 않네. 그런데… 전투 데이터에 이상한 신호가 섞여 있어.']],pc:[['📋 매뉴얼대로 전부 보고한다','명예 +1',{hon:1}],['🔒 이상 신호는 숨긴다','냉혹 +1 · 크레딧 +80',{rut:1,cc:80}]]},
+ {t:'2장 · 습격',lv:1,pre:[['???','연구소의 클론 프레임을 회수한다. 저항하면 파괴해.'],['레이나','{pn}! 정체불명 부대야! 시험기로 막아 줘!']],foe:['R','R','N'],flv:1,
+  post:[['마셜 대령','훌륭한 솜씨군. 연방군에 오게. 그 기체, 제대로 쓰게 해 주지.'],['제드','돈이 되는 실력이야. 나랑 일하면 더 크게 벌 수 있어.'],['세라','저 부대는 연방 상층부가 보낸 거야. 진실을 알고 싶다면, 우리와 함께 가자.']],
+  pc:[['🛡 연방 정규군 입대','미라와 인연 +2',{rt:'fed',bd:{mira:2}}],['💰 용병 계약','제드와 인연 +2 · 크레딧 +150',{rt:'merc',bd:{zed:2},cc:150}],['🔥 레지스탕스 합류','세라와 인연 +2',{rt:'res',bd:{sera:2}}]]},
+ {t:R9('3장 · 첫 임무','3장 · 청부','3장 · 봉기'),lv:2,
+  pre:R9([['미라','수송선 호위가 첫 임무야. 대령님은 명령 엄수를 강조하셨어.'],['미라','그런데 적 선봉이 보여. 지금 치면 피해를 줄일 수도 있어.']],[['제드','보급 기지 습격 의뢰다. 근처에 민간 구역이 있는데… 뭐, 네 선택이지.']],[['세라','점령 도시를 해방한다. 시민들이 아직 안에 있어.']]),
+  ch:R9([['🚚 명령대로 호위','명예 +1',{hon:1}],['⚡ 독단으로 선봉 돌격','무모 +1 · 적 1기 감소',{risk:1,less:1}]],[['💣 피해를 감수하고 강행','냉혹 +1 · 크레딧 +100',{rut:1,cc:100}],['↩ 민간 구역을 우회','명예 +1 · 적 +1기',{hon:1,more:1}]],[['🏃 시민 대피 우선','명예 +1 · 세라 인연 +1',{hon:1,bd:{sera:1}}],['🎯 적 사령부로 직행','무모 +1 · 적 1기 감소',{risk:1,less:1}]]),
+  foe:['R','R','SR'],flv:2,post:R9([['미라','임무 완수! 같이 싸우니까 든든하네.']],[['제드','깔끔한 일 처리야. 다음 의뢰도 기대하지.']],[['세라','도시가 숨을 쉬기 시작했어. 고마워, {pn}.']])},
+ {t:'4장 · 라이벌',lv:3,pre:[['카이','네가 그 클론 프레임 파일럿인가. 복제품이 진짜를 이길 수 있을까?'],['카이','증명해 봐, {pn}.']],foe:['SR','R'],rival:1,flv:3,
+  post:[['카이','…졌군. 복제품이 아니라, 네가 강한 거였어.']],pc:[['🤝 손을 내민다','카이와 인연 +3 · 명예 +1',{bd:{kai:3},hon:1}],['🔥 끝까지 추격한다','냉혹 +1 · 크레딧 +120',{rut:1,cc:120}]]},
+ {t:R9('5장 · 배신의 명령','5장 · 배신의 의뢰','5장 · 배신자'),lv:4,
+  pre:R9([['마셜 대령','민간 거점에 숨은 반란군을 포격한다. {pn}, 지원 사격을 맡게.'],['미라','…거기엔 민간인이 있어. {pn}, 어떻게 할 거야?']],[['제드','젠장, 의뢰인이 함정을 팠어! 우리를 통째로 지우려고 해!']],[['세라','조직 안에 첩자가 있었어. 지금 잡았는데… 처분은 네게 맡길게.']]),
+  ch:R9([['✋ 명령 거부','명예 +2 · 미라 인연 +2',{hon:2,bd:{mira:2},fl:'defy'}],['🎯 명령 수행','냉혹 +2 · 크레딧 +150',{rut:2,cc:150}]],[['⚔ 의뢰인을 응징한다','냉혹 +1 · 크레딧 +120',{rut:1,cc:120}],['🛟 동료 구출이 먼저','명예 +1 · 제드 인연 +2',{hon:1,bd:{zed:2}}]],[['⚖ 처형','냉혹 +2',{rut:2}],['🚪 추방','명예 +1 · 세라 인연 +1',{hon:1,bd:{sera:1}}]]),
+  foe:['SR','SR','R'],flv:4,post:R9([['미라','이걸로 우린 연방에서도 쫓기게 될지 몰라. 그래도 후회 안 해.']],[['제드','살았다… 빚졌어, {pn}.']],[['세라','흔들리면 안 돼. 이제 결전이야.']])},
+ {t:'6장 · 각성',lv:5,pre:[['레이나','적 대부대! 이대로면 버티기 힘들어!'],['레이나','{n}의 리미터를 풀 수 있어. 대신 기체도 너도 위험해져.']],
+  ch:[['⚠ 리미터 해제','무모 +2 · 필살기 「오버리미트」 · 무장 「오버 블레이드」',{risk:2,ul:'u_ov',fl:'w_ex'}],['🤝 동료를 믿는다','동료 인연 +2 · 합체 기록 +3',{team:3,bdAll:2}]],foe:['SR','SR','SR','R'],flv:5,
+  post:[['레이나','해냈어… {pn}, 너랑 {n}은 이제 그냥 시험기가 아니야.']]},
+ {t:R9('7장 · 최종 작전: 궤도 요새','7장 · 최종 작전: 흑막의 함대','7장 · 최종 작전: 해방 전선'),lv:6,
+  pre:R9([['마셜 대령','궤도 요새를 장악한 강경파를 제압한다. 모든 것이 여기서 끝난다.']],[['제드','이번 의뢰는 돈이 아니야. 우리를 노린 흑막을 끝장낸다.']],[['세라','마지막 거점이야. 이기면 이 땅은 자유로워져.']]),
+  foe:['SSR','SR','SR'],boss:1,flv:6,post:[['레이나','끝났어. 정말로… 끝났어.']]},
+ {t:'에필로그',lv:6,ending:1}];
+function crCh9(){const c=crS9();const ch=CH9[c.ch|0];if(!ch)return null;const r=c.rt||'fed',g=x=>x&&!Array.isArray(x)&&typeof x=='object'&&(x.fed||x.merc||x.res)?x[r]:x;return{t:g(ch.t),lv:ch.lv,pre:g(ch.pre),ch:g(ch.ch),foe:ch.foe,flv:ch.flv,post:g(ch.post),pc:g(ch.pc),rival:ch.rival,boss:ch.boss,ending:ch.ending}}
+function crEff9(e){const c=crS9(),t=c.tr=c.tr||{},L=[];['hon','rut','risk','team'].forEach(k=>{if(e[k])t[k]=(t[k]||0)+e[k]});if(e.cc){c.cc=(c.cc|0)+e.cc}if(e.rt){c.rt=e.rt;L.push('🧭 루트 확정: '+RT9[e.rt])}
+ c.bd=c.bd||{};if(e.bd)for(const k in e.bd)c.bd[k]=(c.bd[k]|0)+e.bd[k];if(e.bdAll)Object.keys(NPC9).forEach(k=>{if((c.bd[k]|0)>0||k=='rei')c.bd[k]=(c.bd[k]|0)+e.bdAll});
+ c.fl=c.fl||{};if(e.fl){c.fl[e.fl]=1;const w=Object.keys(WP9).find(id=>WP9[id][8]&&WP9[id][8].fl==e.fl);if(w){c.wl=c.wl||{};if(c.wl[w]==null){c.wl[w]=0;L.push('🗡 새 무장: '+WP9[w][0])}}}
+ if(e.ul){c.uls=c.uls||['u_base'];if(!c.uls.includes(e.ul)){c.uls.push(e.ul);L.push('💥 필살기 습득: 「'+crT9(CUL9[e.ul][0])+'」')}}c.sc=c.sc||{};c.sc.less=e.less?1:0;c.sc.more=e.more?1:0;return L}
+function crFoes9(rs,lvx){return rs.map(r=>{const p=x9pool([r]);return p.length?X9R(p):X9R(x9pool(['R']))})}
+function crEsc9(){const c=crS9();const L=(c.esc||[]).filter(k=>k&&(U[k]||NPC9[k])).slice(0,2);return L}
+function crBattle9(kind,o){const c=crS9();crBuild9();const es=crEsc9(),npcs=[],pk=['cr9'];es.forEach(e=>{if(NPC9[e]){const k=crNpcK9(e);if(k&&!pk.includes(k)&&bdLv9((c.bd||{})[e]|0)>=1){pk.push(k);npcs.push([k,e])}}else if(U[e]&&!pk.includes(e))pk.push(e)});
+ const rei=bdLv9((c.bd||{}).rei|0);
+ xbStart(Object.assign({kind:'cr9',picks:pk.slice(0,3),back:'cr9',backT:'🛠 창작 모드로',ship:0,setup:S=>{S.cr9k=kind;S.c9={};npcs.forEach(([k,id])=>{const u=S.u.find(x=>x.side==0&&x.k==k&&!x.npc9);if(u)u.npc9=id});if(rei){const me=S.u.find(x=>x.k=='cr9');if(me)me.sp=Math.min(3,(me.sp||0)+rei)}if(o.setup2)o.setup2(S)}},o))}
+function crStory9(){const c=crS9(),ch=crCh9();if(!ch)return;if((c.lv|0)<ch.lv)return tip('파일럿 Lv '+ch.lv+' 이상이어야 해요 — 정규 매치·의뢰로 경험을 쌓아요');
+ if(ch.ending){return crEnding9()}
+ c.sc=c.sc||{};if(ch.ch&&!c.sc.pre){if(ch.pre)say(ch.pre.map(([a,b])=>[a,crT9(b)]));c.sc.ask=1;store();return draw()}
+ if(ch.pre&&!ch.ch)say(ch.pre.map(([a,b])=>[a,crT9(b)]));crGoStory9()}
+function crPre9(i){const c=crS9(),ch=crCh9();if(!ch||!ch.ch)return;const o=ch.ch[i];const L=crEff9(o[2]);c.sc.pre=1;c.sc.ask=0;c.log9=(c.log9||[]);c.log9.unshift(ch.t+' — '+o[0]);L.forEach(x=>c.log9.unshift(x));store();crGoStory9()}
+function crGoStory9(){const c=crS9(),ch=crCh9();let rs=ch.foe.slice();if(c.sc&&c.sc.less)rs.pop();if(c.sc&&c.sc.more)rs.push(rs[rs.length-1]);let foes=crFoes9(rs);if(ch.rival){const k=crNpcK9('kai');if(k)foes.unshift(k)}if(ch.boss){const b=x9pool(['UR']);foes.unshift(X9R(b))}
+ crBattle9('story',{title:'📖 '+ch.t,foes:foes.slice(0,5),lv:ch.flv,env:rnd(3),done:w=>{const L=crCommit9(w);if(!w){store();return '<b style="color:#fca5a5">패배… 다시 도전할 수 있어요</b>'}
+  L.push(...crGain9(150+(c.ch|0)*30,120+(c.ch|0)*20));c.sc=c.sc||{};c.sc.post=1;c.sc.pre=0;L.push(...crUnlock9());store();return `<b style="color:#86efac">📖 ${X9E(ch.t)} 클리어</b><br><small>🪙 창작 크레딧 +${150+(c.ch|0)*30} · ✨ 경험 +${120+(c.ch|0)*20}<br>${L.map(X9E).join('<br>')}</small>`}})}
+function crPost9(i){const c=crS9(),ch=crCh9();if(!c.sc||!c.sc.post)return;let L=[];if(ch.pc&&i!=null){const o=ch.pc[i];L=crEff9(o[2]);c.log9=c.log9||[];c.log9.unshift(ch.t+' — '+o[0])}L.push(...crUnlock9());(L||[]).forEach(x=>c.log9.unshift(x));c.ch=(c.ch|0)+1;c.sc={};store();if(L.length)tip(L[0]);draw()}
+function crEnding9(){const c=crS9();if(c.end)return;const t=c.tr||{},good=(t.hon|0)>=(t.rut|0),r=c.rt||'fed';const T={fed:good?['연방의 수호자','명령보다 사람을 지킨 파일럿. 연방은 그 이름을 영웅으로 기억했다.']:['철의 집행자','어떤 명령도 완수하는 파일럿. 두려움과 함께 그 이름이 퍼져 나갔다.'],
+ merc:good?['의리의 용병','돈보다 동료를 택한 용병. 전장 어디서든 그를 믿는 자들이 모였다.']:['피의 청부인','값만 맞으면 무엇이든 끝내는 자. 그 이름은 전장의 전설이 되었다.'],res:good?['해방의 영웅','사람을 먼저 구한 혁명가. 해방된 도시마다 그 기체의 문장이 걸렸다.']:['복수의 혁명가','적을 용서하지 않은 혁명가. 새 시대는 그의 냉혹함 위에 세워졌다.']}[r];
+ c.end=1;c.ch=CH9.length;c.ttl=c.ttl||[];c.ttl.push(T[0]);const u='u_'+r;c.uls=c.uls||['u_base'];if(!c.uls.includes(u))c.uls.push(u);crGain9(500,300);c.cc=(c.cc|0);SAVE.pts+=500;c.log9=c.log9||[];c.log9.unshift('🏁 엔딩: '+T[0]);store();
+ say([['레이나',crT9('{pn}, 이제 너만의 이야기는 시작일 뿐이야.')],['나레이션',T[1]],['나레이션','칭호 「'+T[0]+'」 · 필살기 「'+CUL9[u][0]+'」 · 💠 +500']]);draw()}
+/* ===== 정규 매치 · 의뢰 ===== */
+const TIER9=[['브론즈',0,['N','R'],0],['실버',1100,['R'],1],['골드',1250,['R','SR'],2],['플래티넘',1400,['SR'],3],['다이아',1600,['SR','SSR'],5],['레전드',1800,['SSR','UR'],7]];
+const crTier9=r=>{let i=0;TIER9.forEach((t,j)=>{if(r>=t[1])i=j});return i};
+function crMatch9(){const c=crS9(),ti=crTier9(c.rate||1000),T=TIER9[ti];const foes=[0,1,2].map(()=>X9R(x9pool([X9R(T[2])])));
+ crBattle9('match',{title:'⚔ 정규 매치 · '+T[0],foes,lv:T[3],env:rnd(3),done:w=>{const L=crCommit9(w);const dr=w?25+Math.max(0,5-(S.turn|0)):-15;c.rate=Math.max(800,(c.rate||1000)+dr);c.mt=(c.mt|0)+1;const cc=w?60+ti*20:20,xp=w?50+ti*15:20;L.push(...crGain9(cc,xp));
+  if(c.mt%10==0){const b=200+ti*50;c.cc+=b;c.ttl=c.ttl||[];const tt='시즌 '+(c.mt/10)+' '+TIER9[crTier9(c.rate)][0];c.ttl.push(tt);L.push('🏆 시즌 종료! 「'+tt+'」 · 🪙 +'+b)}L.push(...crUnlock9());crCont9();store();
+  return `<b>${w?'🏅 승리':'패배'}</b> · 레이팅 ${dr>0?'+':''}${dr} → ${c.rate} (${TIER9[crTier9(c.rate)][0]})<br><small>🪙 +${cc} · ✨ +${xp}<br>${L.map(X9E).join('<br>')}</small>`}})}
+const CTR9=[['blitz','속전속결','5라운드 안에 승리',(S,me)=>(S.turn|0)+1<=5],['safe','무손실','아군 전원 생존',(S,me)=>!S.u.some(u=>u.side==0&&!u.ms9&&u.hp<=0)],['ace','에이스','{n}이(가) 2기 이상 격파',(S,me)=>(me&&me.kc||0)>=2],['blade','근접전','근접 공격 3회 이상',(S,me)=>((S.c9||{}).mel|0)>=3],['snipe','사격전','사격 3회 이상',(S,me)=>((S.c9||{}).sht|0)>=3],['team','연대','합체 공격 1회 이상',(S,me)=>((S.c9||{}).team|0)>=1],['solo','단독 출격','{n} 혼자 출격해 승리',(S,me)=>S.u.filter(u=>u.side==0&&!u.ms9).length==1]];
+function crCont9(){const c=crS9();c.ct=(c.ct||[]).filter(x=>!x.done);while(c.ct.length<3){const b=X9R(CTR9),ti=crTier9(c.rate||1000);c.ct.push({id:b[0],rw:120+ti*30+rnd(4)*10,xp:80+ti*20,rs:TIER9[ti][2]})}}
+function crContGo9(i){const c=crS9(),x=(c.ct||[])[i];if(!x)return;const b=CTR9.find(y=>y[0]==x.id),ti=crTier9(c.rate||1000);if(x.id=='solo')c.esc9b=c.esc,c.esc=[];
+ const foes=[0,1,2].map(()=>X9R(x9pool([X9R(x.rs)])));crBattle9('cont',{title:'📜 의뢰 · '+b[1],foes,lv:TIER9[ti][3],env:rnd(3),done:w=>{if(x.id=='solo'&&c.esc9b){c.esc=c.esc9b;delete c.esc9b}const me=S.u.find(u=>u.k=='cr9');const ok=w&&b[3](S,me);const L=crCommit9(w);let cc=w?40:10,xp=w?40:10;if(ok){cc+=x.rw;xp+=x.xp;x.done=1}L.push(...crGain9(cc,xp));L.push(...crUnlock9());crCont9();store();
+  return `<b>${ok?'📜 의뢰 달성!':w?'승리했지만 조건 미달':'패배'}</b> · 조건: ${X9E(crT9(b[2]))}<br><small>🪙 +${cc} · ✨ +${xp}<br>${L.map(X9E).join('<br>')}</small>`}})}
+/* ===== 개조 · 무장 · 파일럿 ===== */
+const crDisc9=()=>1-.05*bdLv9((crS9().bd||{}).rei|0);
+function crUp9(k){const c=crS9(),u=CST9U[k],l=(c.up=c.up||{})[k]|0;if(l>=u[2])return;const cost=Math.round(u[3]*(l+1)*crDisc9());if((c.cc|0)<cost)return tip('창작 크레딧이 부족해요');c.cc-=cost;c.up[k]=l+1;crBuild9();store();draw()}
+function crWBuy9(id){const c=crS9(),a=WP9[id];c.wl=c.wl||{};if(c.wl[id]!=null)return;const q=a[8]||{};if(q.lv&&(c.lv|0)<q.lv)return tip('파일럿 Lv '+q.lv+' 필요');if(q.ps&&((c.ps||{})[q.ps[0]]|0)<q.ps[1])return tip(PS9[q.ps[0]][0]+' '+q.ps[1]+' 필요');if(q.fl)return tip('스토리에서 얻어요');const cost=Math.round(a[7]*crDisc9());if((c.cc|0)<cost)return tip('창작 크레딧이 부족해요');c.cc-=cost;c.wl[id]=0;store();draw()}
+function crWUp9(id){const c=crS9(),l=(c.wl||{})[id];if(l==null||l>=5)return;const cost=Math.round(60*(l+1)*crDisc9());if((c.cc|0)<cost)return tip('창작 크레딧이 부족해요');c.cc-=cost;c.wl[id]=l+1;crBuild9();store();draw()}
+function crWEq9(id){const c=crS9();c.w=c.w||[];const i=c.w.indexOf(id);if(i>=0){if(c.w.length<=1)return tip('무장은 최소 1개');c.w.splice(i,1)}else{if(c.w.length>=crSlots9())return tip('슬롯이 가득 찼어요 ('+crSlots9()+'칸) — 먼저 하나를 빼세요');c.w.push(id)}crBuild9();store();draw()}
+function crPs9(k){const c=crS9();c.ps=c.ps||{};if((c.sp|0)<1)return tip('스킬 포인트가 없어요');if((c.ps[k]|0)>=10)return;c.sp--;c.ps[k]=(c.ps[k]|0)+1;store();draw()}
+function crPath9(id){const c=crS9(),s=SPC9[id];c.path=c.path||[];if(s.t==1){if(c.path.some(p=>SPC9[p].t==1))return;if((c.lv|0)<3)return tip('파일럿 Lv 3 필요')}else{if(!c.path.includes(s.p))return;if(c.path.some(p=>SPC9[p].t==2))return;if((c.lv|0)<7)return tip('파일럿 Lv 7 필요')}
+ if(!confirm9(`「${s.n}」 루트를 선택할까요? 되돌릴 수 없어요.`))return;c.path.push(id);const L=crUnlock9();crBuild9();store();if(L.length)tip(L[0]);draw()}
+function crPas9(id){const c=crS9();c.pas=c.pas||[];const i=c.pas.indexOf(id);if(i>=0)c.pas.splice(i,1);else{if(c.pas.length>=crPasMax9())return tip('장착 칸이 가득 찼어요 ('+crPasMax9()+'칸)');c.pas.push(id)}store();draw()}
+function crUl9(id){const c=crS9();if(!(c.uls||[]).includes(id))return;c.ul=id;crBuild9();store();draw()}
+function crEscT9(k){const c=crS9();c.esc=c.esc||[];const i=c.esc.indexOf(k);if(i>=0)c.esc.splice(i,1);else{if(c.esc.length>=2)return tip('동행은 2기까지');c.esc.push(k)}store();draw()}
+function crImg9(f){if(!f)return;const r=new FileReader();r.onload=()=>{const im=new Image();im.onload=()=>{const s=Math.min(1,256/Math.max(im.width,im.height)),cv=document.createElement('canvas');cv.width=im.width*s;cv.height=im.height*s;cv.getContext('2d').drawImage(im,0,0,cv.width,cv.height);const c=crS9();c.img=cv.toDataURL('image/webp',.85);if(c.img.length>90000)c.img=cv.toDataURL('image/jpeg',.75);store();draw()};im.src=r.result};r.readAsDataURL(f)}
+function crCol9(i,v){const c=crS9();c.col=c.col||['#f1f5f9','#2563eb','#f59e0b'];c.col[i]=v;crBuild9();store();draw()}
+function crRen9(){const c=crS9();const a=$('crn9'),b=$('crp9');const n=(a&&a.value||'').trim().slice(0,20),p=(b&&b.value||'').trim().slice(0,12);if(n)c.n=n;if(p)c.pn=p;crBuild9();store();draw()}
+/* ===== 생성 ===== */
+var CRNEW9=null;
+function crNewStart9(){CRNEW9={roll:crRoll9(),re:3,pick:0};draw()}
+function crReroll9(){if(!CRNEW9||CRNEW9.re<=0)return;CRNEW9.re--;CRNEW9.roll=crRoll9();CRNEW9.pick=0;draw()}
+function crCreate9(){const r=CRNEW9.roll[CRNEW9.pick],a=$('crn9'),b=$('crp9');const n=(a&&a.value||'').trim().slice(0,20)||'클론 프레임 '+FR9[r.f].n,p=(b&&b.value||'').trim().slice(0,12)||'무명';
+ const W={gen:['br','bs','vl'],spd:['br','bs','vl'],hvy:['br','vl','bs'],mel:['bs','vl','br'],snp:['br','vl','bs'],sup:['br','bs','vl']}[r.f];
+ SAVE.cr9={v:1,n,pn:p,fr:r.f,st:r.st,sc:{},up:{},w:W.slice(),wl:{br:0,bs:0,vl:0},ul:'u_base',uls:['u_base'],pa:[],pas:[],col:['#f1f5f9',X9R(['#2563eb','#dc2626','#16a34a','#7c3aed','#0f766e']),'#f59e0b'],cc:200,xp:0,lv:1,sp:2,ps:{},tr:{},rt:null,ch:0,fl:{},bd:{rei:1},mt:0,rec:{w:0,l:0},rate:1000,path:[],esc:[],ct:[],log9:['🛠 '+n+' 기동 — 파일럿 '+p],t:Date.now()};CRNEW9=null;crCont9();crBuild9();store();
+ say([['레이나',crT9('클론 프레임 {n}, 등록 완료. 파일럿 {pn} — 오늘부터 이 기체는 네 전용기야.')],['레이나','싸우는 방식, 고르는 길에 따라 기체도 너도 달라질 거야. 잘 부탁해.']]);draw()}
+/* ===== 화면 ===== */
+var CRTAB9='home';
+const crStatRow9=(k,v)=>`<span class="x9tag">${k} <b>${v}</b></span>`;
+function crHome9(c){const d=U.cr9,ch=crCh9(),t=c.tr||{},px=crPX9()||{};const dom=[['근접',t.mel|0],['사격',t.sht|0],['방어',(t.def|0)+(t.ctr|0)],['회피',t.eva|0],['지원',(t.sup|0)+(t.team|0)*2]].sort((a,b)=>b[1]-a[1]);
+ let st='';if(c.sc&&c.sc.ask&&ch&&ch.ch)st=`<div class="box" style="border-color:#a855f7"><b>📖 ${X9E(ch.t)} — 선택</b><div class="x9b">${ch.ch.map((o,i)=>`<button onclick="crPre9(${i})">${o[0]}<small>${o[1]}</small></button>`).join('')}</div></div>`;
+ else if(c.sc&&c.sc.post&&ch){if(ch.post&&!c.sc.said){c.sc.said=1;say(ch.post.map(([a,b])=>[a,crT9(b)]))}st=`<div class="box" style="border-color:#22c55e"><b>📖 ${X9E(ch.t)} — 전투 후</b>${ch.pc?`<div class="x9b">${ch.pc.map((o,i)=>`<button onclick="crPost9(${i})">${o[0]}<small>${o[1]}</small></button>`).join('')}</div>`:`<div class="row"><button class="pri" onclick="crPost9(null)">다음 장으로 →</button></div>`}</div>`}
+ return `<div class="box"><div style="display:flex;gap:10px;align-items:center"><div style="width:88px;height:88px;flex:none">${face('cr9')}</div><div><b style="font-size:18px">${X9E(c.n)}</b> <small>${FR9[c.fr].ic} ${FR9[c.fr].n} 클론 프레임</small><br><small>파일럿 <b>${X9E(c.pn)}</b> · Lv ${c.lv} (${c.xp}/${crNeed9(c.lv)}) · ${c.rt?RT9[c.rt]:'소속 없음'}${(c.ttl||[]).length?' · 칭호 「'+X9E(c.ttl[c.ttl.length-1])+'」':''}</small><div class="x9bar"><i style="width:${Math.round(c.xp/crNeed9(c.lv)*100)}%"></i></div><small>🪙 창작 크레딧 <b>${c.cc|0}</b> · 스킬 포인트 ${c.sp|0} · 전적 ${c.rec.w}승 ${c.rec.l}패 · 레이팅 ${c.rate} (${TIER9[crTier9(c.rate)][0]})</small></div></div>
+ <div style="margin-top:6px">${crStatRow9('HP',d.hp)}${crStatRow9('방어',d.def)}${crStatRow9('이동',d.mov)}${crStatRow9('회피',d.eva)}${crStatRow9('명중',d.hit)}${crStatRow9('필살',d.ult[0])}</div><small>무장: ${d.w.map(w=>X9E(w[0])+' ('+w[1]+'-'+w[2]+' 위력 '+w[3]+')').join(' / ')}<br>성향: ${dom.filter(x=>x[1]>0).map(x=>x[0]+' '+x[1]).join(' · ')||'아직 없음'} · 명예 ${t.hon|0} / 냉혹 ${t.rut|0} / 무모 ${t.risk|0}<br>전투 보정: ${X9E((()=>{const d=pDesc(px);return (Array.isArray(d)?d.join(' · '):String(d||''))||'없음'})())}</small></div>${st}
+ <div class="box"><b>🎖 출격</b><div class="x9b">${ch?`<button class="pri" ${c.sc&&(c.sc.ask||c.sc.post)?'disabled':''} onclick="crStory9()">📖 스토리 ${X9E(ch.t)}<small>${ch.ending?'엔딩 보기':'파일럿 Lv '+ch.lv+' 필요 · 🪙 '+(150+(c.ch|0)*30)}</small></button>`:`<button disabled>📖 스토리 완결<small>${(c.ttl||[]).filter(x=>!/^시즌/.test(x)).join(', ')}</small></button>`}<button onclick="crMatch9()">⚔ 정규 매치<small>${TIER9[crTier9(c.rate)][0]} · 시즌 ${Math.floor((c.mt|0)/10)+1} (${(c.mt|0)%10}/10)</small></button></div>
+ <b style="display:block;margin-top:8px">📜 의뢰</b><div class="x9b">${(c.ct||[]).map((x,i)=>{const b=CTR9.find(y=>y[0]==x.id);return `<button onclick="crContGo9(${i})">${b[1]}<small>${X9E(crT9(b[2]))} · 🪙 +${x.rw} ✨ +${x.xp}</small></button>`}).join('')}</div>
+ <b style="display:block;margin-top:8px">🤝 동행 (최대 2)</b><small> 인연 Lv 1 이상 동료 또는 보유 기체</small><div class="x9g" style="margin-top:4px">${Object.keys(NPC9).filter(id=>NPC9[id].k&&bdLv9((c.bd||{})[id]|0)>=1&&crNpcK9(id)).map(id=>`<div class="x9c ${(c.esc||[]).includes(id)?'on':''}" style="cursor:pointer" onclick="crEscT9('${id}')"><div class="pf">${face(crNpcK9(id))}</div><b>${NPC9[id].n}</b><br><small>${X9E(U[crNpcK9(id)].n)} · 인연 Lv${bdLv9(c.bd[id]|0)}</small></div>`).join('')}${(c.esc||[]).filter(k=>U[k]).map(k=>`<div class="x9c on" style="cursor:pointer" onclick="crEscT9('${k}')"><div class="pf">${face(k)}</div><b>${X9E(U[k].n)}</b><br><small>보유 기체 · 눌러서 빼기</small></div>`).join('')}</div>
+ <details style="margin-top:6px"><summary><small>보유 기체에서 동행 고르기</small></summary><div class="x9g" style="margin-top:4px">${(SAVE.own||[]).filter(k=>U[k]&&!U[k].weak&&!(c.esc||[]).includes(k)).slice(0,80).map(k=>`<div class="x9c" style="cursor:pointer" onclick="crEscT9('${k}')"><div class="pf">${face(k)}</div><small>${X9E(U[k].n)}</small></div>`).join('')}</div></details></div>
+ <div class="box"><small>${(c.log9||[]).slice(0,8).map(X9E).join('<br>')}</small></div>`}
+function crGar9(c){const d=U.cr9;return `<div class="box"><b>🔧 기체 개조</b> <small>🪙 ${c.cc|0}${crDisc9()<1?' · 레이나 할인 '+Math.round((1-crDisc9())*100)+'%':''}</small><div class="x9g" style="margin-top:6px">${Object.keys(CST9U).map(k=>{const u=CST9U[k],l=(c.up||{})[k]|0,cost=Math.round(u[3]*(l+1)*crDisc9());return `<div class="x9c"><b>${u[0]}</b> <small>Lv ${l}/${u[2]} (+${u[1]}씩)</small><br><small>현재 ${d[k]}</small><br>${l<u[2]?`<button ${(c.cc|0)>=cost?'class="pri"':''} onclick="crUp9('${k}')">🪙 ${cost}</button>`:'<small>MAX</small>'}</div>`}).join('')}</div></div>
+ <div class="box"><b>🎨 외형</b><br><small>이름</small> <input id="crn9" value="${X9E(c.n)}" maxlength="20" style="padding:6px;border-radius:6px;background:#0a1630;color:var(--fg);border:1px solid var(--line)"> <small>파일럿</small> <input id="crp9" value="${X9E(c.pn)}" maxlength="12" style="padding:6px;border-radius:6px;background:#0a1630;color:var(--fg);border:1px solid var(--line);width:110px"> <button onclick="crRen9()">이름 변경</button>
+ <div style="margin-top:6px">${['본체','포인트','하이라이트'].map((n,i)=>`<div><small>${n}</small> ${CCOL9.map(v=>`<button onclick="crCol9(${i},'${v}')" style="width:26px;height:26px;padding:0;border-radius:50%;background:${v};${(c.col||[])[i]==v?'outline:2px solid #fde047':''}"></button>`).join('')}</div>`).join('')}</div>
+ <div class="row" style="margin-top:6px"><label class="lb">🖼 내 이미지 등록<input type="file" accept="image/*" hidden onchange="crImg9(this.files[0])"></label>${c.img?'<button onclick="SAVE.cr9.img=null;store();draw()">✕ 이미지 지우기</button>':''}</div><small>이미지는 내 저장에만 들어가요 (256px로 줄여요)</small></div>`}
+function crArm9(c){const S2=crSlots9();return `<div class="box"><b>🗡 무장</b> <small>장착 ${(c.w||[]).length}/${S2} · 🪙 ${c.cc|0} · 파일럿 Lv 7에 슬롯 +1</small><div class="x9g" style="margin-top:6px">${Object.keys(WP9).map(id=>{const a=WP9[id],q=a[8]||{},own=(c.wl||{})[id]!=null,l=(c.wl||{})[id]|0,eq=(c.w||[]).includes(id);if(q.fl&&!own)return '';
+ const lock=q.lv&&(c.lv|0)<q.lv?'파일럿 Lv '+q.lv:q.ps&&((c.ps||{})[q.ps[0]]|0)<q.ps[1]?PS9[q.ps[0]][0]+' '+q.ps[1]:'';const cost=Math.round(a[7]*crDisc9()),uc=Math.round(60*(l+1)*crDisc9());
+ return `<div class="x9c ${eq?'on':''}"><b>${a[0]}${own&&l?' +'+l:''}</b><br><small>${MELC.includes(a[1])?'근접':'사격'} · ${a[6]?'빔':'실탄'} · 사거리 ${a[2]}-${a[3]} · 위력 ${a[4]+l} · 명중 ${a[5]>=0?'+':''}${a[5]}</small><br>${own?`<button ${eq?'class="pri"':''} onclick="crWEq9('${id}')">${eq?'✓ 장착 중':'장착'}</button>${l<5?` <button onclick="crWUp9('${id}')">강화 🪙${uc}</button>`:' <small>강화 MAX</small>'}`:lock?`<small>🔒 ${lock}</small>`:`<button onclick="crWBuy9('${id}')">구매 🪙${cost}</button>`}</div>`}).join('')}</div></div>`}
+function crPil9(c){const t=c.tr||{};return `<div class="box"><b>👤 파일럿 ${X9E(c.pn)}</b> <small>Lv ${c.lv} · 스킬 포인트 ${c.sp|0} (레벨업마다 +2)</small><div class="x9g" style="margin-top:6px">${Object.keys(PS9).map(k=>`<div class="x9c"><b>${PS9[k][0]} ${(c.ps||{})[k]|0}/10</b><br><small>${PS9[k][1]}</small><br><button ${(c.sp|0)>0?'class="pri"':''} onclick="crPs9('${k}')">+1</button></div>`).join('')}</div></div>
+ <div class="box"><b>🌳 성장 루트</b> <small>Lv 3에 1차 · Lv 7에 2차 (되돌릴 수 없어요) — 고른 길마다 전용 필살기</small><div class="x9g" style="margin-top:6px">${Object.keys(SPC9).filter(id=>{const s=SPC9[id];return s.t==1||(c.path||[]).includes(s.p)}).map(id=>{const s=SPC9[id],has=(c.path||[]).includes(id),can=!has&&(s.t==1?!(c.path||[]).some(p=>SPC9[p].t==1):!(c.path||[]).some(p=>SPC9[p].t==2));return `<div class="x9c ${has?'on':''}"><b>${s.t==2?'▶ ':''}${s.n}</b><br><small>${s.d}${s.ul?' · 필살기 「'+crT9(CUL9[s.ul][0])+'」':''}</small><br>${has?'<small>✓ 선택함</small>':can?`<button onclick="crPath9('${id}')">선택 (Lv ${s.t==1?3:7})</button>`:'<small>—</small>'}</div>`}).join('')}</div></div>
+ <div class="box"><b>🧬 성향 패시브</b> <small>장착 ${(c.pas||[]).length}/${crPasMax9()} (Lv 6·10에 +1칸) — 싸우는 방식과 스토리 선택으로 각성해요</small><div class="x9g" style="margin-top:6px">${Object.keys(CPAS9).map(id=>{const p=CPAS9[id],has=(c.pa||[]).includes(id),on=(c.pas||[]).includes(id);return `<div class="x9c ${on?'on':''}" style="${has?'':'opacity:.5'}"><b>${has?'':'🔒 '}${p.n}</b><br><small>${p.d}<br>조건: ${p.h}</small><br>${has?`<button ${on?'class="pri"':''} onclick="crPas9('${id}')">${on?'✓ 장착':'장착'}</button>`:''}</div>`}).join('')}</div></div>
+ <div class="box"><b>💥 필살기</b><div class="x9g" style="margin-top:6px">${Object.keys(CUL9).map(id=>{const u=CUL9[id],has=(c.uls||[]).includes(id),on=c.ul==id;if(!has&&/^u_(fed|merc|res|ov)$/.test(id))return '';return `<div class="x9c ${on?'on':''}" style="${has?'':'opacity:.5'}"><b>${has?'':'🔒 '}${X9E(crT9(u[0]))}</b><br><small>${u[1]=='a'?'광역 '+u[3]+'칸':'단일 '+u[2]+'-'+u[3]}  · 위력 ${u[4]}${u[6]?' · 아군 HP +'+u[6]:''}<br>${has?'':'조건: '+u[7]}</small><br>${has?`<button ${on?'class="pri"':''} onclick="crUl9('${id}')">${on?'✓ 사용 중':'사용'}</button>`:''}</div>`}).join('')}</div></div>
+ <div class="box"><b>🤝 인연</b><div class="x9g" style="margin-top:6px">${Object.keys(NPC9).map(id=>{const n=NPC9[id],p=(c.bd||{})[id]|0,l=bdLv9(p),nx=BDL9[l+1];return `<div class="x9c"><b>${n.n}</b> <small>${n.r}</small><br><small>인연 Lv ${l}${nx!=null?' ('+p+'/'+nx+')':' MAX'}<br>${id=='rei'?n.d:(n.k?n.k+' · ':'')+'Lv1 동행 · Lv2 인연 시너지 (3칸 안 위력·명중 +1) · Lv3 인연 합체'}</small></div>`}).join('')}</div></div>`}
+X9SCR.cr9=()=>{const T=$('top'),O=$('bot');T.innerHTML=x9hud('🛠 창작 모드');let c=crS9();
+ if(!c){if(!CRNEW9){O.innerHTML=`<div class="box"><b>🛠 창작 모드 — 나만의 클론 프레임</b><br><small>무작위 능력치의 클론 기체를 골라 이름을 붙이고, 기본 무장으로 시작해요.<br>• 스토리(분기)·정규 매치·의뢰로 창작 전용 크레딧과 경험을 모아 기체와 파일럿을 키워요<br>• 무장을 사고 바꾸고 강화 · 파일럿 능력치 · 성장 루트(1차·2차) 선택<br>• 싸우는 방식(근접·사격·방어·회피·지원)과 스토리 선택(명예·냉혹·무모)에 따라 패시브와 필살기가 각성해요<br>• 동료와 인연을 쌓으면 동행 · 인연 시너지 · 인연 합체<br>• 이름·색·이미지를 마음대로 · 이 기체는 내 창작 파일럿의 전용기예요 (온라인 대전에는 나오지 않아요)</small><div class="row"><button class="pri" onclick="crNewStart9()">🎲 클론 프레임 받기</button></div></div>`;return}
+  const R=CRNEW9.roll;O.innerHTML=`<div class="box"><b>🎲 클론 프레임 고르기</b> <small>다시 뽑기 ${CRNEW9.re}회 남음</small><div class="x9g" style="margin-top:6px">${R.map((r,i)=>`<div class="x9c ${CRNEW9.pick==i?'on':''}" style="cursor:pointer" onclick="CRNEW9.pick=${i};draw()"><b>${FR9[r.f].ic} ${FR9[r.f].n}</b> <small>${'★'.repeat(r.sc)}${'☆'.repeat(5-r.sc)}</small><br><small>HP ${r.st.hp} · 방어 ${r.st.def} · 이동 ${r.st.mov}<br>회피 ${r.st.eva} · 명중 ${r.st.hit}</small></div>`).join('')}</div><div class="row"><button ${CRNEW9.re>0?'':'disabled'} onclick="crReroll9()">🎲 다시 뽑기</button></div>
+  <small>기체 이름</small><br><input id="crn9" maxlength="20" placeholder="예: 블레이즈 프레임" style="width:100%;padding:8px;border-radius:6px;background:#0a1630;color:var(--fg);border:1px solid var(--line)"><br><small>파일럿 이름</small><br><input id="crp9" maxlength="12" placeholder="예: 한서준" style="width:100%;padding:8px;border-radius:6px;background:#0a1630;color:var(--fg);border:1px solid var(--line)">
+  <div class="row"><button class="pri" onclick="crCreate9()">✔ 이 기체로 시작</button></div></div>`;return}
+ crBuild9();if(!c.ct||!c.ct.length)crCont9();const tabs=[['home','🏠 커리어'],['gar','🔧 개조·외형'],['arm','🗡 무장'],['pil','👤 파일럿·루트']];
+ O.innerHTML=`<div class="x9tab">${tabs.map(([k,n])=>`<button class="${CRTAB9==k?'on':''}" onclick="CRTAB9='${k}';draw()">${n}${k=='pil'&&(c.sp|0)>0?' ●':''}</button>`).join('')}</div>`+(CRTAB9=='gar'?crGar9(c):CRTAB9=='arm'?crArm9(c):CRTAB9=='pil'?crPil9(c):crHome9(c))+`<div class="row"><button onclick="if(confirm9('창작 기체를 처음부터 다시 만들까요? 지금 기체와 진행은 사라져요.')){SAVE.cr9=null;store();draw()}">♻ 처음부터 다시</button></div>`};
+X9T.push({k:'CAREER',t:'창작 모드',c:'#e879f9',ic:'🛠',oc:"go('cr9')",s:()=>{const c=crS9();return c?`${X9E(c.n)} · Lv ${c.lv} · ${c.rt?RT9[c.rt]:'소속 없음'}`:'나만의 클론 프레임 만들기'}});
+
 
 /* ===== Firebase 판 전용 화면 보강 ===== */
 const prtFB=protScreen;protScreen=function(){prtFB.apply(this,arguments);try{const O=$('bot'),u=FB.auth&&FB.auth.currentUser;
