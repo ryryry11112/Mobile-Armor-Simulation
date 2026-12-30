@@ -8871,7 +8871,7 @@ function dyTick9(){if(!dyOn9())return;
  if(S.dyc&&S.dyc.length){S.u.filter(u=>u.hp>0&&S.dyc.includes(u.x+','+u.y)).forEach(u=>{const h=u.hp;u.hp=Math.min(U[u.k].hp,u.hp+Math.ceil(U[u.k].hp*.3));u.sp=Math.min(3,(u.sp||0)+1);S.dyc=S.dyc.filter(k=>k!=u.x+','+u.y);log(`📦 ${U[u.k].n} 보급 획득 HP +${u.hp-h} · 게이지 +1`);try{fl(uel(u),'📦+'+(u.hp-h),'g')}catch(e){}})}
  if(S.dy9){S.dy9.t--;if(S.dy9.t<=0){log(`${DY9[S.dy9.id].ic} ${S.dy9.n} 종료`);S.dy9=null}}
  if(!S.dy9&&!S.dyw&&(S.turn|0)>=1&&Math.random()<.4){const ids=Object.keys(DY9).filter(k=>!(k=='sup'&&S.dyc&&S.dyc.length));dyStart9(ids[rnd(ids.length)])}}
-const msDY9=myStart;myStart=function(){const r=msDY9.apply(this,arguments);try{if(dyOn9()&&!S.over)dyTick9()}catch(e){console.error(e)}return r};
+const bgDY9=bossGimTick;bossGimTick=function(){const r=bgDY9.apply(this,arguments);try{if(!ON&&dyOn9()&&!S.over)dyTick9()}catch(e){console.error(e)}return r};
 PXA9.push(u=>{const d=S&&S.dy9;if(!d||!dyOn9())return null;if(d.id=='fog')return{eva:1};if(d.id=='storm')return{mov:-1};if(d.id=='hype')return{atk:1,gsp:1};return null});
 const rdmDY9=RDM;RDM=function(u,w,t,x){let r=rdmDY9.apply(this,arguments);try{if(S&&S.dy9&&S.dy9.id=='mino'&&w&&w[8]=='B'&&dyOn9())r=Math.max(1,r-2)}catch(e){}return r};
 /* 경고 칸 · 보급 칸 표시 + 상단 표시 */
@@ -8902,7 +8902,7 @@ function msRail9(){if(mode!='play'||!sel||!sel.ms9||!S||S.over||!document.queryS
  msBtns9(sel).forEach(b=>wb.parentElement.insertAdjacentHTML('beforeend',`<button class="wb x9sh ${b.ok?'':'off'}" onclick="msBtn9('${b.id}')">${b.t}<br><small>${b.ok?b.d:'🔒 '+b.why}</small></button>`))}
 const drMS9=draw;draw=function(){const r=drMS9.apply(this,arguments);try{msRail9();if(mode=='pick'&&!ON){const O=$('bot');if(O&&O.insertAdjacentHTML&&!(O.querySelector&&O.querySelector('.ms9box')))O.insertAdjacentHTML('afterbegin',`<div class="box ms9box"><b>🚢 모함 동반 출격</b> <button class="${SAVE.set.ms9?'pri':''}" onclick="SAVE.set.ms9=SAVE.set.ms9?0:1;store();draw()">${SAVE.set.ms9?'ON':'OFF'}</button><br><small>HP 높은 모함이 함께 나가요 · 수리 빔 · 주포 일제 사격 · 긴급 보급 · 옆에서 라운드를 시작한 아군 HP 10% 회복 · <b style="color:#fca5a5">모함이 격침되면 패배</b> · 오프라인 전용</small></div>`)}}catch(e){}return r};
 /* 라운드 시작: 재장전 · 인접 수리 */
-const msMS9=myStart;myStart=function(){const r=msMS9.apply(this,arguments);try{const m=msOf9();if(m&&m.hp>0){if(m.mcd9)m.mcd9--;alive(0).filter(a=>a!==m&&dist(a,m)<=1&&a.hp<U[a.k].hp).forEach(a=>{const h=a.hp;a.hp=Math.min(U[a.k].hp,a.hp+Math.ceil(U[a.k].hp*.1));log(`🚢 모함 정비 → ${U[a.k].n} +${a.hp-h}`)})}}catch(e){}return r};
+const msMS9=bossGimTick;bossGimTick=function(){const r=msMS9.apply(this,arguments);if(ON)return r;try{const m=msOf9();if(m&&m.hp>0){if(m.mcd9)m.mcd9--;alive(0).filter(a=>a!==m&&dist(a,m)<=1&&a.hp<U[a.k].hp).forEach(a=>{const h=a.hp;a.hp=Math.min(U[a.k].hp,a.hp+Math.ceil(U[a.k].hp*.1));log(`🚢 모함 정비 → ${U[a.k].n} +${a.hp-h}`)})}}catch(e){}return r};
 /* 패배 조건 */
 const ckMS9=check;check=function(){try{if(S&&S.u&&!S.over){const m=msOf9();if(m){if(m.hp<=0&&alive(0).length){log('💥 모함 격침 — 전 기체 철수!');alive(0).forEach(u=>u.hp=0)}else if(m.hp>0&&!alive(0).some(u=>!u.ms9)){log('💥 함재기 전멸 — 모함 퇴각');m.hp=0}}}}catch(e){}return ckMS9.apply(this,arguments)};
 /* 자동 전투 · AI */
@@ -9186,6 +9186,77 @@ X9SCR.cr9=()=>{const T=$('top'),O=$('bot');T.innerHTML=x9hud('🛠 창작 모드
  crBuild9();if(!c.ct||!c.ct.length)crCont9();const tabs=[['home','🏠 커리어'],['gar','🔧 개조·외형'],['arm','🗡 무장'],['pil','👤 파일럿·루트']];
  O.innerHTML=`<div class="x9tab">${tabs.map(([k,n])=>`<button class="${CRTAB9==k?'on':''}" onclick="CRTAB9='${k}';draw()">${n}${k=='pil'&&(c.sp|0)>0?' ●':''}</button>`).join('')}</div>`+(CRTAB9=='gar'?crGar9(c):CRTAB9=='arm'?crArm9(c):CRTAB9=='pil'?crPil9(c):crHome9(c))+`<div class="row"><button onclick="if(confirm9('창작 기체를 처음부터 다시 만들까요? 지금 기체와 진행은 사라져요.')){SAVE.cr9=null;store();draw()}">♻ 처음부터 다시</button></div>`};
 X9T.push({k:'CAREER',t:'창작 모드',c:'#e879f9',ic:'🛠',oc:"go('cr9')",s:()=>{const c=crS9();return c?`${X9E(c.n)} · Lv ${c.lv} · ${c.rt?RT9[c.rt]:'소속 없음'}`:'나만의 클론 프레임 만들기'}});
+
+/* ===================== 🌌 규격 외 기체: 원작에서 압도적인 기체 재현 ===================== */
+/* s: 최종 능력치 {hp,def,eva,hit,mov} · wp: 모든 무장 위력 + · ul: 필살기 위력 · ur: 광역 필살기 범위
+   m: 고유 규칙 — px(상시 보정) · rgp(턴 시작 최대 HP %회복) · moon(월광접 라운드) · drain(명중 시 HP 흡수) · ide(HP 절반 이하 각성) · spiral(라운드마다 누적 위력, 최대) · getter(격파당 위력, 최대) · quant(피격 n번마다 1번 무효) */
+const SPEC9={
+ h14:{s:{hp:90,def:10,eva:5,hit:6,mov:5},wp:5,ul:40,ur:6,m:{px:{dr:.15},rgp:.1,moon:2},d:['나노머신 재생 — 내 턴 시작 최대 HP 10% 회복','월광접 — 맞은 적은 2라운드 동안 위력 -3 · 걸린 버프 소멸 (문명 매장)','받는 피해 -15%']},
+ h15:{s:{hp:60,def:7,eva:4,hit:4,mov:5},wp:4,ul:26,ur:5,m:{px:{dr:.1},rgp:.06,moon:1},d:['나노머신 재생 — 내 턴 시작 최대 HP 6% 회복','월광접 — 맞은 적은 1라운드 동안 위력 -3 · 버프 소멸','받는 피해 -10%']},
+ h23:{s:{hp:60,def:9,eva:3,hit:4,mov:4},wp:6,ul:28,ur:5,m:{px:{dr:.15,gsp:1},drain:2},d:['포톤 배터리 — 필살 게이지 획득 +1 (명중 1번이면 2칸)','에너지 흡수 — 명중할 때마다 HP +2','포톤 장갑 — 받는 피해 -15%']},
+ ex21:{s:{hp:86,def:10,eva:4,hit:6,mov:5},wp:5,ul:40,ur:6,m:{px:{dr:.2,gsp:1},drain:3},d:['포톤 배터리 무한 — 필살 게이지 획득 +1','에너지 흡수 — 명중할 때마다 HP +3','포톤 장갑 — 받는 피해 -20%']},
+ j88:{s:{hp:96,def:9,eva:3,hit:5,mov:5},wp:4,ul:44,ur:7,m:{ide:{atk:6,dr:.3}},d:['무한력 이데 — HP 50% 이하가 되면 모든 위력 +6 · 받는 피해 -30%','이데온 건 — 필살기 범위 7칸']},
+ j75:{s:{hp:84,def:9,eva:3,hit:5,mov:5},wp:5,ul:50,m:{spiral:[1,8]},d:['나선력 — 라운드마다 모든 위력 +1 누적 (최대 +8)','기가 드릴 브레이크 — 단일 필살기 위력 50']},
+ j74:{s:{hp:54,def:6,eva:2,hit:3,mov:4},wp:3,ul:32,m:{spiral:[1,4]},d:['나선력 — 라운드마다 모든 위력 +1 누적 (최대 +4)']},
+ q33:{s:{hp:84,def:9,eva:3,hit:5,mov:6},wp:4,ul:40,ur:5,m:{getter:[2,8]},d:['겟타선 진화 — 적을 격파할 때마다 모든 위력 +2 (최대 +8)','이동 6']},
+ y28:{s:{hp:52,def:6,eva:3,hit:3,mov:5},wp:2,ul:30,m:{getter:[1,4]},d:['겟타선 — 격파할 때마다 모든 위력 +1 (최대 +4)']},
+ j76:{s:{hp:90,def:10,eva:3,hit:5,mov:5},wp:4,ul:40,ur:5,m:{px:{dr:.2}},d:['근성과 노력 — 받는 피해 -20%','버스터 빔 — 필살기 범위 5칸']},
+ q34:{s:{hp:86,def:10,eva:4,hit:5,mov:5},wp:4,ul:40,m:{px:{dr:.2},rgp:.08},d:['제네식 오라 — 받는 피해 -20% · 내 턴 시작 최대 HP 8% 회복']},
+ ex10:{s:{hp:84,def:10,eva:4,hit:5,mov:5},wp:3,ul:46,m:{px:{dr:.1}},d:['마신 황제 — 받는 피해 추가 -10%','엠페러 블레이드 — 단일 필살기 위력 46']},
+ ex5:{s:{hp:76,def:8,eva:6,hit:5,mov:5},wp:3,ul:46,m:{quant:3},d:['양자화 — 피해를 받을 때 3번마다 1번 완전 무효','퀀텀 버스트 — 단일 필살기 위력 46']},
+ ex9:{s:{hp:84,def:8,eva:4,hit:5,mov:5},wp:3,ul:46,m:{px:{dr:.15},rgp:.08},d:['S2 기관 — 내 턴 시작 최대 HP 8% 회복','AT 필드 — 받는 피해 -15%']},
+ y29:{s:{hp:54,def:6,eva:4,hit:4,mov:5},wp:3,ul:22,ur:6,m:{px:{dr:.1}},d:['각성 — 받는 피해 -10% · 필살기 범위 6칸']}};
+(()=>{for(const k in SPEC9){const d=U[k],o=SPEC9[k];if(!d){delete SPEC9[k];continue}Object.assign(d,o.s);d.w.forEach(w=>w[3]+=o.wp|0);if(o.ul)d.ult[4]=o.ul;if(o.ur&&d.ult[1]=='a')d.ult[3]=o.ur;d.spec9=1;try{delete PXC[k]}catch(e){}}})();
+PXA9.push(u=>{const o=SPEC9[u.k];if(!o||!S)return null;const m=o.m,r={};const ad=(k,v)=>{if(v)r[k]=(r[k]||0)+v};if(m.px)for(const k in m.px)ad(k,m.px[k]);if(m.rgp)ad('rg',Math.max(1,Math.round(U[u.k].hp*m.rgp)));
+ if(m.ide&&u.hp<=U[u.k].hp/2){ad('atk',m.ide.atk);ad('dr',m.ide.dr);r.n='🌌 이데 발동'}if(m.spiral){u.t09=u.t09==null?(S.turn|0):u.t09;ad('atk',Math.min(m.spiral[1],m.spiral[0]*Math.max(0,(S.turn|0)-u.t09)))}if(m.getter)ad('atk',Math.min(m.getter[1],m.getter[0]*(u.kc|0)));
+ return Object.keys(r).length?r:null});
+/* 월광접 디버프 */
+PXA9.push(u=>S&&u.mlb9!=null&&(S.turn|0)<u.mlb9?{atk:-3,n:'🌙 월광접'}:null);
+const ulSP9=ult;ult=async function(u,t){const o=u&&SPEC9[u.k],hp0=o&&o.m.moon?new Map(S.u.map(x=>[x,x.hp])):null;const r=await ulSP9.apply(this,arguments);
+ try{if(hp0){const T=S.u.filter(x=>x.side!=u.side&&x.hp>0&&hp0.has(x)&&x.hp<hp0.get(x));T.forEach(e=>{e.mlb9=(S.turn|0)+o.m.moon;e.buff=0;e.aim=0;e.dx=0;e.cu=0});if(T.length)log(`🌙 월광접 — ${T.length}기의 힘이 매장됐어요 (${o.m.moon}라운드 위력 -3 · 버프 소멸)`);draw()}}catch(e){}return r};
+const atSP9=attack;attack=async function(u,w,t){const o=u&&SPEC9[u.k],h0=t?t.hp:0;const r=await atSP9.apply(this,arguments);try{if(o&&o.m.drain&&t&&t.hp<h0&&u.hp>0){const h=u.hp;u.hp=Math.min(U[u.k].hp,u.hp+o.m.drain);if(u.hp>h){log(`⚡ ${U[u.k].n} 에너지 흡수 +${u.hp-h}`);try{fl(uel(u),'+'+(u.hp-h),'g')}catch(e){}}}}catch(e){}return r};
+const hitSP9=hit;hit=function(t,a){try{const o=t&&SPEC9[t.k];if(o&&o.m.quant&&a>0&&t.hp>0){t.q9=(t.q9|0)+1;if(t.q9%o.m.quant==0){log(`🌀 ${U[t.k].n} 양자화 — 피해 ${a} 무효`);try{fl(uel(t),'양자화','g')}catch(e){}a=0}}}catch(e){}return hitSP9.call(this,t,a)};
+/* 상세 화면 */
+const dtSP9=detHTML;detHTML=function(k,u){let h=dtSP9.apply(this,arguments);try{const o=SPEC9[k];if(o&&h.indexOf('？？？')<0)h+=`<div class="ds" style="border:1px solid #a78bfa;border-radius:10px;padding:6px;background:linear-gradient(90deg,#2e1065aa,#0b1630)"><h4>🌌 규격 외 — 원작 재현</h4><small>${o.d.map(X9E).join('<br>')}</small></div>`}catch(e){}return h};
+
+/* ===================== 필살기 알아보기 쉽게: 게이지 표시 · 큰 버튼 · 예상 피해 · 발동/결과 알림 ===================== */
+function ulBase9(u){const ul=U[u.k].ult;let d=Math.round(ul[4]*(ul[1]=='s'?.85:.75))+(u.buff||0)+(u.ba||0)+(u.la||0)+(PX(u).ult||0)+(u.ku||0)+(u.ka||0);try{d+=LOW(u)||0}catch(e){}return d}
+function ulEst9(u,e){let d=ulBase9(u);if(e){d-=Math.floor(U[e.k].def/2);d=Math.round(d*(1-Math.min(.6,PX(e).dr||0)))}return Math.max(3,d)}
+function ulTg9(u){const ul=U[u.k].ult,E=foes(u).filter(e=>!e.drn);if(ul[1]=='a')return E.filter(e=>dist(u,e)<=ul[3]);const L=E.filter(e=>{const d=dist(u,e);return d>=ul[2]&&d<=ul[3]});if(typeof ins!='undefined'&&ins&&L.includes(ins))return[ins];return L.sort((a,b)=>ulEst9(u,b)/b.hp-ulEst9(u,a)/a.hp).slice(0,1)}
+const ulPip9=n=>`<span class="ulp9">${[0,1,2].map(i=>`<i class="${i<n?'on':''}"></i>`).join('')}</span>`;
+function ulRail9(){if(mode!='play'||!sel||sel.side!=0||!S||S.over||sel.drn||sel.ms9||!document.querySelectorAll||document.querySelector('.ul9'))return;if(ON&&ON.co&&sel.own!=ON.role)return;
+ const L=[...document.querySelectorAll('button.wb')].filter(b=>!b.closest('#det')),wb=L[0];if(!wb||!wb.parentElement)return;const ul=U[sel.k].ult,sp=Math.min(3,sel.sp|0),rng=ul[1]=='a'?`범위 ${ul[3]}칸 안 적 전부`:`단일 · 사거리 ${ul[2]}-${ul[3]}`;
+ let h;if(S.ch&&S.ch.nu)h=`<button class="wb ul9 off" onclick="tip('이 도전에서는 필살기를 쓸 수 없어요')">★ ${X9E(ul[0])}<br><small>🚫 이 도전에서는 사용 금지</small></button>`;
+ else if(sel.acted)h='';
+ else if(sp>=3){const T=ulTg9(sel);const est=T.length?T.map(e=>`${X9E(U[e.k].n)} 약 ${ulEst9(sel,e)}${ulEst9(sel,e)>=e.hp?' (격파!)':''}`).slice(0,3).join(' · ')+(T.length>3?` 외 ${T.length-3}기`:''):'지금 위치에서 닿는 적 없음 — 이동 후 써도 돼요';
+  h=`<button class="wb ul9 rdy ${uM?'sel':''}" onclick="${uM?'uM=0;draw()':'useUlt()'}">★ 필살기 발동 가능! · ${X9E(ul[0])} ${ulPip9(3)}<br><small>${uM?'👉 빨간 칸의 적을 누르세요 · 다시 누르면 취소':rng+' · 기본 피해 약 '+ulBase9(sel)+(ul[7]?' · 아군 전원 HP +'+ul[7]:'')}<br>🎯 예상: ${est}</small></button>`}
+ else h=`<button class="wb ul9 off" onclick="tip('필살 게이지 ${sp}/3 — 공격이 명중하면 +1, 크리티컬이면 +2. 3칸이 차면 이 버튼이 금색으로 바뀌어요')">★ ${X9E(ul[0])} ${ulPip9(sp)}<br><small>필살 게이지 ${sp}/3 · 명중 +1 · 크리티컬 +2 · 다 차면 여기서 발동 (${rng})</small></button>`;
+ if(h)wb.insertAdjacentHTML('beforebegin',h)}
+function ulMarks9(){if(!S||!S.u)return;const ul=$('ul');if(!ul||!ul.children)return;S.u.forEach((u,i)=>{const e=ul.children[i];if(!e||!e.querySelector||!e.classList)return;let p=e.querySelector('.spg9');if(!p){p=document.createElement('div');p.className='spg9';e.appendChild(p)}
+ const n=u.hp>0&&!u.drn&&!u.opo?Math.min(3,u.sp|0):0,key=n+'|'+u.side;if(p.dataset.k!==key){p.dataset.k=key;p.innerHTML=n>=3?'<b>★</b>':[0,1,2].map(j=>`<i class="${j<n?'on':''}"></i>`).join('')}e.classList.toggle('ulr9',n>=3)})}
+const drUL9=draw;draw=function(){const r=drUL9.apply(this,arguments);try{ulRail9();ulMarks9()}catch(e){}return r};
+/* 발동 알림 + 결과 요약 */
+function ulBan9(txt,c,sub){try{let e=$('ulb9');if(!e||!e.parentNode){e=document.createElement('div');e.id='ulb9';document.body.appendChild(e)}e.style.setProperty('--c',c||'#fbbf24');e.innerHTML=`<b>${txt}</b>${sub?`<small>${sub}</small>`:''}`;e.className='';void e.offsetWidth;e.className='on';clearTimeout(e._t);e._t=setTimeout(()=>{e.className=''},2600)}catch(er){}}
+const ulUI9=ult;ult=async function(u,t){if(!u||!S||!S.u)return ulUI9.apply(this,arguments);const hp0=new Map(S.u.map(x=>[x,x.hp])),c0=u.ulc|0,ul=U[u.k].ult,en=u.side==1;
+ try{if(!(S.ch&&S.ch.nu&&u.side==0)){ulBan9(`${en?'⚠ 적 필살기!':'★ 필살기 발동!'} ${ul[0]}`,en?'#ef4444':(U[u.k].c||'#fbbf24'),X9E(U[u.k].n));try{fl(uel(u),'★ '+ul[0],'g')}catch(e){}}}catch(e){}
+ const r=await ulUI9.apply(this,arguments);
+ try{if((u.ulc|0)>c0){let d=0,k=0,h=0,n=0;hp0.forEach((p,x)=>{const q=Math.max(0,x.hp);if(x.side!=u.side){if(q<p){d+=p-q;n++}if(p>0&&q<=0)k++}else if(q>p)h+=q-p});
+  const s=`★ ${ul[0]} 결과: ${n}기 명중 · 총 피해 ${d}${k?' · '+k+'기 격파':''}${h?' · 아군 회복 +'+h:''}`;log(s);try{tip((en?'⚠ ':'')+s)}catch(e){}S.ul9=S.ul9||{};const key=(en?'적 ':'')+U[u.k].n;const o=S.ul9[key]=S.ul9[key]||{n:0,d:0,k:0};o.n++;o.d+=d;o.k+=k}}catch(e){}return r};
+const shUL9=showRes;showRes=function(){const r=shUL9.apply(this,arguments);try{const e=$('res'),rw=e&&e.querySelector&&e.querySelector('.rw');if(rw&&rw.insertAdjacentHTML&&S&&S.ul9&&!S.ul9s){S.ul9s=1;const L=Object.entries(S.ul9);if(L.length)rw.insertAdjacentHTML('beforeend',`<div class="x9res"><b>★ 필살기 사용 기록</b><br><small>${L.map(([k,o])=>`${X9E(k)} ×${o.n} · 피해 ${o.d}${o.k?' · 격파 '+o.k:''}`).join('<br>')}</small></div>`)}}catch(e){}return r};
+(()=>{try{const st=document.createElement('style');st.textContent=`
+.cd.ult{display:none!important}
+.wb.ul9{border:2px solid #475569;background:#111827}.wb.ul9.off{opacity:.9}.wb.ul9.off small{opacity:.85}
+.wb.ul9.rdy{border-color:#fbbf24;background:linear-gradient(90deg,#78350f,#b45309,#78350f);color:#fff7ed;box-shadow:0 0 14px #fbbf2499;animation:ul9g 1.4s infinite}
+.wb.ul9.sel{outline:3px solid #fde047}
+@keyframes ul9g{50%{box-shadow:0 0 22px #fbbf24}}
+.ulp9{display:inline-flex;gap:3px;vertical-align:middle;margin-left:4px}.ulp9 i{width:12px;height:8px;border-radius:2px;background:#334155;border:1px solid #64748b}.ulp9 i.on{background:#fbbf24;border-color:#fde68a}
+.spg9{position:absolute;left:50%;bottom:-3px;transform:translateX(-50%);display:flex;gap:1px;z-index:4;pointer-events:none}
+.spg9 i{width:5px;height:4px;border-radius:1px;background:#0f172acc;border:1px solid #475569}.spg9 i.on{background:#fbbf24;border-color:#fde68a}
+.spg9 b{font-size:10px;line-height:10px;color:#fde047;text-shadow:0 0 4px #f59e0b,0 0 2px #000}
+.uw.ulr9 .tk{filter:drop-shadow(0 0 4px #fbbf24) drop-shadow(0 0 2px #fde047)}
+#ulb9{position:fixed;left:50%;top:18%;transform:translate(-50%,-10px) scale(.9);z-index:9989;pointer-events:none;opacity:0;text-align:center;padding:10px 18px;border-radius:14px;background:linear-gradient(90deg,#0008,#000c,#0008);border:2px solid var(--c);box-shadow:0 0 30px var(--c);transition:opacity .25s,transform .25s;max-width:92vw}
+#ulb9.on{opacity:1;transform:translate(-50%,0) scale(1)}#ulb9 b{display:block;font-size:20px;color:#fff;text-shadow:0 0 10px var(--c)}#ulb9 small{color:#e2e8f0}
+`;document.head.appendChild(st)}catch(e){}})();
 
 
 /* ===== Firebase 판 전용 화면 보강 ===== */
